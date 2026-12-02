@@ -106,7 +106,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "5.1.1",
     "globals": "^17.14.0",
-    "i18next-cli": "^1.87.0",
+    "i18next-cli": "^1.95.3",
     "jsdom": "31.0.1",
     "oxc-parser": "0.158.0",
     "oxfmt": "0.80.0",
