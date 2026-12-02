@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useState, useEffect, useMemo} from 'react';
+import {useState, useMemo} from 'react';
 import {useSearchParams} from 'react-router';
 import styled from 'styled-components';
 import {
@@ -41,23 +41,29 @@ const CvssV4Calculator = () => {
     }, {});
   }, []);
 
-  const [selectedOptions, setSelectedOptions] = useState(initialState);
+  const [previousSearchParams, setPreviousSearchParams] =
+    useState(searchParams);
+  const [selectedOptions, setSelectedOptions] = useState(() => {
+    const vector = searchParams.get('cvssVector');
+    return vector?.includes(cvssV4Prefix)
+      ? {...initialState, ...processVector(vector)}
+      : initialState;
+  });
 
   const [inputCVSSVector, setInputCVSSVector] = useState(
-    `${cvssV4Prefix}${removeUnusedMetrics(selectedOptions)}`,
+    `${cvssV4Prefix}${removeUnusedMetrics(initialState)}`,
   );
 
   const cvssVector = `${cvssV4Prefix}${removeUnusedMetrics(selectedOptions)}`;
 
-  useEffect(() => {
+  if (previousSearchParams !== searchParams) {
+    setPreviousSearchParams(searchParams);
     const cvssVectorParam = searchParams.get('cvssVector');
     if (cvssVectorParam?.includes(cvssV4Prefix)) {
       const newOptions = processVector(cvssVectorParam);
       setSelectedOptions({...initialState, ...newOptions});
     }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }
 
   const handleInputCVSSVectorChange = value => {
     setInputCVSSVector(value);

@@ -5,6 +5,7 @@
 
 import {describe, test, expect, beforeEach} from '@gsa/testing';
 import {screen, fireEvent, rendererWith, wait} from 'web/testing';
+import {Link} from 'react-router';
 import {SEVERITY_RATING_CVSS_3} from 'gmp/utils/severity';
 import CvssV4Calculator from 'web/pages/extras/cvssV4/CvssV4Calculator';
 
@@ -49,6 +50,25 @@ describe('CvssV4Calculator page tests', () => {
 
     const spanElement = screen.getByText(cvssVector);
     expect(spanElement).toBeVisible();
+  });
+
+  test('Applies a new URL vector without replacing the input text', async () => {
+    const vector = baseCVSSVector.replace('AV:N', 'AV:P');
+    const {render} = rendererWith({gmp, router: true});
+    render(
+      <>
+        <Link to={`?cvssVector=${vector}`}>Load vector</Link>
+        <CvssV4Calculator />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole('link', {name: 'Load vector'}));
+
+    expect(await screen.findByText(vector)).toBeVisible();
+    expect(screen.getByDisplayValue(baseCVSSVector)).toHaveAttribute(
+      'name',
+      'cvssVectorInput',
+    );
   });
 
   test('Changing userVector should change displayed select values', async () => {
