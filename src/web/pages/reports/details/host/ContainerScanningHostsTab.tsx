@@ -29,7 +29,7 @@ interface ContainerScanningHostsTabProps {
 
 const containerScanningHostsSortFunctions = {
   ip: makeCompareIp<ReportHost>('ip'),
-  hostname: makeCompareString<ReportHost>('hostname'),
+  hostname: makeCompareString((entity: ReportHost) => entity.details?.hostname),
   portsCount: makeCompareNumber((entity: ReportHost) => entity.portsCount),
   appsCount: makeCompareNumber(
     (entity: ReportHost) => entity.details?.appsCount,

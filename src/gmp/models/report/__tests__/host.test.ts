@@ -245,6 +245,7 @@ describe('ReportHost tests', () => {
     });
 
     expect(host.hostname).toEqual('foo.bar');
+    expect(host.details?.hostname).toEqual('detail.example.com');
     expect(host.details?.best_os_cpe).toEqual('cpe:/foo/bar');
     expect(host.details?.best_os_txt).toEqual('Foo OS');
     expect(host.details?.distance).toEqual(2);

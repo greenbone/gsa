@@ -39,7 +39,9 @@ const getColumns = (audit = false, useCVSSv3 = false) => [
     sortBy: 'hostname',
     render: (entity: ReportHost) => (
       <span title={entity.ip}>
-        {isDefined(entity.hostname) ? shorten(entity.hostname, 80) : entity.ip}
+        {isDefined(entity.details?.hostname)
+          ? shorten(entity.details.hostname, 80)
+          : entity.ip}
       </span>
     ),
   },
