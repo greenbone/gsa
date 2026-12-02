@@ -14,6 +14,7 @@ interface PageCountElement {
 }
 
 interface HostDetails {
+  hostname?: string;
   agentId?: string;
   best_os_cpe?: string;
   best_os_txt?: string;
@@ -264,6 +265,9 @@ class ReportHost {
       element.detail.forEach(details => {
         const {name, value} = details;
         switch (name) {
+          case 'hostname':
+            hostDetails.hostname = value as string;
+            break;
           case 'best_os_cpe':
             hostDetails.best_os_cpe = value as string;
             break;

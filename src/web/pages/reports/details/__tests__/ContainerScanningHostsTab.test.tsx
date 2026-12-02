@@ -7,6 +7,7 @@ import {describe, expect, test, testing} from '@gsa/testing';
 import {rendererWith, screen, within} from 'web/testing';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
+import ReportHost from 'gmp/models/report/host';
 import {SEVERITY_RATING_CVSS_3} from 'gmp/utils/severity';
 import {mockReportHosts} from 'web/pages/reports/__fixtures__/MockReport';
 import ContainerScanningHostsTab from 'web/pages/reports/details/host/ContainerScanningHostsTab';
@@ -30,6 +31,39 @@ const mockHostsCounts = new CollectionCounts({
 });
 
 describe('Container Scanning Hosts Tab tests', () => {
+  test('should sort images by hostname details', () => {
+    const hosts = [
+      ReportHost.fromElement({
+        ip: 'sha256:first',
+        hostname: 'a.example.com',
+        detail: [{name: 'hostname', value: 'z-image:latest'}],
+      }),
+      ReportHost.fromElement({
+        ip: 'sha256:second',
+        hostname: 'z.example.com',
+        detail: [{name: 'hostname', value: 'a-image:latest'}],
+      }),
+    ];
+    const {render} = rendererWith({gmp});
+
+    render(
+      <ContainerScanningHostsTab
+        counts={mockHostsCounts}
+        filter={filter}
+        hosts={hosts}
+        sortField="hostname"
+        sortReverse={false}
+        onSortChange={testing.fn()}
+      />,
+    );
+
+    const rows = within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .filter(row => within(row).queryAllByRole('cell').length > 0);
+    expect(within(rows[0]).getByText('a-image:latest')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('z-image:latest')).toBeInTheDocument();
+  });
+
   test('should render Container Scanning Hosts Tab', () => {
     const onSortChange = testing.fn();
     const {render} = rendererWith({
