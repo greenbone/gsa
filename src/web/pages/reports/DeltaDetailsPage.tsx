@@ -20,7 +20,6 @@ import type Report from 'gmp/models/report';
 import type ReportConfig from 'gmp/models/report-config';
 import type ReportFormat from 'gmp/models/report-format';
 import {isActive} from 'gmp/models/task';
-import {first} from 'gmp/utils/array';
 import {isDefined, hasValue} from 'gmp/utils/identity';
 import {
   NO_RELOAD,
@@ -286,62 +285,58 @@ const DeltaReportDetails = () => {
   const [showDownloadReportDialog, setShowDownloadReportDialog] =
     useState(false);
 
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [filterLoad, setFilterLoad] = useState({
+    reportId,
+    deltaReportId,
+    lastFilter: undefined as FilterType | undefined,
+    isUpdating: false,
+  });
+  const {lastFilter, isUpdating} = filterLoad;
 
-  const [lastFilter, setLastFilter] = useState<FilterType>();
+  if (
+    filterLoad.reportId !== reportId ||
+    filterLoad.deltaReportId !== deltaReportId
+  ) {
+    setFilterLoad({
+      reportId,
+      deltaReportId,
+      lastFilter: undefined,
+      isUpdating: false,
+    });
+  }
 
   const [storeAsDefault] = useState(false);
-
-  const [reportFormatId, setReportFormatId] = useState<string | undefined>();
-
   const [initialLoaded, setInitialLoaded] = useState(false);
-
-  const reload = useCallback(
-    (filter: FilterType) => reloadFunc(filter),
-    [reloadFunc],
-  );
 
   useEffect(() => {
     if (!initialLoaded) {
-      const initialFilter =
-        reportFilter ?? resultDefaultFilter ?? DEFAULT_FILTER;
-      reloadFunc(initialFilter);
+      memoizedReloadFn();
       startTimer();
+      // oxlint-disable-next-line react/set-state-in-effect -- This transition runs the effect cleanup for the initial reload timer.
       setInitialLoaded(true);
     }
 
     return () => clearTimer();
-  }, [
-    initialLoaded,
-    resultDefaultFilter,
-    reportFilter,
-    reloadFunc,
-    startTimer,
-    clearTimer,
-  ]);
-
-  useEffect(() => {
-    if (!reportFormatId && reportFormats && reportFormats.length > 0) {
-      const id = (first(reportFormats) as {id: string} | undefined)?.id;
-      if (isDefined(id)) setReportFormatId(id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reportFormats]);
-
-  useEffect(() => {
-    setIsUpdating(false);
-    setLastFilter(undefined);
-  }, [reportId, deltaReportId]);
+  }, [initialLoaded, memoizedReloadFn, startTimer, clearTimer]);
 
   // Load function
 
   const load = async (filter?: FilterType) => {
     log.debug('Loading delta report', {filter});
-    setIsUpdating(isDefined(lastFilter) && !lastFilter?.equals?.(filter));
-    setLastFilter(filter);
-    const usedFilter = filter ?? DEFAULT_FILTER;
-    await reload(usedFilter);
-    return setIsUpdating(false);
+    const request = {
+      reportId,
+      deltaReportId,
+      lastFilter: filter,
+      isUpdating: isDefined(lastFilter) && !lastFilter?.equals?.(filter),
+    };
+    setFilterLoad(request);
+    try {
+      await reloadFunc(filter ?? DEFAULT_FILTER);
+    } finally {
+      setFilterLoad(current =>
+        current === request ? {...current, isUpdating: false} : current,
+      );
+    }
   };
 
   // Handlers

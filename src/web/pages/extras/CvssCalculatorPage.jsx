@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {useSearchParams} from 'react-router';
 import styled from 'styled-components';
 import {
@@ -45,23 +45,59 @@ const ToolBarIcons = () => {
 
 /* CVSS v2 .... */
 
+const updateCvssV2Vector = (state, userVector) => {
+  const {
+    accessVector,
+    accessComplexity,
+    authentication,
+    confidentialityImpact,
+    integrityImpact,
+    availabilityImpact,
+    cvssScore,
+  } = parseCvssV2BaseFromVector(userVector);
+
+  if (
+    isDefined(accessVector) &&
+    isDefined(accessComplexity) &&
+    isDefined(authentication) &&
+    isDefined(confidentialityImpact) &&
+    isDefined(integrityImpact) &&
+    isDefined(availabilityImpact) &&
+    isDefined(cvssScore)
+  ) {
+    return {
+      ...state,
+      accessVector,
+      accessComplexity,
+      authentication,
+      confidentialityImpact,
+      integrityImpact,
+      availabilityImpact,
+      cvssVector: userVector,
+      userVector,
+      cvssScore,
+    };
+  }
+
+  return {...state, userVector};
+};
+
 const CvssV2Calculator = () => {
   const [_] = useTranslation();
   const [searchParams] = useSearchParams();
 
-  const [state, setState] = useState({
-    accessVector: 'Local',
-    accessComplexity: 'Low',
-    confidentialityImpact: 'None',
-    authentication: 'None',
-    integrityImpact: 'None',
-    availabilityImpact: 'None',
-    cvssVector: 'AV:L/AC:L/Au:N/C:N/I:N/A:N',
-    userVector: 'AV:L/AC:L/Au:N/C:N/I:N/A:N',
-    cvssScore: 0,
-  });
-
-  useEffect(() => {
+  const [state, setState] = useState(() => {
+    const defaults = {
+      accessVector: 'Local',
+      accessComplexity: 'Low',
+      confidentialityImpact: 'None',
+      authentication: 'None',
+      integrityImpact: 'None',
+      availabilityImpact: 'None',
+      cvssVector: 'AV:L/AC:L/Au:N/C:N/I:N/A:N',
+      userVector: 'AV:L/AC:L/Au:N/C:N/I:N/A:N',
+      cvssScore: 0,
+    };
     const cvssVector = searchParams.get('cvssVector');
 
     if (
@@ -69,16 +105,11 @@ const CvssV2Calculator = () => {
       !cvssVector.includes('CVSS:3') &&
       !cvssVector.includes('CVSS:4')
     ) {
-      setState(vals => ({...vals, cvssVector, userVector: cvssVector}));
-      handleVectorChange();
+      return updateCvssV2Vector(defaults, cvssVector);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  useEffect(() => {
-    handleVectorChange();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.userVector]);
+    return defaults;
+  });
 
   const calculateVector = newVector => {
     const {
@@ -113,46 +144,11 @@ const CvssV2Calculator = () => {
     calculateVector({[name]: value});
   };
 
-  const handleInputChange = (value, name) => {
-    setState(vals => ({...vals, [name]: value}));
+  const handleInputChange = value => {
+    setState(vals => updateCvssV2Vector(vals, value));
   };
 
-  const handleVectorChange = () => {
-    const {userVector} = state;
-
-    const {
-      accessVector,
-      accessComplexity,
-      authentication,
-      confidentialityImpact,
-      integrityImpact,
-      availabilityImpact,
-      cvssScore,
-    } = parseCvssV2BaseFromVector(userVector);
-
-    if (
-      isDefined(accessVector) &&
-      isDefined(accessComplexity) &&
-      isDefined(authentication) &&
-      isDefined(confidentialityImpact) &&
-      isDefined(integrityImpact) &&
-      isDefined(availabilityImpact) &&
-      isDefined(cvssScore)
-    ) {
-      /* only override cvss values and vector if user vector has valid input */
-      setState(vals => ({
-        ...vals,
-        accessVector,
-        accessComplexity,
-        authentication,
-        confidentialityImpact,
-        integrityImpact,
-        availabilityImpact,
-        cvssVector: userVector,
-        cvssScore,
-      }));
-    }
-  };
+  const handleVectorChange = () => handleInputChange(state.userVector);
 
   const handleKeyDown = event => {
     const key_code = event.keyCode;
@@ -331,38 +327,75 @@ const CvssV2Calculator = () => {
 
 /* CVSS v3 .... */
 
+const updateCvssV3Vector = (state, userVector) => {
+  const {
+    attackVector,
+    attackComplexity,
+    privilegesRequired,
+    userInteraction,
+    scope,
+    confidentialityImpact,
+    integrityImpact,
+    availabilityImpact,
+    cvssScore,
+  } = parseCvssV3BaseFromVector(userVector);
+
+  if (
+    isDefined(attackVector) &&
+    isDefined(attackComplexity) &&
+    isDefined(privilegesRequired) &&
+    isDefined(userInteraction) &&
+    isDefined(scope) &&
+    isDefined(confidentialityImpact) &&
+    isDefined(integrityImpact) &&
+    isDefined(availabilityImpact) &&
+    isDefined(cvssScore)
+  ) {
+    return {
+      ...state,
+      attackVector,
+      attackComplexity,
+      privilegesRequired,
+      userInteraction,
+      scope,
+      confidentialityImpact,
+      integrityImpact,
+      availabilityImpact,
+      cvssVector: userVector,
+      userVector,
+      cvssScore,
+    };
+  }
+
+  return {...state, userVector};
+};
+
 const CvssV3Calculator = () => {
   const [_] = useTranslation();
   const [searchParams] = useSearchParams();
 
-  const [state, setState] = useState({
-    attackVector: 'Network',
-    attackComplexity: 'Low',
-    privilegesRequired: 'None',
-    userInteraction: 'None',
-    scope: 'Unchanged',
-    confidentialityImpact: 'None',
-    integrityImpact: 'None',
-    availabilityImpact: 'None',
-    cvssVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N',
-    userVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N',
-    cvssScore: 0,
-  });
-
-  useEffect(() => {
+  const [state, setState] = useState(() => {
+    const defaults = {
+      attackVector: 'Network',
+      attackComplexity: 'Low',
+      privilegesRequired: 'None',
+      userInteraction: 'None',
+      scope: 'Unchanged',
+      confidentialityImpact: 'None',
+      integrityImpact: 'None',
+      availabilityImpact: 'None',
+      cvssVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N',
+      userVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N',
+      cvssScore: 0,
+    };
     const cvssVector = searchParams.get('cvssVector');
 
     if (cvssVector?.includes('CVSS:3')) {
-      setState(vals => ({...vals, cvssVector, userVector: cvssVector}));
-      handleVectorChange();
+      return updateCvssV3Vector(defaults, cvssVector);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
-  useEffect(() => {
-    handleVectorChange();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.userVector]);
+    return defaults;
+  });
 
   const calculateVector = newVector => {
     const {
@@ -401,53 +434,11 @@ const CvssV3Calculator = () => {
     calculateVector({[name]: value});
   };
 
-  const handleInputChange = (value, name) => {
-    setState(vals => ({...vals, [name]: value}));
+  const handleInputChange = value => {
+    setState(vals => updateCvssV3Vector(vals, value));
   };
 
-  const handleVectorChange = () => {
-    const {userVector} = state;
-
-    const {
-      attackVector,
-      attackComplexity,
-      privilegesRequired,
-      userInteraction,
-      scope,
-      confidentialityImpact,
-      integrityImpact,
-      availabilityImpact,
-      cvssScore,
-    } = parseCvssV3BaseFromVector(userVector);
-
-    if (
-      isDefined(attackVector) &&
-      isDefined(attackComplexity) &&
-      isDefined(privilegesRequired) &&
-      isDefined(userInteraction) &&
-      isDefined(scope) &&
-      isDefined(confidentialityImpact) &&
-      isDefined(integrityImpact) &&
-      isDefined(availabilityImpact) &&
-      isDefined(cvssScore)
-    ) {
-      /* only override cvss values and vector if user vector has valid input */
-
-      setState(vals => ({
-        ...vals,
-        attackVector,
-        attackComplexity,
-        privilegesRequired,
-        userInteraction,
-        scope,
-        confidentialityImpact,
-        integrityImpact,
-        availabilityImpact,
-        cvssVector: userVector,
-        cvssScore,
-      }));
-    }
-  };
+  const handleVectorChange = () => handleInputChange(state.userVector);
 
   const handleKeyDown = event => {
     const key_code = event.keyCode;

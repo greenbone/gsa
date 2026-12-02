@@ -164,6 +164,14 @@ describe('CvssCalculator page tests', () => {
     expect(cvssV3vector).toHaveValue(
       'CVSS:3.1/AV:P/AC:H/PR:L/UI:R/S:C/C:H/I:H/A:H',
     );
+
+    changeInputValue(cvssV2vector, 'AV:L');
+    changeInputValue(cvssV3vector, 'CVSS:3.1/AV:L');
+
+    expect(cvssV2vector).toHaveValue('AV:L');
+    expect(cvssV2selects[0]).toHaveValue('Network');
+    expect(cvssV3vector).toHaveValue('CVSS:3.1/AV:L');
+    expect(cvssV3selects[0]).toHaveValue('Physical');
   });
 
   test('Changing displayed select values should change userVector', async () => {

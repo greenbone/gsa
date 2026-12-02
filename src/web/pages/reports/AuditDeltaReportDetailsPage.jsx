@@ -79,8 +79,23 @@ const AuditDeltaReportDetails = props => {
   const [showFilterDialog, setShowFilterDialog] = useState(false);
   const [showDownloadReportDialog, setShowDownloadReportDialog] =
     useState(false);
-  const [reportFormatId, setReportFormatId] = useState();
-  const [isUpdating, setIsUpdating] = useState(false);
+  const {reload: reloadReport, reportFilter} = props;
+  const [previousReport, setPreviousReport] = useState({
+    reportId,
+    deltaReportId,
+  });
+  // The initial load requests no explicit filter, so it counts as an update.
+  const [isUpdating, setIsUpdating] = useState(true);
+  const [hasValidatedReportFormat, setHasValidatedReportFormat] =
+    useState(false);
+
+  if (
+    previousReport.reportId !== reportId ||
+    previousReport.deltaReportId !== deltaReportId
+  ) {
+    setPreviousReport({reportId, deltaReportId});
+    setIsUpdating(true);
+  }
   // storeAsDefault is set in SaveDialogContent
   // eslint-disable-next-line no-unused-vars
   const [storeAsDefault] = useState();
@@ -146,38 +161,34 @@ const AuditDeltaReportDetails = props => {
   }, []);
 
   useEffect(() => {
-    if (
-      !isDefined(reportFormatId) &&
-      isDefined(reportFormats) &&
-      reportFormats.length > 0
-    ) {
-      // set initial report format id if available
-      const initialReportFormatId = first(reportFormats).id;
-      if (isDefined(initialReportFormatId)) {
-        // ensure the report format id is only set if we really have one
-        // if no report format id is available we would create an infinite
-        // render loop here
-        setReportFormatId({initialReportFormatId});
-      } else {
-        // if there is no report format at all, throw a proper error message
-        // instead of just showing x is undefined JS stacktrace
-        const noReportFormatError = _(
+    let active = true;
+    const finish = () => {
+      if (active) {
+        setIsUpdating(false);
+      }
+    };
+    log.debug('Loading report', {filter: undefined});
+    reloadReport().then(finish, finish);
+    return () => {
+      active = false;
+    };
+  }, [reportId, deltaReportId, reloadReport]);
+
+  if (!hasValidatedReportFormat && reportFormats?.length > 0) {
+    if (!isDefined(first(reportFormats)?.id)) {
+      throw new Error(
+        _(
           'The report cannot be displayed because' +
             ' no report format is available.' +
             ' This could be due to a missing gvmd data feed. Please update' +
             ' the gvmd data feed, check the "feed import owner" setting, the' +
             ' feed status page, or contact your system administrator.',
-        );
-        throw new Error(noReportFormatError);
-      }
+        ),
+      );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reportFormats, reportFormatId]);
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reportId, deltaReportId]);
+    setHasValidatedReportFormat(true);
+  }
 
   const load = filter => {
     log.debug('Loading report', {
@@ -341,7 +352,7 @@ const AuditDeltaReportDetails = props => {
     return gmp.target.get({id: target.id});
   };
 
-  const {reportFilter, showError, showErrorMessage, showSuccessMessage} = props;
+  const {showError, showErrorMessage, showSuccessMessage} = props;
 
   const {report} = entity || {};
 
