@@ -33,13 +33,13 @@ const createMockHost = (overrides = {}) => {
       log: {page: 0},
       false_positive: {page: 0},
     },
+    hostname: 'test.example.com',
     detail: [
       {name: 'best_os_cpe', value: 'cpe:/o:linux:kernel'},
       {name: 'best_os_txt', value: 'Linux Kernel'},
       {name: 'App', value: 'cpe:/a:apache:httpd'},
       {name: 'App', value: 'cpe:/a:mysql:mysql'},
       {name: 'traceroute', value: '1.1.1.1,2.2.2.2'},
-      {name: 'hostname', value: 'test.example.com'},
       {name: 'agentId', value: 'agent-12345'},
       {name: 'Auth-SSH-Success'},
       {name: 'Auth-SMB-Failure'},
@@ -158,8 +158,8 @@ describe('AgentScanningHostsTable', () => {
     const entities = [
       createMockHost({
         ip: '10.0.0.5',
+        hostname: 'agent-host.example.com',
         detail: [
-          {name: 'hostname', value: 'agent-host.example.com'},
           {name: 'agentID', value: 'agent-99999'},
           {name: 'best_os_cpe', value: 'cpe:/o:microsoft:windows'},
           {name: 'best_os_txt', value: 'Windows 10'},

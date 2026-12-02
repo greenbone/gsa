@@ -220,6 +220,7 @@ interface ReportHostDetailElement {
 }
 
 export interface ReportHostElement {
+  hostname?: string;
   asset?: {
     _asset_id?: string;
   };

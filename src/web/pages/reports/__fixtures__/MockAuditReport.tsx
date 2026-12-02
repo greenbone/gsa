@@ -121,6 +121,7 @@ export const host1: ReportHostElement = {
     yes: {page: 7},
   },
   host_compliance: 'no',
+  hostname: 'foo.bar',
   detail: [
     {name: 'best_os_cpe', value: 'cpe:/foo/bar'},
     {name: 'best_os_txt', value: 'Foo OS'},
@@ -163,6 +164,7 @@ export const host2: ReportHostElement = {
     yes: {page: 17},
   },
   host_compliance: 'incomplete',
+  hostname: 'lorem.ipsum',
   detail: [
     {name: 'best_os_cpe', value: 'cpe:/lorem/ipsum'},
     {name: 'best_os_txt', value: 'Lorem OS'},
@@ -204,6 +206,7 @@ export const host3: ReportHostElement = {
     yes: {page: 20},
   },
   host_compliance: 'yes',
+  hostname: 'foo.bar',
   detail: [
     {name: 'best_os_cpe', value: 'cpe:/foo/bar'},
     {name: 'best_os_txt', value: 'Foo OS'},

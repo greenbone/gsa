@@ -122,6 +122,7 @@ export const host1: ReportHostElement = {
     log: {page: 0},
     false_positive: {page: 1},
   },
+  hostname: 'foo.bar',
   detail: [
     {name: 'best_os_cpe', value: 'cpe:/foo/bar'},
     {name: 'best_os_txt', value: 'Foo OS'},
@@ -164,6 +165,7 @@ export const host2: ReportHostElement = {
     log: {page: 5},
     false_positive: {page: 0},
   },
+  hostname: 'lorem.ipsum',
   detail: [
     {name: 'best_os_cpe', value: 'cpe:/lorem/ipsum'},
     {name: 'best_os_txt', value: 'Lorem OS'},

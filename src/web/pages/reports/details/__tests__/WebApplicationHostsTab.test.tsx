@@ -18,8 +18,8 @@ const filter = QueryFilter.fromString(
 const createMockHost = (overrides = {}) =>
   ReportHost.fromElement({
     ip: '1.2.3.4',
+    hostname: 'example.com',
     detail: [
-      {name: 'hostname', value: 'example.com'},
       {name: 'best_os_cpe', value: 'cpe:/o:linux:kernel'},
       {name: 'best_os_txt', value: 'Linux Kernel'},
       {name: 'App', value: 'app-1'},
@@ -44,8 +44,8 @@ const mockHosts = [
   createMockHost(),
   createMockHost({
     ip: '5.6.7.8',
+    hostname: 'example.org',
     detail: [
-      {name: 'hostname', value: 'example.org'},
       {name: 'best_os_cpe', value: 'cpe:/o:debian:debian_linux'},
       {name: 'best_os_txt', value: 'Debian Linux'},
       {name: 'App', value: 'app-1'},
