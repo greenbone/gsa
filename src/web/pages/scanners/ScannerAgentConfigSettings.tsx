@@ -4,7 +4,6 @@
  */
 
 import {type ReactNode, useState} from 'react';
-import styled from 'styled-components';
 import {
   type default as Scanner,
   type AgentControlDefaults,
@@ -21,15 +20,17 @@ import HighlightBox from 'web/components/highlight-box';
 import Column from 'web/components/layout/Column';
 import Layout from 'web/components/layout/Layout';
 import Row from 'web/components/layout/Row';
+import InfoTable from 'web/components/table/InfoTable';
 import StripedTable from 'web/components/table/StripedTable';
 import TableBody from 'web/components/table/TableBody';
+import TableCol from 'web/components/table/TableCol';
+import {TableDataAlignTop} from 'web/components/table/TableData';
 import TableHead from 'web/components/table/TableHead';
 import TableHeader from 'web/components/table/TableHeader';
 import TableRow from 'web/components/table/TableRow';
 import {useModifyScannerAgentControlConfig} from 'web/hooks/use-query/scanner';
 import useTranslation from 'web/hooks/useTranslation';
 import EditableSettingRow from 'web/pages/user-settings/EditableSettingRow';
-import Theme from 'web/utils/theme';
 
 interface ScannerAgentConfigSettingsProps {
   scanner: Scanner;
@@ -74,16 +75,6 @@ interface EditableConfigFieldProps {
   onClear?: () => Promise<void>;
   onChangeValue: (value: FormValue) => void;
 }
-
-const SchedulerSummaryCron = styled.div`
-  color: ${Theme.black};
-`;
-
-const SchedulerSummaryDelay = styled.div`
-  margin-top: 2px;
-  color: ${Theme.darkGray};
-  font-size: var(--mantine-font-size-sm);
-`;
 
 const renderConfigValue = (value: FormValue): ReactNode => {
   if (Array.isArray(value)) {
@@ -399,12 +390,31 @@ const ScannerAgentConfigSettings = ({
                 {val.map(({cron, maxDelaySeconds}, index) => (
                   <HighlightBox key={`${cron}-${index}`}>
                     <SchedulerCronLabel number={index + 1} />
-                    <SchedulerSummaryCron>{cron}</SchedulerSummaryCron>
-                    <SchedulerSummaryDelay>
-                      {_('Max delay: {{delay}} seconds', {
-                        delay: maxDelaySeconds,
-                      })}
-                    </SchedulerSummaryDelay>
+                    <InfoTable
+                      size="full"
+                      style={{tableLayout: 'fixed', overflowWrap: 'anywhere'}}
+                    >
+                      <colgroup>
+                        <TableCol width="40%" />
+                        <TableCol width="60%" />
+                      </colgroup>
+                      <TableBody>
+                        <TableRow>
+                          <TableDataAlignTop>
+                            {_('Cron expression')}
+                          </TableDataAlignTop>
+                          <TableDataAlignTop>{cron}</TableDataAlignTop>
+                        </TableRow>
+                        <TableRow>
+                          <TableDataAlignTop>
+                            {_('Max delay (seconds)')}
+                          </TableDataAlignTop>
+                          <TableDataAlignTop>
+                            {maxDelaySeconds}
+                          </TableDataAlignTop>
+                        </TableRow>
+                      </TableBody>
+                    </InfoTable>
                   </HighlightBox>
                 ))}
               </Column>
