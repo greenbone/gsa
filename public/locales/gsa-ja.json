@@ -1309,7 +1309,6 @@
   "matches at least": "少なくとも一致",
   "Matching information unavailable": "",
   "Max delay (seconds)": "",
-  "Max delay: {{delay}} seconds": "",
   "Max High": "「高」の最大数",
   "Max High per Host": "ホストあたりの「高」の最大数",
   "Max Jitter (seconds)": "最大ジッター (秒)",

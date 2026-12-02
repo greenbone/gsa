@@ -1309,7 +1309,6 @@
   "matches at least": "entspricht mindestens",
   "Matching information unavailable": "Informationen zum Abgleich nicht verfügbar",
   "Max delay (seconds)": "Max. Verzögerung (Sekunden)",
-  "Max delay: {{delay}} seconds": "Max. Verzögerung: {{delay}} Sekunden",
   "Max High": "Max. \"Hoch\"",
   "Max High per Host": "Max. \"Hoch\" pro Host",
   "Max Jitter (seconds)": "Max. Jitter (Sekunden)",

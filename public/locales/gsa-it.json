@@ -1309,7 +1309,6 @@
   "matches at least": "corrisponde ad almeno",
   "Matching information unavailable": "Informazioni sulle corrispondenze non disponibili",
   "Max delay (seconds)": "Attesa massima per l’avvio (secondi)",
-  "Max delay: {{delay}} seconds": "Attesa massima per l’avvio: {{delay}} secondi",
   "Max High": "Max alto",
   "Max High per Host": "Max alto per host",
   "Max Jitter (seconds)": "Jitter massimo (secondi)",
