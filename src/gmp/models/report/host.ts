@@ -43,6 +43,7 @@ interface HostElement {
   }[];
   end?: string; // date
   ip?: string;
+  hostname?: string;
   host_compliance?: ComplianceType; // only for compliance reports
   port_count?: {
     page?: number;
@@ -251,6 +252,7 @@ class ReportHost {
       };
     }
 
+    copy.hostname = element.hostname;
     copy.start = parseDate(element.start);
     copy.end = parseDate(element.end);
 
@@ -262,9 +264,6 @@ class ReportHost {
       element.detail.forEach(details => {
         const {name, value} = details;
         switch (name) {
-          case 'hostname':
-            copy.hostname = value as string;
-            break;
           case 'best_os_cpe':
             hostDetails.best_os_cpe = value as string;
             break;
