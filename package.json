@@ -110,7 +110,7 @@
     "jsdom": "31.0.1",
     "oxc-parser": "0.158.0",
     "oxfmt": "0.80.0",
-    "oxlint": "1.93.0",
+    "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",
     "typescript": "7.0.2",
     "vite": "^8.3.8",
