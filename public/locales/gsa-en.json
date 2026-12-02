@@ -1309,7 +1309,6 @@
   "matches at least": "matches at least",
   "Matching information unavailable": "Matching information unavailable",
   "Max delay (seconds)": "Max delay (seconds)",
-  "Max delay: {{delay}} seconds": "Max delay: {{delay}} seconds",
   "Max High": "Max High",
   "Max High per Host": "Max High per Host",
   "Max Jitter (seconds)": "",
