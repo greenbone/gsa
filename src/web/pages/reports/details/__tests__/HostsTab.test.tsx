@@ -148,7 +148,7 @@ describe('Report Hosts Tab tests', () => {
         log: {page: 0},
         false_positive: {page: 0},
       },
-      detail: [{name: 'hostname', value: 'unknown.host'}],
+      hostname: 'unknown.host',
     });
 
     const singleHostCounts = new CollectionCounts({

@@ -223,10 +223,11 @@ describe('ReportHost tests', () => {
 
   test('should parse detail information', () => {
     const host = ReportHost.fromElement({
+      hostname: 'foo.bar',
       detail: [
         {
           name: 'hostname',
-          value: 'foo.bar',
+          value: 'detail.example.com',
         },
         {
           name: 'best_os_cpe',
@@ -244,9 +245,31 @@ describe('ReportHost tests', () => {
     });
 
     expect(host.hostname).toEqual('foo.bar');
+    expect(host.details?.hostname).toEqual('detail.example.com');
     expect(host.details?.best_os_cpe).toEqual('cpe:/foo/bar');
     expect(host.details?.best_os_txt).toEqual('Foo OS');
     expect(host.details?.distance).toEqual(2);
+  });
+
+  test('should parse hostname without details and include it in the id', () => {
+    const host = ReportHost.fromElement({
+      ip: '1.2.3.4',
+      hostname: 'foo.bar',
+    });
+
+    expect(host.hostname).toEqual('foo.bar');
+    expect(host.id).toEqual('1.2.3.4-foo.bar');
+  });
+
+  test.each([undefined, ''])('should keep top-level hostname %s', hostname => {
+    const host = ReportHost.fromElement({
+      ip: '1.2.3.4',
+      hostname,
+      detail: [{name: 'hostname', value: 'detail.example.com'}],
+    });
+
+    expect(host.hostname).toBe(hostname);
+    expect(host.id).toEqual('1.2.3.4');
   });
 
   test('should parse ip as id', () => {

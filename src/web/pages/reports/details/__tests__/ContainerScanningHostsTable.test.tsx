@@ -210,6 +210,35 @@ describe('ContainerScanningHostsTable', () => {
     expect(cells.some(cell => cell.textContent === '100')).toBe(true); // Total
   });
 
+  test('should display the image name from details instead of the top-level hostname', () => {
+    const entities = [
+      createMockHost({
+        hostname: 'top-level.example.com',
+        detail: [
+          {name: 'hostname', value: 'registry.example.com/image:latest'},
+        ],
+      }),
+    ];
+    const {render} = rendererWith({
+      gmp: {settings: {severityRating: SEVERITY_RATING_CVSS_3}},
+    });
+
+    render(
+      <ContainerScanningHostsTable
+        entities={entities as unknown as Model[]}
+        entitiesCounts={new CollectionCounts({all: 1, filtered: 1})}
+        filter={filter}
+        sortBy="hostname"
+        sortDir="asc"
+      />,
+    );
+
+    expect(
+      screen.getByText('registry.example.com/image:latest'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('top-level.example.com')).not.toBeInTheDocument();
+  });
+
   test('should handle sorting by clicking on column headers', async () => {
     const entities = [createMockHost()];
     const counts = new CollectionCounts({

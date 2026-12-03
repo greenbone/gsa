@@ -4,7 +4,7 @@
  */
 
 import {beforeEach, describe, expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, wait} from 'web/testing';
+import {fireEvent, rendererWith, screen, userEvent, wait} from 'web/testing';
 import dayjs from 'dayjs';
 import {createSession} from 'gmp/testing';
 import AgentDialog from 'web/pages/agents/AgentDialog';
@@ -129,6 +129,24 @@ describe('AgentDialog tests', () => {
     await wait();
     expect(onSave).toHaveBeenLastCalledWith(
       expect.objectContaining({excludedPaths: []}),
+    );
+  });
+
+  test('should preserve commas when adding excluded paths', async () => {
+    const {render} = rendererWith({gmp: createGmp()});
+    const path = '/opt/private,cache';
+
+    render(<AgentDialog onClose={onClose} onSave={onSave} />);
+
+    await userEvent.type(
+      screen.getByRole('combobox', {name: /^Excluded paths/}),
+      path + '{enter}',
+    );
+    fireEvent.click(screen.getDialogSaveButton());
+    await wait();
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({excludedPaths: [path]}),
     );
   });
 

@@ -14,6 +14,7 @@ interface PageCountElement {
 }
 
 interface HostDetails {
+  hostname?: string;
   agentId?: string;
   best_os_cpe?: string;
   best_os_txt?: string;
@@ -43,6 +44,7 @@ interface HostElement {
   }[];
   end?: string; // date
   ip?: string;
+  hostname?: string;
   host_compliance?: ComplianceType; // only for compliance reports
   port_count?: {
     page?: number;
@@ -251,6 +253,7 @@ class ReportHost {
       };
     }
 
+    copy.hostname = element.hostname;
     copy.start = parseDate(element.start);
     copy.end = parseDate(element.end);
 
@@ -263,7 +266,7 @@ class ReportHost {
         const {name, value} = details;
         switch (name) {
           case 'hostname':
-            copy.hostname = value as string;
+            hostDetails.hostname = value as string;
             break;
           case 'best_os_cpe':
             hostDetails.best_os_cpe = value as string;

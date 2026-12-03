@@ -158,11 +158,12 @@ const AgentDialog = ({
               <ComponentWithInfoTip
                 helpAriaLabel={_('More information about excluded paths')}
                 helpContent={_(
-                  'Paths must be absolute. Files and directories are supported. Excluding a directory also excludes its descendants. Nonexistent absolute paths are allowed. Invalid paths are ignored. Wildcards are not supported.',
+                  'Paths must be absolute. Files and directories are supported. Excluding a directory also excludes its descendants. Nonexistent absolute paths are allowed. Invalid paths are rejected. Wildcards are not supported.',
                 )}
                 slot={
                   <MultiValueTextField
                     name="excludedPaths"
+                    splitChars={[]}
                     title={_('Excluded paths')}
                     value={state.excludedPaths ?? []}
                     onChange={onValueChange}

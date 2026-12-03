@@ -64,7 +64,8 @@ class AgentCommand extends EntityCommand<Agent, AgentElement> {
     if (isDefined(excludedPaths)) {
       data.set_excluded_paths = YES_VALUE;
       excludedPaths.forEach((path, index) => {
-        data[`excluded_paths:${index}`] = path;
+        // gvmd decodes backslash pairs in GMP path items.
+        data[`excluded_paths:${index}`] = path.replaceAll('\\', '\\\\');
       });
     }
 

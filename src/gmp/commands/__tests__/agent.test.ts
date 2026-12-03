@@ -109,11 +109,13 @@ describe('AgentCommand tests', () => {
     {
       excludedPaths: [
         String.raw`C:\ProgramData\Example\Cache`,
-        '/opt/private & cache',
+        String.raw`\\server\share\cache`,
+        '/opt/private,cache & data',
       ],
       fields: {
-        'excluded_paths:0': String.raw`C:\ProgramData\Example\Cache`,
-        'excluded_paths:1': '/opt/private & cache',
+        'excluded_paths:0': String.raw`C:\\ProgramData\\Example\\Cache`,
+        'excluded_paths:1': String.raw`\\\\server\\share\\cache`,
+        'excluded_paths:2': '/opt/private,cache & data',
       },
     },
   ])(
