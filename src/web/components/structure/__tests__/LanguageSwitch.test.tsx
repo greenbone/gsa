@@ -101,6 +101,35 @@ describe('LanguageSwitch', () => {
     expect(mockSetLanguage).toHaveBeenCalledWith('sv');
   });
 
+  test('should give the trigger and menu flags distinct clip paths', async () => {
+    const {render} = rendererWith({
+      language: {
+        language: 'it',
+        setLanguage: testing.fn(),
+      },
+    });
+
+    render(<LanguageSwitch />);
+    fireEvent.click(screen.getByRole('button', {name: 'Select language'}));
+
+    await waitFor(() => {
+      const flags = screen.getAllByTestId('language-flag-it');
+      expect(flags).toHaveLength(2);
+
+      const ids = flags.map(flag => {
+        const id = flag.querySelector('clipPath')?.id;
+        expect(id).toBeTruthy();
+        expect(flag.querySelector('g')).toHaveAttribute(
+          'clip-path',
+          `url(#${id})`,
+        );
+        return id;
+      });
+
+      expect(new Set(ids).size).toBe(2);
+    });
+  });
+
   test.each(['ja', 'zh_CN', 'zh_TW', 'it', 'sv'])(
     'should show the selected %s language flag',
     language => {
