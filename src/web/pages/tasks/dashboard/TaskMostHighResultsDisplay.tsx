@@ -9,6 +9,7 @@ import {useNavigate} from 'react-router';
 import {_, _l} from 'gmp/locale/lang';
 import {TASKS_FILTER_FILTER} from 'gmp/models/filter';
 import {parseFloat, parseSeverity} from 'gmp/parser';
+import {isDefined} from 'gmp/utils/identity';
 import {DEFAULT_SEVERITY_RATING, type SeverityRating} from 'gmp/utils/severity';
 import BarChart from 'web/components/chart/BarChart';
 import createDisplay from 'web/components/dashboard/display/createDisplay';
@@ -54,27 +55,27 @@ const transformHighResultsData = (
 ): TransformedTaskHighResultsData => {
   const {groups = []} = data;
 
-  return groups
-    .filter(group => {
-      const {text = {}} = group;
-      const {high_per_host = 0} = text;
-      return (parseFloat(high_per_host) ?? 0) > 0;
-    })
-    .map(group => {
-      const {text, value: id} = group;
-      const name = text?.name;
-      const high_per_host = parseFloat(text?.high_per_host);
-      const severity = parseSeverity(text?.severity) as number;
-      const riskFactor = resultSeverityRiskFactor(severity, severityRating);
-      return {
-        y: high_per_host,
+  return groups.flatMap(group => {
+    const {text, value: id} = group;
+    const highPerHost = parseFloat(text?.high_per_host);
+    if (!isDefined(highPerHost) || highPerHost <= 0) {
+      return [];
+    }
+
+    const name = text?.name;
+    const severity = parseSeverity(text?.severity) as number;
+    const riskFactor = resultSeverityRiskFactor(severity, severityRating);
+    return [
+      {
+        y: highPerHost,
         x: name,
         label: name,
         color: riskFactorColorScale(riskFactor),
-        toolTip: `${name}: ${format(high_per_host)}`,
+        toolTip: `${name}: ${format(highPerHost)}`,
         id,
-      } as TransformedTaskHighResultsDataItem;
-    });
+      } as TransformedTaskHighResultsDataItem,
+    ];
+  });
 };
 
 export const TasksMostHighResultsDisplay = createDisplay({
