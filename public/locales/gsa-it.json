@@ -900,7 +900,7 @@
   "Error Messages": "Messaggi di errore",
   "Error while loading Applications for Report {{reportId}}": "Errore durante il caricamento delle Applicazioni per il report {{reportId}}",
   "Error while loading Closed CVEs for Report {{reportId}}": "Errore durante il caricamento dei CVE chiusi per il report {{reportId}}",
-  "Error while loading Container Image Scan Results for Report {{reportId}}": "Errore durante il caricamento dei risultati della scansione dell’immagine container per il report {{reportId}}",
+  "Error while loading Container Image Scan Results for Report {{reportId}}": "Errore durante il caricamento dei risultati della scansione dell'immagine container per il report {{reportId}}",
   "Error while loading CVEs for Report {{reportId}}": "Errore durante il caricamento dei CVE per il report {{reportId}}",
   "Error while loading Error Messages for Report {{reportId}}": "Errore durante il caricamento dei Messaggi di errore per il report {{reportId}}",
   "Error while loading Hosts for Report {{reportId}}": "Errore durante il caricamento degli Host per il report {{reportId}}",
