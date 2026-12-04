@@ -3,19 +3,31 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+export type LanguageCode = (typeof LANGUAGE_CODES)[number];
+
 export type Language = {
   readonly name: string;
   readonly native_name: string;
 };
 
-export type LanguagesType = {
-  readonly [code: string]: Language;
-};
+export type LanguagesType = Record<LanguageCode, Language>;
+
 export const BROWSER_LANGUAGE = 'Browser Language';
 
-export const getLanguageCodes = () => Object.keys(Languages);
+export const LANGUAGE_CODES = [
+  'en',
+  'de',
+  'it',
+  'sv',
+  'ja',
+  'zh_CN',
+  'zh_TW',
+] as const;
 
-const Languages: LanguagesType = {
+export const isLanguageCode = (value: string): value is LanguageCode =>
+  LANGUAGE_CODES.includes(value as LanguageCode);
+
+const Languages = {
   de: {
     name: 'German',
     native_name: 'Deutsch',
@@ -44,6 +56,8 @@ const Languages: LanguagesType = {
     name: 'Swedish',
     native_name: 'Svenska',
   },
-} as const;
+} as const satisfies LanguagesType;
+
+export const getLanguageCodes = (): LanguageCode[] => [...LANGUAGE_CODES];
 
 export default Languages;
