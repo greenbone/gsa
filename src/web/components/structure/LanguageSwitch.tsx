@@ -42,7 +42,7 @@ const LanguageSwitch = () => {
     : DEFAULT_LANGUAGE;
 
   return (
-    <Menu>
+    <Menu transitionProps={{transition: 'fade', duration: 80}}>
       <Menu.Target>
         <ActionIcon
           aria-label={_('Select language')}
