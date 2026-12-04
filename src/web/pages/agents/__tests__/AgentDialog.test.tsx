@@ -4,7 +4,7 @@
  */
 
 import {beforeEach, describe, expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, wait} from 'web/testing';
+import {fireEvent, rendererWith, screen, userEvent, wait} from 'web/testing';
 import dayjs from 'dayjs';
 import {createSession} from 'gmp/testing';
 import AgentDialog from 'web/pages/agents/AgentDialog';
@@ -91,6 +91,63 @@ describe('AgentDialog tests', () => {
     expect(
       screen.queryByText('Custom cron expression'),
     ).not.toBeInTheDocument();
+  });
+
+  test('should submit excluded paths as tags and clear removed paths', async () => {
+    const {render} = rendererWith({gmp: createGmp()});
+    const windowsPath = String.raw`C:\ProgramData\Example\Cache`;
+
+    render(
+      <AgentDialog
+        excludedPaths={[windowsPath]}
+        onClose={onClose}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByText(windowsPath)).toBeVisible();
+    expect(
+      screen.getByRole('region', {
+        name: 'More information about excluded paths',
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getDialogSaveButton());
+    await wait();
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({excludedPaths: [windowsPath]}),
+    );
+
+    const tag = screen.getByText(windowsPath).parentElement;
+    const removeButton = tag?.querySelector('button');
+    expect(removeButton).toBeTruthy();
+    if (!removeButton) {
+      throw new Error('Remove button not found');
+    }
+    fireEvent.click(removeButton);
+    fireEvent.click(screen.getDialogSaveButton());
+    await wait();
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({excludedPaths: []}),
+    );
+  });
+
+  test('should preserve commas when adding excluded paths', async () => {
+    const {render} = rendererWith({gmp: createGmp()});
+    const path = '/opt/private,cache';
+
+    render(<AgentDialog onClose={onClose} onSave={onSave} />);
+
+    await userEvent.type(
+      screen.getByRole('combobox', {name: /^Excluded paths/}),
+      path + '{enter}',
+    );
+    fireEvent.click(screen.getDialogSaveButton());
+    await wait();
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({excludedPaths: [path]}),
+    );
   });
 
   test('should handle form field changes', async () => {

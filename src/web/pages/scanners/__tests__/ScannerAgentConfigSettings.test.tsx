@@ -4,13 +4,24 @@
  */
 
 import {describe, test, expect, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, wait, within} from 'web/testing';
+import {
+  fireEvent,
+  rendererWith,
+  screen,
+  userEvent,
+  wait,
+  within,
+} from 'web/testing';
 import Scanner, {AGENT_CONTROLLER_SCANNER_TYPE} from 'gmp/models/scanner';
 import {YES_VALUE} from 'gmp/parser';
 import {createSession} from 'gmp/testing';
 import ScannerAgentConfigSettings from 'web/pages/scanners/ScannerAgentConfigSettings';
 
-const createMockScanner = (overrides = {}) => {
+const createMockScanner = (
+  scheduleItems: string[] | {cron: string; max_delay_seconds: number}[] = [
+    '0 */12 * * *',
+  ],
+) => {
   return Scanner.fromElement({
     _id: 'scanner-1',
     name: 'Test Scanner',
@@ -29,7 +40,7 @@ const createMockScanner = (overrides = {}) => {
           bulk_throttle_time_in_ms: 500,
           indexer_dir_depth: 3,
           scheduler_cron_time: {
-            item: ['0 */12 * * *'],
+            item: scheduleItems,
           },
         },
         heartbeat: {
@@ -41,7 +52,6 @@ const createMockScanner = (overrides = {}) => {
         update_to_latest: YES_VALUE,
       },
     },
-    ...overrides,
   });
 };
 
@@ -77,6 +87,7 @@ describe('ScannerAgentConfigSettings tests', () => {
     expect(screen.getByText('Agent Script Executor')).toBeInTheDocument();
     expect(screen.getByText('Heartbeat')).toBeInTheDocument();
     expect(screen.getByText('Agent Control Defaults')).toBeInTheDocument();
+    expect(screen.queryByText('File Search')).not.toBeInTheDocument();
   });
 
   test('should display retry settings with correct values', () => {
@@ -128,8 +139,12 @@ describe('ScannerAgentConfigSettings tests', () => {
     expect(screen.getByText('Indexer Directory Depth')).toBeInTheDocument();
     expect(screen.getAllByText('3').length).toBeGreaterThan(0);
     expect(screen.getByText('Scheduler Cron Times')).toBeInTheDocument();
-    expect(screen.getByText('0 */12 * * *')).toBeInTheDocument();
-    expect(screen.getByText('Max delay: 0 seconds')).toBeInTheDocument();
+    expect(
+      screen.getByRole('row', {name: /^Cron expression/}),
+    ).toHaveTextContent('0 */12 * * *');
+    expect(
+      screen.getByRole('row', {name: /^Max delay \(seconds\)/}),
+    ).toHaveTextContent('0');
   });
 
   test('should display heartbeat settings', () => {
@@ -553,12 +568,12 @@ describe('ScannerAgentConfigSettings multiple schedules', () => {
       {cron: '0 8 * * *', maxDelaySeconds: 7},
     ];
     let expectedSchedules = schedules;
-    const scanner = createMultiCronScanner();
-    const agentDefaults = scanner.agentControlConfig?.agentDefaults;
-    if (!agentDefaults) {
-      throw new Error('Mock scanner is missing agent defaults');
-    }
-    agentDefaults.agentScriptExecutor.schedulerCronTimes = schedules;
+    const scanner = createMockScanner(
+      schedules.map(({cron, maxDelaySeconds}) => ({
+        cron,
+        max_delay_seconds: maxDelaySeconds,
+      })),
+    );
 
     const gmp = createGmp();
     const {render} = rendererWith({gmp, capabilities: true});
@@ -568,10 +583,16 @@ describe('ScannerAgentConfigSettings multiple schedules', () => {
 
     const expectViewOrder = () => {
       expectedSchedules.forEach(({cron, maxDelaySeconds}, index) => {
-        const summary = screen.getByText(`Schedule ${index + 1}`).parentElement
-          ?.textContent;
-        expect(summary).toContain(cron);
-        expect(summary).toContain(`Max delay: ${maxDelaySeconds} seconds`);
+        const card = screen.getByText(`Schedule ${index + 1}`).parentElement;
+        if (!card) {
+          throw new Error('Schedule card is missing');
+        }
+        const [cronLabel, cronValue, delayLabel, delayValue] =
+          within(card).getAllByRole('cell');
+        expect(cronLabel.textContent).toBe('Cron expression');
+        expect(cronValue.textContent).toBe(cron);
+        expect(delayLabel.textContent).toBe('Max delay (seconds)');
+        expect(delayValue.textContent).toBe(String(maxDelaySeconds));
       });
     };
 
@@ -627,17 +648,32 @@ describe('ScannerAgentConfigSettings multiple schedules', () => {
   });
 
   test('preserves every schedule when saving another setting', async () => {
+    const schedules = [
+      {cron: '0 */4 * * *', maxDelaySeconds: 44},
+      {cron: '0 */8 * * *', maxDelaySeconds: 0},
+      {cron: '0 */12 * * *', maxDelaySeconds: 11},
+    ];
+    const scanner = createMockScanner(
+      schedules.map(({cron, maxDelaySeconds}) => ({
+        cron,
+        max_delay_seconds: maxDelaySeconds,
+      })),
+    );
     const gmp = createGmp();
     const {render} = rendererWith({gmp, capabilities: true});
     render(
-      <ScannerAgentConfigSettings
-        scanner={createMultiCronScanner()}
-        onError={testing.fn()}
-      />,
+      <ScannerAgentConfigSettings scanner={scanner} onError={testing.fn()} />,
     );
-    expect(screen.getByText('0 5 * * *')).toBeInTheDocument();
-    expect(screen.getByText('0 7 * * *')).toBeInTheDocument();
-    expect(screen.getAllByText('Max delay: 0 seconds')).toHaveLength(2);
+    schedules.forEach(({cron, maxDelaySeconds}, index) => {
+      const card = screen.getByText(`Schedule ${index + 1}`).parentElement;
+      if (!card) {
+        throw new Error('Schedule card is missing');
+      }
+      expect(within(card).getByText(cron)).toBeInTheDocument();
+      expect(
+        within(card).getByText(String(maxDelaySeconds)),
+      ).toBeInTheDocument();
+    });
     fireEvent.click(screen.getAllByTestId('edit-icon')[0]);
     fireEvent.change(screen.getByDisplayValue('3'), {target: {value: '5'}});
     fireEvent.click(screen.getByTitle('Save'));
@@ -645,10 +681,7 @@ describe('ScannerAgentConfigSettings multiple schedules', () => {
     expect(gmp.scanner.modifyAgentControlConfig).toHaveBeenCalledWith(
       expect.objectContaining({
         attempts: 5,
-        schedulerCronTimes: [
-          {cron: '0 5 * * *', maxDelaySeconds: 0},
-          {cron: '0 7 * * *', maxDelaySeconds: 0},
-        ],
+        schedulerCronTimes: schedules,
       }),
     );
   });
@@ -704,6 +737,80 @@ describe('ScannerAgentConfigSettings multiple schedules', () => {
 });
 
 describe('ScannerAgentConfigSettings saved and refreshed values', () => {
+  test('saves, preserves and clears default exclusions', async () => {
+    const gmp = createGmp();
+    const onError = testing.fn();
+    const {render} = rendererWith({gmp, capabilities: true});
+    const scannerWithPaths = (paths: string[]) => {
+      const scanner = createMockScanner();
+      const defaults = scanner.agentControlConfig?.agentDefaults;
+      if (defaults) {
+        defaults.fileSearch = {excludedPaths: paths};
+      }
+      return scanner;
+    };
+    const windowsPath = 'C:\\ProgramData\\Cache';
+    const linuxPath = '/opt/private,cache';
+    const {rerender} = render(
+      <ScannerAgentConfigSettings
+        scanner={scannerWithPaths([windowsPath])}
+        onError={onError}
+      />,
+    );
+    const pathRow = () =>
+      within(screen.getByRole('row', {name: /Excluded paths/}));
+
+    expect(pathRow().getByText(windowsPath)).toBeVisible();
+    fireEvent.click(pathRow().getByTestId('edit-icon'));
+    await userEvent.type(
+      pathRow().getByRole('combobox', {name: 'Excluded paths'}),
+      linuxPath + '{enter}',
+    );
+    fireEvent.click(pathRow().getByTitle('Save'));
+    await wait();
+    expect(gmp.scanner.modifyAgentControlConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({excludedPaths: [windowsPath, linuxPath]}),
+    );
+
+    const heartbeatRow = within(
+      screen.getByRole('row', {name: /^Interval \(seconds\)/}),
+    );
+    fireEvent.click(heartbeatRow.getByTestId('edit-icon'));
+    fireEvent.change(heartbeatRow.getByDisplayValue('300'), {
+      target: {value: '400'},
+    });
+    fireEvent.click(heartbeatRow.getByTitle('Save'));
+    await wait();
+    expect(gmp.scanner.modifyAgentControlConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        intervalInSeconds: 400,
+        excludedPaths: [windowsPath, linuxPath],
+      }),
+    );
+
+    rerender(
+      <ScannerAgentConfigSettings
+        scanner={scannerWithPaths([windowsPath, linuxPath])}
+        onError={onError}
+      />,
+    );
+    expect(pathRow().getByText(linuxPath)).toBeVisible();
+    fireEvent.click(pathRow().getByTestId('edit-icon'));
+    fireEvent.click(pathRow().getByTitle('Clear'));
+    await wait();
+    expect(gmp.scanner.modifyAgentControlConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({excludedPaths: []}),
+    );
+    rerender(
+      <ScannerAgentConfigSettings
+        scanner={scannerWithPaths([])}
+        onError={onError}
+      />,
+    );
+    expect(pathRow().getByText('Not set')).toBeVisible();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   test('preserves saved schedules in subsequent saves and uses refreshed server values', async () => {
     const gmp = createGmp();
     const scanner = createMockScanner();
