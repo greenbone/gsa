@@ -26,7 +26,7 @@ describe('ReportScanType', () => {
       />,
     );
 
-    expect(screen.getByText('Container Scan')).toBeInTheDocument();
+    expect(screen.getByText('Container Image Scan')).toBeInTheDocument();
   });
 
   test('preserves the heading output', () => {

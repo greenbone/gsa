@@ -40,7 +40,7 @@ const getReportTaskTypePresentation = (
   if (isDefined(task?.ociImageTarget)) {
     return {
       icon: <ContainerIcon size="small" title={_('Container Image Task')} />,
-      label: _('Container Scan'),
+      label: _('Container Image Scan'),
     };
   }
 

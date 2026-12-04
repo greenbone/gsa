@@ -19,7 +19,7 @@ describe('getReportTaskTypePresentation', () => {
     ],
     [
       ReportTask.fromElement({_id: 'task', oci_image_target: {_id: 'image'}}),
-      'Container Scan',
+      'Container Image Scan',
     ],
     [
       ReportTask.fromElement({
