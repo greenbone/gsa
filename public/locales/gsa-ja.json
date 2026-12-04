@@ -900,7 +900,7 @@
   "Error Messages": "エラーメッセージ",
   "Error while loading Applications for Report {{reportId}}": "レポート {{reportId}} のアプリケーションの読み込み中にエラーが発生しました",
   "Error while loading Closed CVEs for Report {{reportId}}": "レポート {{reportId}} のクローズ済みCVEの読み込み中にエラーが発生しました",
-  "Error while loading Container Scanning Results for Report {{reportId}}": "レポート {{reportId}} のコンテナスキャン結果の読み込み中にエラーが発生しました",
+  "Error while loading Container Image Scan Results for Report {{reportId}}": "レポート {{reportId}} のコンテナイメージスキャン結果の読み込み中にエラーが発生しました",
   "Error while loading CVEs for Report {{reportId}}": "レポート {{reportId}} のCVEの読み込み中にエラーが発生しました",
   "Error while loading Error Messages for Report {{reportId}}": "レポート {{reportId}} のエラーメッセージの読み込み中にエラーが発生しました",
   "Error while loading Hosts for Report {{reportId}}": "レポート {{reportId}} のホストの読み込み中にエラーが発生しました",

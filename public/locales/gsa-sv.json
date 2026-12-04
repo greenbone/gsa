@@ -900,7 +900,7 @@
   "Error Messages": "Felmeddelanden",
   "Error while loading Applications for Report {{reportId}}": "Fel vid inläsning av program för rapport {{reportId}}",
   "Error while loading Closed CVEs for Report {{reportId}}": "Fel vid inläsning av stängda CVE:er för rapport {{reportId}}",
-  "Error while loading Container Scanning Results for Report {{reportId}}": "Fel vid inläsning av resultat från containerskanning för rapport {{reportId}}",
+  "Error while loading Container Image Scan Results for Report {{reportId}}": "Fel vid inläsning av resultat från skanning av containeravbilder för rapport {{reportId}}",
   "Error while loading CVEs for Report {{reportId}}": "Fel vid inläsning av CVE:er för rapport {{reportId}}",
   "Error while loading Error Messages for Report {{reportId}}": "Fel vid inläsning av felmeddelanden för rapport {{reportId}}",
   "Error while loading Hosts for Report {{reportId}}": "Fel vid inläsning av värdar för rapport {{reportId}}",

@@ -900,7 +900,7 @@
   "Error Messages": "Error Messages",
   "Error while loading Applications for Report {{reportId}}": "",
   "Error while loading Closed CVEs for Report {{reportId}}": "",
-  "Error while loading Container Scanning Results for Report {{reportId}}": "",
+  "Error while loading Container Image Scan Results for Report {{reportId}}": "Error while loading Container Image Scan Results for Report {{reportId}}",
   "Error while loading CVEs for Report {{reportId}}": "",
   "Error while loading Error Messages for Report {{reportId}}": "",
   "Error while loading Hosts for Report {{reportId}}": "",
