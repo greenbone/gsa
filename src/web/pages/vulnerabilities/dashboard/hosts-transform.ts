@@ -93,7 +93,7 @@ const transformHostsData = (
       0,
     );
     const yValue = sumOfBinMembers;
-    const percentValue = percent(yValue, totalVulns);
+    const percentValue = Number(percent(yValue, totalVulns));
     const filterValue = {start: min, end: max};
     return {
       x: binWidth > 1 ? `${min}-${max}` : String(min),
