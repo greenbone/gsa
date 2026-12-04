@@ -25,7 +25,7 @@ const TaskTypeBadge = ({task}: TaskTypeBadgeProps) => {
 
   if (task.isContainerImage()) {
     icon = <ContainerIcon size="small" title={_('Container Image Task')} />;
-    label = _('Container Image Task');
+    label = _('Container Image Scan');
   } else if (task.isWebApplication()) {
     icon = <GlobeIcon size="small" title={_('Web Application Task')} />;
     label = _('Web Application Task');

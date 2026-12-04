@@ -18,7 +18,7 @@ describe('TaskTypeBadge', () => {
 
     render(<TaskTypeBadge task={task} />);
 
-    expect(screen.getByText('Container Image Task')).toBeInTheDocument();
+    expect(screen.getByText('Container Image Scan')).toBeInTheDocument();
     expect(screen.getByTestId('container-icon')).toBeInTheDocument();
   });
 });
