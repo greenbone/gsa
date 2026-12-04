@@ -87,7 +87,8 @@ const directoryXmlParser = new XMLParser({
   ignoreAttributes: false,
   removeNSPrefix: true,
   textNodeName: '__text',
-  // Fast XML Parser enables general numeric character references with this option.
+  // Keep the built-in decoder's entity checks while enabling numeric references.
+  // oxlint-disable-next-line typescript/no-deprecated
   htmlEntities: true,
   parseTagValue: false,
   trimValues: false,
