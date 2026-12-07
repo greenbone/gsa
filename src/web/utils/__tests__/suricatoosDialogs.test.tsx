@@ -6,12 +6,14 @@
 // The fixed dialog of the F3 (§6.2 of the design): at the top, without the handle
 // to drag it nor the resize, the xl size of Mantine by default (also in the dialogs to
 // create and edit), and the focus on its body on opening; and, from the F7, the
-// focus back on the button that opened the first dialog when the last one closes. The getComputedStyle of
+// focus back on the button that opened the first dialog when the last one closes,
+// and the time field that opens by the clock. The getComputedStyle of
 // jsdom gives back the values of the styled CSS, without resolving var().
 
 /// <reference types="node" />
 
 import {useState} from 'react';
+import {TimePicker} from '@greenbone/ui-lib';
 import {describe, expect, test, testing} from '@gsa/testing';
 import i18next from 'i18next';
 import fs from 'node:fs';
@@ -40,6 +42,7 @@ import {
   wait,
   waitFor,
 } from 'web/testing';
+import {cssRules, winningValue} from 'web/testing/suricatoosCss';
 
 const renderDialog = (width?: string) => {
   const {render} = rendererWith({});
@@ -1277,5 +1280,107 @@ describe('the focus after the last dialog closes', () => {
     } finally {
       document.removeEventListener('focusin', record);
     }
+  });
+});
+
+describe('the time field opens by the clock', () => {
+  // The time field of the ui-lib (§6.2 of the design): the TimeInput of Mantine
+  // hides the native button of the browser, and the clock has no action. The
+  // theme puts the native button, invisible, over the clock, and lets the click
+  // pass through the clock. The CSS of Mantine is not loaded in jsdom: its rules
+  // for the clock are read from its styles.css, and come after the ones of the
+  // theme, as in the build.
+  const theme = cssRules(
+    fs.readFileSync(
+      path.join(process.cwd(), 'public/suricatoos-theme.css'),
+      'utf8',
+    ),
+  );
+  const mantineClock = cssRules(
+    fs.readFileSync(
+      path.join(process.cwd(), 'node_modules/@mantine/core/styles.css'),
+      'utf8',
+    ),
+  ).filter(rule => rule.selector.includes('m_82577fc2'));
+
+  // the declarations of the rule of the theme with exactly this selector
+  const declarationsOfSelector = (selector: string) =>
+    theme
+      .find(r => r.selector === selector)
+      ?.declarations.map(d => `${d.prop}: ${d.value}`) ?? [];
+
+  // the time field as the schedules draw it (SchedulingFormGroup.tsx)
+  const renderTimeField = () => {
+    const {render} = rendererWith({});
+    render(
+      <TimePicker
+        label="Start Time"
+        name="startTime"
+        value="10:00"
+        onChange={() => {}}
+      />,
+    );
+    return {
+      input: document.querySelector('input.mantine-TimeInput-input'),
+      clock: document.querySelector('.mantine-TimeInput-section'),
+    };
+  };
+
+  // guard: passes before and after the change; without it, an update of the
+  // ui-lib or of Mantine that changed the classes would take the effect of the
+  // rules away without any test going red
+  test('the time field of the ui-lib, as drawn, has the classes of Mantine that the theme selects', () => {
+    const {input, clock} = renderTimeField();
+    expect(input).not.toBeNull();
+    expect(input).toHaveAttribute('type', 'time');
+    expect(clock).not.toBeNull();
+    expect(clock).toHaveClass('m_82577fc2');
+    expect(clock?.querySelector('svg')).not.toBeNull();
+  });
+
+  test('the theme puts the native button over the clock and lets the click pass through it, with !important', () => {
+    const {input, clock} = renderTimeField();
+    // without the !important, the rule of Mantine would win by the order
+    expect(mantineClock.length).toBeGreaterThan(0);
+    expect(
+      winningValue(
+        [...theme, ...mantineClock],
+        clock as Element,
+        'pointer-events',
+        {hover: false},
+      ),
+    ).toBe('none');
+    expect(
+      winningValue(theme, input as Element, 'position', {hover: false}),
+    ).toBe('relative');
+    expect(declarationsOfSelector('.mantine-TimeInput-section')).toEqual([
+      'pointer-events: none !important',
+    ]);
+    expect(declarationsOfSelector('.mantine-TimeInput-input')).toEqual([
+      'position: relative !important',
+    ]);
+    expect(
+      declarationsOfSelector(
+        '.mantine-TimeInput-input:not(:disabled)::-webkit-calendar-picker-indicator',
+      ),
+    ).toEqual([
+      'display: block !important',
+      'position: absolute !important',
+      'right: 0 !important',
+      'top: 0 !important',
+      'width: 34px !important',
+      'height: 100% !important',
+      'margin: 0 !important',
+      'padding: 0 !important',
+      'opacity: 0 !important',
+      'cursor: pointer !important',
+    ]);
+    // the only rule of the theme with the native button: it does not come back
+    // to the disabled field
+    expect(
+      theme.filter(rule =>
+        rule.selector.includes('::-webkit-calendar-picker-indicator'),
+      ),
+    ).toHaveLength(1);
   });
 });
