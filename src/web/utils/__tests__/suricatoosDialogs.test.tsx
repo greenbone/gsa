@@ -5,7 +5,8 @@
 
 // The fixed dialog of the F3 (§6.2 of the design): at the top, without the handle
 // to drag it nor the resize, the xl size of Mantine by default (also in the dialogs to
-// create and edit), and the focus on its body on opening. The getComputedStyle of
+// create and edit), and the focus on its body on opening; and, from the F7, the
+// focus back on the button that opened the first dialog when the last one closes. The getComputedStyle of
 // jsdom gives back the values of the styled CSS, without resolving var().
 
 /// <reference types="node" />
@@ -1121,5 +1122,160 @@ describe('the menus with an icon', () => {
     await userEvent.click(field);
     await wait(60);
     expect(document.activeElement).toBe(field);
+  });
+
+  test('after the New Task opened by the menu with an icon closes by the Esc, the focus is on the button of the menu', async () => {
+    const {userEvent} = renderMenuPage();
+    await openByKeyboard(userEvent);
+    await userEvent.keyboard('{Enter}');
+    await wait(300);
+    expect(focusInDialog()).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await wait();
+    expect(document.activeElement).toBe(menuButton());
+  });
+});
+
+describe('the focus after the last dialog closes', () => {
+  // When the last dialog closes, the focus goes back to the element that had it
+  // when the first one opened (§6.2 of the design). The clicks and the keys are
+  // of the userEvent: only it puts the focus on the button clicked, as a mouse
+  // does.
+  const SingleDialogPage = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open
+        </button>
+        {open && (
+          <Dialog title="First" onClose={() => setOpen(false)}>
+            <input aria-label="Name" />
+          </Dialog>
+        )}
+      </>
+    );
+  };
+
+  // "Next" closes the First and opens the Second in the same setState; the two
+  // dialogs are siblings, each in its own expression (in a ternary in the same
+  // place, React would keep the same Dialog, and the stack would not change)
+  const SwapPage = () => {
+    const [open, setOpen] = useState<'first' | 'second'>();
+    return (
+      <>
+        <button type="button" onClick={() => setOpen('first')}>
+          Open
+        </button>
+        {open === 'first' && (
+          <Dialog title="First" onClose={() => setOpen(undefined)}>
+            <button type="button" onClick={() => setOpen('second')}>
+              Next
+            </button>
+          </Dialog>
+        )}
+        {open === 'second' && (
+          <Dialog title="Second" onClose={() => setOpen(undefined)} />
+        )}
+      </>
+    );
+  };
+
+  // the inner dialog opens by a click from inside the outer, as in the app
+  const InnerOpener = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open inner
+        </button>
+        {open && <Dialog title="Inner" onClose={() => setOpen(false)} />}
+      </>
+    );
+  };
+  const StackPage = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open outer
+        </button>
+        {open && (
+          <Dialog title="Outer" onClose={() => setOpen(false)}>
+            <InnerOpener />
+          </Dialog>
+        )}
+      </>
+    );
+  };
+
+  // the title of the dialog around the element with the focus
+  const titleAroundTheFocus = () =>
+    (document.activeElement as HTMLElement | null)
+      ?.closest('.mantine-Modal-content')
+      ?.querySelector('.mantine-Modal-title') ?? null;
+
+  test('after the only dialog closes by the Esc, the focus goes back to the button that opened it', async () => {
+    const {render} = rendererWith({});
+    const {userEvent} = render(<SingleDialogPage />);
+    await userEvent.click(screen.getByRole('button', {name: 'Open'}));
+    await wait();
+    expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await wait();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', {name: 'Open'}),
+    );
+  });
+
+  test('a dialog that closes while another opens: the focus stays in the new one, and goes back to the first button when it closes', async () => {
+    const {render} = rendererWith({});
+    const {userEvent} = render(<SwapPage />);
+    await userEvent.click(screen.getByRole('button', {name: 'Open'}));
+    await wait();
+    await userEvent.click(screen.getByRole('button', {name: 'Next'}));
+    // long enough for a return of the focus on a timer of 10 ms, as the one of
+    // the useFocusReturn of Mantine, to come after the trap of the Second
+    await wait(100);
+    expect(titleAroundTheFocus()).toHaveTextContent('Second');
+    await userEvent.keyboard('{Escape}');
+    await wait();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', {name: 'Open'}),
+    );
+  });
+
+  test('with a dialog below, the Esc on the one on top gives the focus to the body of the one below, and the Esc on the last one gives it back to the button that opened the first', async () => {
+    const {render} = rendererWith({});
+    const {userEvent} = render(<StackPage />);
+    await userEvent.click(screen.getByRole('button', {name: 'Open outer'}));
+    await wait();
+    await userEvent.click(screen.getByRole('button', {name: 'Open inner'}));
+    await wait();
+    // every place the focus goes through from here on: a return of the focus
+    // on the close of the inner would go through a button and then to the trap
+    // of the outer, and the final state would not show it
+    const targets: EventTarget[] = [];
+    const record = (event: FocusEvent) => {
+      if (event.target !== null) {
+        targets.push(event.target);
+      }
+    };
+    document.addEventListener('focusin', record);
+    try {
+      await userEvent.keyboard('{Escape}');
+      await wait();
+      const focused = document.activeElement as HTMLElement;
+      expect(focused).toHaveAttribute('data-autofocus');
+      expect(titleAroundTheFocus()).toHaveTextContent('Outer');
+      expect(targets).toEqual([focused]);
+      await userEvent.keyboard('{Escape}');
+      await wait();
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', {name: 'Open outer'}),
+      );
+    } finally {
+      document.removeEventListener('focusin', record);
+    }
   });
 });

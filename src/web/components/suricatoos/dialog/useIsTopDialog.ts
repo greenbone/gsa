@@ -12,6 +12,18 @@ import {useId, useLayoutEffect, useSyncExternalStore} from 'react';
 // the effect of the inner dialog before the one of the outer, and the stack would
 // come out inverted (§6.2 of the design).
 let stack: string[] = [];
+// Suricatoos: the element of origin, the one that had the focus when a dialog
+// entered the empty stack, kept in the layout effect, before the trap of Mantine
+// takes the focus to the dialog. There, the element that had the focus still has
+// it, also a row icon that is disabled while its action runs (measured in Chrome
+// on 07/12/2026). When the last dialog leaves, the focus goes back to it at
+// once: in a commit in which a dialog closes and another opens, the stack is
+// empty for an instant, and a return on a timer would come after the new dialog
+// took the focus, and would take it away from it. With dialogs still open,
+// nothing changes (the F4). An element that left the page, or a disabled one,
+// does not take the focus, which stays on the page (document.body), as before
+// this change (§6.2 of the design).
+let origin: HTMLElement | null = null;
 const subscribers = new Set<() => void>();
 
 const subscribe = (subscriber: () => void) => {
@@ -41,9 +53,23 @@ const change = (next: string[]) => {
 const useIsTopDialog = (): boolean => {
   const id = useId();
   useLayoutEffect(() => {
+    if (stack.length === 0) {
+      const active = document.activeElement;
+      origin =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : null;
+    }
     change([...stack, id]);
     return () => {
       change(stack.filter(other => other !== id));
+      if (stack.length === 0) {
+        const element = origin;
+        origin = null;
+        if (element !== null && element.isConnected) {
+          element.focus();
+        }
+      }
     };
   }, [id]);
   return useSyncExternalStore(subscribe, () => stack[stack.length - 1] === id);
