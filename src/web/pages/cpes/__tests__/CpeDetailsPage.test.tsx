@@ -206,18 +206,34 @@ describe('CpeDetailsPage tests', () => {
       'Last updated:Mon, Jun 24, 2019 10:12 AM Coordinated Universal Time',
     );
     const severityRow = screen.getByRole('row', {name: /^severity/i});
-    expect(within(severityRow).getByText('9.8 (Critical)')).toBeInTheDocument();
+    expect(
+      within(severityRow).getByText('9.8 (Critical)', {
+        selector: ':not([aria-hidden="true"])',
+      }),
+    ).toBeInTheDocument();
 
     // details
     expect(
       screen.getByRole('heading', {name: /^Reported Vulnerabilities/}),
     ).toBeInTheDocument();
     const firstCVE = screen.getByRole('row', {name: /^CVE-2020-1234/});
-    expect(within(firstCVE).getByText('9.7 (Critical)')).toBeInTheDocument();
+    expect(
+      within(firstCVE).getByText('9.7 (Critical)', {
+        selector: ':not([aria-hidden="true"])',
+      }),
+    ).toBeInTheDocument();
     const secondCVE = screen.getByRole('row', {name: /^CVE-2020-5678/});
-    expect(within(secondCVE).getByText('5.4 (Medium)')).toBeInTheDocument();
+    expect(
+      within(secondCVE).getByText('5.4 (Medium)', {
+        selector: ':not([aria-hidden="true"])',
+      }),
+    ).toBeInTheDocument();
     const thirdCVE = screen.getByRole('row', {name: /^CVE-2019-5678/});
-    expect(within(thirdCVE).getByText('1.8 (Low)')).toBeInTheDocument();
+    expect(
+      within(thirdCVE).getByText('1.8 (Low)', {
+        selector: ':not([aria-hidden="true"])',
+      }),
+    ).toBeInTheDocument();
   });
 
   test('should render user tags tab', async () => {

@@ -41,7 +41,7 @@ export function DynamicIcon<TValue = string | undefined>({
   active = true,
   title,
   loadingTitle,
-  color = 'black',
+  color,
   value,
   variant = 'transparent',
   dataTestId,
@@ -98,7 +98,7 @@ export function DynamicIcon<TValue = string | undefined>({
     return (
       <ActionIcon
         aria-label={ariaLabel}
-        color={color}
+        color={color ?? 'var(--gsa-icon, black)'}
         data-testid={dataTestId}
         disabled={!active || loading}
         loaderProps={{
@@ -140,7 +140,7 @@ export function DynamicIcon<TValue = string | undefined>({
     if (forceStatic || (active && !isDefined(onClick))) {
       return renderSpanIcon(
         <Icon
-          color={color}
+          color={color ?? 'var(--gsa-icon, black)'}
           height={height}
           strokeWidth={defaultLucideStrokeWidth}
           width={width}
@@ -161,7 +161,13 @@ export function DynamicIcon<TValue = string | undefined>({
    */
 
   const svgIconsStyle = !isLucide
-    ? {fill: !active ? 'var(--mantine-color-gray-5)' : inheritColor}
+    ? {
+        fill: !active
+          ? 'var(--mantine-color-gray-5)'
+          : color === undefined
+            ? 'var(--gsa-icon, black)'
+            : inheritColor,
+      }
     : inheritColor;
 
   if (forceStatic || (active && !isDefined(onClick))) {
@@ -169,7 +175,7 @@ export function DynamicIcon<TValue = string | undefined>({
       <Icon
         height={height}
         style={{
-          fill: color,
+          fill: color ?? 'var(--gsa-icon, black)',
         }}
         width={width}
       />,

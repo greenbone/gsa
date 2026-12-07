@@ -13,6 +13,7 @@ import {
 } from '@gsa/testing';
 import {fireEvent, rendererWith, screen} from 'web/testing';
 import DonutChart, {type DonutChartData} from 'web/components/chart/DonutChart';
+import Theme from 'web/utils/theme';
 
 const data: DonutChartData[] = [
   {
@@ -143,10 +144,10 @@ describe('DonutChart', () => {
     expect(firstArc?.querySelector('path')).toHaveAttribute('fill', '#008000');
     expect(secondArc?.querySelector('path')).toHaveAttribute('fill', '#0000aa');
     expect(secondArc?.querySelector('path')).toHaveAttribute('opacity', '0.35');
-    expect(svg.querySelector('.pie-label')).toHaveAttribute('fill', '#e5e5e5');
+    expect(svg.querySelector('.pie-label')).toHaveAttribute('fill', Theme.lightGray);
     expect(svg.querySelectorAll('.pie-label')[1]).toHaveAttribute(
       'fill',
-      '#4C4C4C',
+      Theme.darkGray,
     );
 
     fireEvent.mouseOut(firstArc as HTMLElement);
@@ -154,7 +155,7 @@ describe('DonutChart', () => {
     expect(secondArc?.querySelector('path')).toHaveAttribute('fill', '#0000aa');
     expect(svg.querySelectorAll('.pie-label')[1]).toHaveAttribute(
       'fill',
-      '#4C4C4C',
+      Theme.darkGray,
     );
   });
 

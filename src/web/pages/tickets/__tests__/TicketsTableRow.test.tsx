@@ -125,7 +125,7 @@ describe('TicketsTableRow', () => {
     );
 
     screen.getByText('Orphan Vulnerability');
-    screen.getByText('N/A');
+    screen.getByText('N/A', {selector: ':not([aria-hidden="true"])'});
     screen.getByText('Fixed');
   });
 });

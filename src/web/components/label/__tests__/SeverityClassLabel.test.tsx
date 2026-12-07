@@ -23,28 +23,28 @@ describe('SeverityClassLabel tests', () => {
       'severity-class-High',
       SeverityClassLabel.High,
       Theme.severityClassHigh,
-      Theme.white,
+      Theme.severityTextHigh,
     ],
     [
       'Medium',
       'severity-class-Medium',
       SeverityClassLabel.Medium,
       Theme.severityClassMedium,
-      Theme.black,
+      Theme.severityTextMedium,
     ],
     [
       'Low',
       'severity-class-Low',
       SeverityClassLabel.Low,
       Theme.severityClassLow,
-      Theme.white,
+      Theme.severityTextLow,
     ],
     [
       'Log',
       'severity-class-Log',
       SeverityClassLabel.Log,
       Theme.severityClassLog,
-      Theme.white,
+      Theme.severityTextLog,
     ],
     [
       'False Pos.',
@@ -58,7 +58,7 @@ describe('SeverityClassLabel tests', () => {
       'severity-class-Critical',
       SeverityClassLabel.Critical,
       Theme.severityClassCritical,
-      Theme.white,
+      Theme.severityTextCritical,
     ],
   ])(
     'should render the %s label with the correct styles',
@@ -70,6 +70,11 @@ describe('SeverityClassLabel tests', () => {
       expect(label).toHaveBackgroundColor(color);
       expect(label).toHaveBorderColor(color);
       expect(label).toHaveColor(textColor);
+      label.style.setProperty(
+        textColor.slice(4, textColor.indexOf(',')),
+        'red',
+      );
+      expect(label).toHaveColor('red');
       expect(label).toHaveTextContent(text);
     },
   );

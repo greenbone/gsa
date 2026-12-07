@@ -12,6 +12,39 @@ import Theme from 'web/utils/theme';
 const MockIcon = props => <svg {...props} data-testid="mock-icon" />;
 
 describe('DynamicIcon', () => {
+  test('preserves explicit colors and uses the theme icon variable by default', () => {
+    const onClick = testing.fn();
+    for (const isLucide of [true, false]) {
+      for (const interactive of [true, false]) {
+        for (const color of [undefined, 'black', 'purple']) {
+          const {unmount} = render(
+            <DynamicIcon
+              color={color}
+              dataTestId="color-icon"
+              icon={MockIcon}
+              isLucide={isLucide}
+              onClick={interactive ? onClick : undefined}
+            />,
+          );
+          const icon = screen.getByTestId('color-icon');
+          const svg = within(icon).getByTestId('mock-icon');
+          if (interactive) {
+            expect(icon.style.getPropertyValue('--ai-color')).toBe(
+              color === undefined
+                ? 'var(--gsa-icon, black)'
+                : color,
+            );
+          } else if (isLucide) {
+            expect(svg).toHaveAttribute('color', color ?? 'var(--gsa-icon, black)');
+          } else {
+            expect(svg.style.fill).toBe(color ?? 'var(--gsa-icon, black)');
+          }
+          unmount();
+        }
+      }
+    }
+  });
+
   test('renders static icon when forceStatic is true', () => {
     render(
       <DynamicIcon
@@ -140,7 +173,7 @@ describe('DynamicIcon', () => {
         selector: 'svg',
       });
 
-      expect(svgElement).toHaveAttribute('color', 'black');
+      expect(svgElement).toHaveAttribute('color', 'var(--gsa-icon, black)');
     });
 
     test('renders Lucide icon with custom size and color', () => {
@@ -198,6 +231,21 @@ describe('DynamicIcon', () => {
     });
   });
   describe('Non-Lucide', () => {
+    test('uses the theme icon fill for an active action icon without a color', () => {
+      render(
+        <DynamicIcon
+          active={true}
+          icon={MockIcon}
+          isLucide={false}
+          onClick={testing.fn()}
+        />,
+      );
+
+      expect(screen.getByTestId('mock-icon').style.fill).toBe(
+        'var(--gsa-icon, black)',
+      );
+    });
+
     test('renders non-Lucide icon', () => {
       render(
         <DynamicIcon
@@ -209,7 +257,7 @@ describe('DynamicIcon', () => {
       const nonLucideIcon = screen.getByTestId('non-lucide-icon');
       expect(nonLucideIcon).toBeVisible();
       const svg = nonLucideIcon.querySelector('svg');
-      expect(svg).toHaveStyle({fill: hexToRgb(Theme.black)});
+      expect(svg).toHaveStyleWithColor('fill', Theme.black);
     });
 
     test('renders non-Lucide icon with custom size and color', () => {

@@ -23,9 +23,11 @@ interface ProgressBarProps {
   children?: React.ReactNode;
   progress?: string | number;
   title?: string;
+  textColor?: string;
 }
 
 const ProgressBarBox = styled.div<ProgressBarBoxProps>`
+  position: relative;
   height: 16px;
   box-sizing: content-box;
   display: inline-block;
@@ -43,18 +45,31 @@ const ProgressBarBox = styled.div<ProgressBarBoxProps>`
   }
 `;
 
-const Content = styled.div`
+const Content = styled.div<{$textColor: string; $progress?: string | number}>`
   z-index: ${Theme.Layers.higher};
   font-weight: bold;
-  color: ${Theme.white};
+  color: ${props => props.$textColor};
+  clip-path: inset(
+    0 calc(100% - ${props => adjustProgress(props.$progress)}%) 0 0
+  );
   font-size: 10px;
   margin: 0;
-  position: relative;
-  top: -16px;
+  position: absolute;
+  width: 100%;
+  top: 0;
   padding-top: 1px;
 
   @media print {
     color: black;
+    clip-path: none;
+  }
+`;
+
+const TrackContent = styled(Content)`
+  clip-path: none;
+
+  @media print {
+    display: none;
   }
 `;
 
@@ -107,11 +122,23 @@ const Progress = styled.div<ProgressProps>`
 
 const ProgressBar = ({
   background,
-  boxBackground = Theme.darkGray,
+  boxBackground = Theme.progressTrack,
   children,
   progress,
   title,
+  textColor,
 }: ProgressBarProps) => {
+  const fillTextColor =
+    textColor ??
+    {
+      [BACKGROUND_STATES.WARN]: Theme.progressTextWarn,
+      [BACKGROUND_STATES.ERROR]: Theme.progressTextError,
+      [BACKGROUND_STATES.LOW]: Theme.progressTextLow,
+      [BACKGROUND_STATES.NEW]: Theme.progressTextNew,
+      [BACKGROUND_STATES.RUN]: Theme.progressTextRun,
+      [BACKGROUND_STATES.LOG]: Theme.progressTextLog,
+    }[background ?? ''] ??
+    Theme.white;
   return (
     <ProgressBarBox
       $boxBackground={boxBackground}
@@ -123,7 +150,16 @@ const ProgressBar = ({
         $progress={progress}
         data-testid="progress"
       />
-      <Content>{children}</Content>
+      <TrackContent $textColor={Theme.progressTextTrack} aria-hidden="true">
+        {React.Children.map(children, child =>
+          React.isValidElement<{'data-testid'?: string}>(child)
+            ? React.cloneElement(child, {'data-testid': undefined})
+            : child,
+        )}
+      </TrackContent>
+      <Content $progress={progress} $textColor={fillTextColor}>
+        {children}
+      </Content>
     </ProgressBarBox>
   );
 };

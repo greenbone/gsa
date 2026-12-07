@@ -14,6 +14,30 @@ import SeverityBar from 'web/components/bar/SeverityBar';
 import Theme from 'web/utils/theme';
 
 describe('SeverityBar tests', () => {
+  test.each([
+    ['9.5', 'Critical'],
+    ['7.5', 'High'],
+    ['5', 'Medium'],
+    ['2', 'Low'],
+    ['0', 'Log'],
+  ])(
+    'should use the severity text token with a white fallback for %s',
+    (severity, severityClass) => {
+      const gmp = {settings: {severityRating: SEVERITY_RATING_CVSS_3}};
+      const {render} = rendererWith({gmp});
+      render(<SeverityBar severity={severity} />);
+      const fill = screen.getByText(
+        `${Number(severity).toFixed(1)} (${severityClass})`,
+        {
+          selector: ':not([aria-hidden="true"])',
+        },
+      );
+      expect(fill).toHaveColor('#fff');
+      fill.style.setProperty(`--gsa-severityText${severityClass}`, 'red');
+      expect(fill).toHaveColor('red');
+    },
+  );
+
   test('should render', () => {
     const gmp = {
       settings: {

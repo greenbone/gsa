@@ -6,6 +6,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import {isString} from 'gmp/utils/identity';
+import Theme from 'web/utils/theme';
 
 interface ResultDiffProps {
   children?: string | null;
@@ -15,9 +16,9 @@ interface ResultDiffChildrenProps {
   children?: React.ReactNode;
 }
 
-export const DIFF_COLOR_REMOVED = '#ffeef0';
-export const DIFF_COLOR_ADDED = '#e6ffedff';
-export const DIFF_COLOR_INFO = 'rgba(0, 0, 0, 0.3)';
+export const DIFF_COLOR_REMOVED = Theme.diffRemoved;
+export const DIFF_COLOR_ADDED = Theme.diffAdded;
+export const DIFF_COLOR_INFO = Theme.diffInfo;
 
 const Pre = styled.div`
   white-space: pre-wrap;

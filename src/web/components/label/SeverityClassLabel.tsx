@@ -10,35 +10,35 @@ import Theme from 'web/utils/theme';
 const CriticalLabel = createLabel(
   Theme.severityClassCritical,
   Theme.severityClassCritical,
-  Theme.white,
+  Theme.severityTextCritical,
   'severity-class-Critical',
   _l('Critical'),
 );
 const HighLabel = createLabel(
   Theme.severityClassHigh,
   Theme.severityClassHigh,
-  Theme.white,
+  Theme.severityTextHigh,
   'severity-class-High',
   _l('High'),
 );
 const MediumLabel = createLabel(
   Theme.severityClassMedium,
   Theme.severityClassMedium,
-  Theme.black,
+  Theme.severityTextMedium,
   'severity-class-Medium',
   _l('Medium'),
 );
 const LowLabel = createLabel(
   Theme.severityClassLow,
   Theme.severityClassLow,
-  Theme.white,
+  Theme.severityTextLow,
   'severity-class-Low',
   _l('Low'),
 );
 const LogLabel = createLabel(
   Theme.severityClassLog,
   Theme.severityClassLog,
-  Theme.white,
+  Theme.severityTextLog,
   'severity-class-Log',
   _l('Log'),
 );

@@ -10,7 +10,6 @@ import {RefreshIcon} from 'web/components/icon';
 import Divider from 'web/components/layout/Divider';
 import useSessionTimeout from 'web/hooks/useSessionTimeout';
 import useTranslation from 'web/hooks/useTranslation';
-import Theme from 'web/utils/theme';
 
 const SessionTimer = () => {
   const [sessionTimeout, renewSession] = useSessionTimeout();
@@ -50,7 +49,10 @@ const SessionTimer = () => {
         variant="transparent"
         onClick={renewSession}
       >
-        <RefreshIcon color={Theme.white} />
+        <RefreshIcon
+          // The app header stays dark in every theme.
+          color="#fff"
+        />
       </ActionIcon>
     </Divider>
   );

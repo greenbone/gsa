@@ -33,7 +33,7 @@ describe('UserSettingsPasswordNotification', () => {
 
     const notification = screen.getByText('Please enter a new password!');
     expect(notification).toBeVisible();
-    expect(notification).toHaveStyle(`color: ${Theme.warningRed}`);
+    expect(notification).toHaveColor(Theme.warningRed);
   });
 
   test.each([
@@ -65,7 +65,7 @@ describe('UserSettingsPasswordNotification', () => {
 
       const notification = screen.getByText('Please enter your old password!');
       expect(notification).toBeVisible();
-      expect(notification).toHaveStyle(`color: ${Theme.warningRed}`);
+      expect(notification).toHaveColor(Theme.warningRed);
     },
   );
 
@@ -99,7 +99,7 @@ describe('UserSettingsPasswordNotification', () => {
 
       const notification = screen.getByText(expectedText);
       expect(notification).toBeVisible();
-      expect(notification).toHaveStyle(`color: ${color}`);
+      expect(notification).toHaveColor(color);
     },
   );
 });

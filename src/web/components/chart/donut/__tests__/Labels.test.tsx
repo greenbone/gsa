@@ -7,6 +7,7 @@ import {describe, expect, test} from '@gsa/testing';
 import {rendererWith, screen} from 'web/testing';
 import {pie as d3pie} from 'd3-shape';
 import Labels from 'web/components/chart/donut/Labels';
+import Theme from 'web/utils/theme';
 
 const createArcs = (data: Array<{value: number; toolTip: string}>) =>
   d3pie<{value: number; toolTip: string}>()
@@ -96,7 +97,7 @@ describe('Labels', () => {
     ]);
 
     screen.getAllByText('50').forEach(label => {
-      expect(label).toHaveAttribute('fill', '#4C4C4C');
+      expect(label).toHaveAttribute('fill', Theme.darkGray);
       expect(label).toHaveAttribute('font-family', 'Verdana, sans-serif');
       expect(label).toHaveAttribute('font-size', '11px');
       expect(label).toHaveAttribute('font-weight', 'bold');

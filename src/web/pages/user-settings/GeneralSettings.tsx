@@ -29,6 +29,7 @@ import useLanguage from 'web/hooks/useLanguage';
 import useShallowEqualSelector from 'web/hooks/useShallowEqualSelector';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
+import ColorThemeSettingRow from 'web/pages/user-settings/ColorThemeSettingRow';
 import EditableSettingRow from 'web/pages/user-settings/EditableSettingRow';
 import {getLangNameByCode} from 'web/pages/user-settings/helper-functions';
 import MaintenanceWindowSettingRow from 'web/pages/user-settings/MaintenanceWindowSettingRow';
@@ -817,6 +818,7 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
           onEdit={toggleLanguageEditMode}
           onSave={saveLanguage}
         />
+        <ColorThemeSettingRow disableEditIcon={disableEditIcon} />
 
         <EditableSettingRow
           disableEditIcon={disableEditIcon}

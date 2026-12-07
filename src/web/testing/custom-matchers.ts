@@ -31,6 +31,23 @@ export const cssColorToRgb = (color: string): string => {
   return computedColor;
 };
 
+function matchColor(
+  actualValue: string,
+  color: string,
+  normalize: (value: string) => string,
+  contains = false,
+) {
+  const variable = /^var\(--[\w-]+,\s*(.+)\)$/.exec(color);
+  if (variable !== null && actualValue.includes(color)) {
+    return {expectedValue: color, pass: true};
+  }
+  const expectedValue = normalize(variable ? variable[1] : color);
+  const pass = contains
+    ? actualValue.includes(expectedValue)
+    : actualValue === expectedValue;
+  return {expectedValue, pass};
+}
+
 /**
  * Custom matcher to check computed style property
  */
@@ -65,9 +82,7 @@ function toHaveComputedStyle(
 function toHaveBackgroundColor(this, element: HTMLElement, color: string) {
   const actualValue =
     getComputedStyle(element).getPropertyValue('background-color');
-  const expectedValue = cssColorToRgb(color);
-
-  const pass = actualValue === expectedValue;
+  const {expectedValue, pass} = matchColor(actualValue, color, cssColorToRgb);
 
   if (pass) {
     return {
@@ -90,9 +105,7 @@ function toHaveBackgroundColor(this, element: HTMLElement, color: string) {
 function toHaveBorderColor(this, element: HTMLElement, color: string) {
   const actualValue =
     getComputedStyle(element).getPropertyValue('border-color');
-  const expectedValue = cssColorToRgb(color);
-
-  const pass = actualValue === expectedValue;
+  const {expectedValue, pass} = matchColor(actualValue, color, cssColorToRgb);
 
   if (pass) {
     return {
@@ -114,9 +127,7 @@ function toHaveBorderColor(this, element: HTMLElement, color: string) {
  */
 function toHaveColor(this, element: HTMLElement, color: string) {
   const actualValue = getComputedStyle(element).getPropertyValue('color');
-  const expectedValue = cssColorToRgb(color);
-
-  const pass = actualValue === expectedValue;
+  const {expectedValue, pass} = matchColor(actualValue, color, cssColorToRgb);
 
   if (pass) {
     return {
@@ -138,9 +149,12 @@ function toBackgroundGradientContainColor(
   actualValue: string,
   hex: string,
 ) {
-  const expectedColor = hexToRgb(hex);
-
-  const pass = actualValue.includes(expectedColor);
+  const {expectedValue: expectedColor, pass} = matchColor(
+    actualValue,
+    hex,
+    hexToRgb,
+    true,
+  );
 
   if (pass) {
     return {
@@ -164,9 +178,12 @@ function toHaveStyleWithColor(
   hex: string,
 ) {
   const actualValue = getComputedStyle(element).getPropertyValue(property);
-  const expectedColor = hexToRgb(hex);
-
-  const pass = actualValue.includes(expectedColor);
+  const {expectedValue: expectedColor, pass} = matchColor(
+    actualValue,
+    hex,
+    hexToRgb,
+    true,
+  );
 
   if (pass) {
     return {

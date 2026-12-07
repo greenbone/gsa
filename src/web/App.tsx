@@ -20,9 +20,15 @@ import LanguageProvider from 'web/components/provider/LanguageProvider';
 import Routes from 'web/Routes';
 import configureStore from 'web/store';
 import {clearStore} from 'web/store/actions';
+import {applyThemeCss} from 'web/themes/css';
+import {loadThemeState, findTheme} from 'web/themes/storage';
+import {ThemeStateProvider} from 'web/themes/ThemeStateContext';
 
 void initLocale();
 const queryClient = new QueryClient();
+const initialThemeState = loadThemeState();
+const initialTheme = findTheme(initialThemeState, initialThemeState.activeId);
+applyThemeCss(initialTheme);
 
 const settings = new Settings(globalThis.localStorage, globalThis.config);
 const session = new DefaultSession(globalThis.localStorage);
@@ -63,19 +69,21 @@ class App extends React.Component<{}> {
 
   render() {
     return (
-      <ThemeProvider defaultColorScheme="light">
-        <GlobalStyles />
-        <ErrorBoundary message={_('An error occurred on this page')}>
-          <GmpContext.Provider value={gmp}>
-            <QueryClientProvider client={queryClient}>
-              <StoreProvider store={store}>
-                <LanguageProvider>
-                  <Routes />
-                </LanguageProvider>
-              </StoreProvider>
-            </QueryClientProvider>
-          </GmpContext.Provider>
-        </ErrorBoundary>
+      <ThemeProvider defaultColorScheme={initialTheme?.scheme ?? 'light'}>
+        <ThemeStateProvider initialState={initialThemeState}>
+          <GlobalStyles />
+          <ErrorBoundary message={_('An error occurred on this page')}>
+            <GmpContext.Provider value={gmp}>
+              <QueryClientProvider client={queryClient}>
+                <StoreProvider store={store}>
+                  <LanguageProvider>
+                    <Routes />
+                  </LanguageProvider>
+                </StoreProvider>
+              </QueryClientProvider>
+            </GmpContext.Provider>
+          </ErrorBoundary>
+        </ThemeStateProvider>
       </ThemeProvider>
     );
   }
