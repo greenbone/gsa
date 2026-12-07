@@ -1,7 +1,12 @@
 /* ============================================================
    SURICATOOS — Tema Premium v2 (claro + escuro) — GSA / Mantine v7
-   Carregado por ULTIMO. Foco: profundidade, cards, tabelas, nav,
+   Foco: profundidade, cards, tabelas, nav,
    tipografia corporativa (Inter body + Space Grotesk headings).
+   A ordem das folhas: este tema é o <link> do index.html, a primeira
+   folha de estilo da página, e o CSS do build (Mantine, ui-lib e
+   styled-components) vem depois dele. Uma regra daqui só vence esse CSS
+   com especificidade maior ou com !important, como nas seções 16, 19,
+   21 e 24.
    As fontes (Inter, Space Grotesk, JetBrains Mono) vêm do próprio bundle
    (@fontsource, importadas em src/index.tsx; licença OFL-1.1 em
    /licenses/fonts-OFL-1.1.txt): NÃO importar fontes de CDN de terceiros aqui.
@@ -582,3 +587,21 @@ a.mantine-Menu-item:link, a.mantine-Menu-item:visited, a.mantine-Menu-item:hover
    ============================================================ */
 [data-mantine-color-scheme='dark'] table tfoot tr { background:var(--sur-surface); }
 [data-mantine-color-scheme='dark'] table tfoot tr td { border-bottom:1px solid var(--sur-border); }
+
+/* ============================================================
+   24. O CAMPO DE HORA ABRE PELO RELOGIO (secao 6.2 do desenho)
+   O campo de hora da ui-lib (o TimeInput do Mantine) esconde o botao nativo do navegador, e o relogio a direita
+   nao tem acao: o seletor so abre pelo teclado (a tecla F4 ou Alt+seta para baixo). As regras abaixo poem o
+   botao nativo, invisivel, sobre o relogio, e deixam o clique atravessar o relogio ate ele; os campos
+   desabilitados ficam de fora. O !important e' preciso: o CSS do Mantine e da ui-lib entra depois do tema, e,
+   sem ele, o relogio continua com o clique (medido em 07/12/2026). As classes estaticas do Mantine sao uma
+   excecao ao contrato da secao 6.1 do desenho: marcar o campo pediria mudar os cinco arquivos do upstream que o
+   usam. Vale no Chrome e no Edge; no Firefox e no Safari, que nao tem o botao nativo, o relogio segue decorativo.
+   ============================================================ */
+.mantine-TimeInput-input { position:relative !important; }
+.mantine-TimeInput-input:not(:disabled)::-webkit-calendar-picker-indicator {
+  display:block !important; position:absolute !important; right:0 !important; top:0 !important;
+  width:34px !important; height:100% !important; margin:0 !important; padding:0 !important;
+  opacity:0 !important; cursor:pointer !important;
+}
+.mantine-TimeInput-section { pointer-events:none !important; }
