@@ -7,7 +7,7 @@
 
 // The lists of the Suricatoos (§6.2 of the design): the title of the section
 // without the big icon, the line of the filter hidden by the theme, the frame of
-// the empty list, and the expanded row in the dark scheme.
+// the empty list, and the expanded row and the footer in the dark scheme.
 
 import {describe, expect, test} from '@gsa/testing';
 import fs from 'node:fs';
@@ -22,11 +22,16 @@ import SectionHeader from 'web/components/section/Header';
 import StripedTable from 'web/components/table/StripedTable';
 import TableBody from 'web/components/table/TableBody';
 import TableData from 'web/components/table/TableData';
+import TableFooter from 'web/components/table/TableFooter';
 import TableRow from 'web/components/table/TableRow';
 import withRowDetails from 'web/entities/withRowDetails';
 import RoleTable from 'web/pages/roles/RoleTable';
 import {rendererWith, screen, within} from 'web/testing';
-import {cssRules, winningValue} from 'web/testing/suricatoosCss';
+import {
+  cssRules,
+  selectorItems,
+  winningValue,
+} from 'web/testing/suricatoosCss';
 
 const theme = cssRules(
   fs.readFileSync(
@@ -390,5 +395,77 @@ describe('the expanded row of the lists', () => {
       expect(paint(row)).toBe('rgba(125,151,255,.05)');
       expect(paint(row, true)).toBe('rgba(125,151,255,.05)');
     });
+  });
+});
+
+// The footer of the lists (§6.2 of the design), as drawn: a StripedTable with a
+// row in the tbody and, after it, a TableFooter with one row. In the lists, it is
+// the line of the bulk actions; the line of the pagination below the table is
+// another element.
+const renderFooter = () => {
+  const {render} = rendererWith({});
+  render(
+    <StripedTable>
+      <TableBody>
+        <TableRow>
+          <TableData>Row 1</TableData>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableData>Footer</TableData>
+        </TableRow>
+      </TableFooter>
+    </StripedTable>,
+  );
+  const text = screen.getByText('Footer');
+  return {
+    row: text.closest('tr') as HTMLElement,
+    cell: text.closest('td') as HTMLElement,
+  };
+};
+
+describe('the footer of the lists', () => {
+  test('in the dark scheme, the footer of a list as drawn takes the surface, and its cells the border of the theme', () => {
+    const {row, cell} = renderFooter();
+    inDarkScheme(() => {
+      expect(paint(row)).toBe('var(--sur-surface)');
+      expect(
+        winningValue([...theme, ...styledRules()], cell, 'border-bottom', {
+          hover: false,
+        }),
+      ).toBe('1px solid var(--sur-border)');
+    });
+  });
+
+  test('in the light scheme, the footer gets nothing from the theme', () => {
+    const {row, cell} = renderFooter();
+    expect(document.documentElement).toHaveAttribute(
+      'data-mantine-color-scheme',
+      'light',
+    );
+    for (const prop of ['background', 'background-color']) {
+      expect(winningValue(theme, row, prop, {hover: false}), prop).toBe(
+        undefined,
+      );
+    }
+    expect(winningValue(theme, cell, 'border-bottom', {hover: false})).toBe(
+      undefined,
+    );
+  });
+
+  test('every rule of the theme for the footer starts with the dark scheme and has no !important', () => {
+    const rules = theme.filter(rule => rule.selector.includes('tfoot'));
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) {
+      for (const item of selectorItems(rule.selector)) {
+        expect(item.startsWith("[data-mantine-color-scheme='dark'] "), item).toBe(
+          true,
+        );
+      }
+      for (const declaration of rule.declarations) {
+        expect(declaration.value, declaration.prop).not.toMatch(/!important/i);
+      }
+    }
   });
 });
