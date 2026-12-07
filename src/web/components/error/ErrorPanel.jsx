@@ -13,10 +13,13 @@ import useTranslation from 'web/hooks/useTranslation';
 import PropTypes from 'web/utils/PropTypes';
 import Theme from 'web/utils/Theme';
 
+// Suricatoos: the box of the error details takes the surface of the theme, with
+// the white of the upstream as the reserve; its text is the red of
+// ErrorContainer.jsx, the --sur-danger-text (§6.2 of the design).
 const ErrorDetails = styled.div`
   margin-top: 10px;
   border: 1px solid ${Theme.mediumLightRed};
-  background-color: ${Theme.white};
+  background-color: var(--sur-surface, ${Theme.white});
   padding: 5px;
   max-height: 200px;
   overflow-x: auto;

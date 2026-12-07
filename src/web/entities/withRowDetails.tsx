@@ -30,10 +30,14 @@ const Indent = styled.div`
 
 Indent.displayName = 'Indent';
 
+// Suricatoos: the expanded row takes the surface of the theme, with the white of
+// the upstream as the reserve, as ErrorContainer.jsx and Display.tsx do. In the
+// light scheme the surface is the same white; in the even positions, the dark
+// stripe of the theme (section 13) still wins (§6.2 of the design).
 const StyledTableRow = styled(TableRow)`
   &,
   &:hover {
-    background-color: ${Theme.white} !important;
+    background-color: var(--sur-surface, ${Theme.white}) !important;
   }
   & td {
     border-bottom: none;
