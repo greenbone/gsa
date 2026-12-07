@@ -569,3 +569,16 @@ a.mantine-Menu-item:link, a.mantine-Menu-item:visited, a.mantine-Menu-item:hover
    ============================================================ */
 [data-sur-secao] { flex-wrap:wrap !important; row-gap:8px; column-gap:16px; }
 [data-sur-secao-titulo] { word-break:normal !important; overflow-wrap:anywhere !important; }
+
+/* ============================================================
+   23. O RODAPE DAS LISTAS NO ESCURO (secao 6.2 do desenho)
+   O upstream pinta o rodape das tabelas de branco, e a borda de baixo das suas celulas de cinza-claro, numa
+   classe da StripedTable, sem !important. As regras abaixo selecionam as tabelas pelo elemento, como as secoes 5
+   e 13, e vencem pela especificidade: o esquema mais table tfoot tr, (0,1,3) contra (0,1,2), e (0,1,4) contra
+   (0,1,3) nas celulas. Elas alcancam todo rodape de tabela, e todo rodape do GSA e' de uma StripedTable: o das
+   listas (a linha das acoes em massa), entre elas a dos agentes e a do relatorio de auditoria, e o da tabela de
+   identificadores do detalhe do host. A borda passa ao token das celulas do corpo (secao 5). A seta do campo de
+   selecao nao muda: ela fica dentro do campo, e nao sobre a linha. No claro, nada muda.
+   ============================================================ */
+[data-mantine-color-scheme='dark'] table tfoot tr { background:var(--sur-surface); }
+[data-mantine-color-scheme='dark'] table tfoot tr td { border-bottom:1px solid var(--sur-border); }
