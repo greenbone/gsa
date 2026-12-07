@@ -74,7 +74,9 @@ export const dateTimeFormatOptions: {
 
 export const setDateLocale = (lang: string): void => {
   log.debug('Setting date locale to', lang);
-  setLocaleDayjs(lang);
+  // Suricatoos: dayjs names its locales pt-br and zh-cn, the UI codes are
+  // pt_BR and zh_CN; a code dayjs does not know keeps the previous locale.
+  setLocaleDayjs(lang.replace('_', '-').toLowerCase());
 };
 
 export const getDateLocale = () => setLocaleDayjs();

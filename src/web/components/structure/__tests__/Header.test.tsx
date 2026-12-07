@@ -47,6 +47,7 @@ describe('Header tests', () => {
 
     expect(screen.getByText('UTC')).toBeVisible();
 
+    // Suricatoos: the language switch is a menu button with a name of its own
     const langBtn = screen.getByRole('button', {
       name: 'Select language',
     });

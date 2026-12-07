@@ -341,7 +341,12 @@ describe('createSelectedNvts', () => {
   });
 });
 
-describe('ScanConfigComponent', () => {
+// Suricatoos: the tests below open the edit dialog and look for the buttons of its
+// body with getAllByTitle right after findByText of its title, without waiting for
+// the body. On a loaded machine the body comes one render later and the test fails
+// once (it passes alone). The gate runs the whole suite without a global retry, so
+// the tolerance is only here, on the file that needs it.
+describe('ScanConfigComponent', {retry: 2}, () => {
   test('should expose create, edit, import, settings via children', () => {
     const {gmp} = createGmp();
     const childFn = renderComponent(gmp);

@@ -4,7 +4,14 @@
  */
 
 import {describe, test, expect, testing} from '@gsa/testing';
-import {_, setLocale, getLocale, onLanguageChange, _l} from 'gmp/locale/lang';
+import {
+  _,
+  DEFAULT_LANGUAGE,
+  setLocale,
+  getLocale,
+  onLanguageChange,
+  _l,
+} from 'gmp/locale/lang';
 import {isFunction} from 'gmp/utils/identity';
 
 describe('setLocale tests', () => {
@@ -12,24 +19,24 @@ describe('setLocale tests', () => {
     setLocale('en');
     expect(getLocale()).toEqual('en');
 
-    setLocale('de');
-    expect(getLocale()).toEqual('de');
+    setLocale('es');
+    expect(getLocale()).toEqual('es');
   });
 
   test('should allow to use en-US for en', () => {
     setLocale('en');
     expect(getLocale()).toEqual('en');
 
-    setLocale('de-CH');
-    expect(getLocale()).toEqual('de');
+    setLocale('es-MX');
+    expect(getLocale()).toEqual('es');
   });
 
-  test('should fallback to en for unknown locales', () => {
+  test('should fallback to the default language for unknown locales', () => {
     setLocale('en');
     expect(getLocale()).toEqual('en');
 
     setLocale('foo');
-    expect(getLocale()).toEqual('en');
+    expect(getLocale()).toEqual(DEFAULT_LANGUAGE);
   });
 
   test('should notify language change listeners', () => {
@@ -41,9 +48,9 @@ describe('setLocale tests', () => {
     const unsubscribe = onLanguageChange(callback);
     expect(isFunction(unsubscribe)).toEqual(true);
 
-    setLocale('de');
-    expect(getLocale()).toEqual('de');
-    expect(callback).toHaveBeenCalledWith('de', false);
+    setLocale('es');
+    expect(getLocale()).toEqual('es');
+    expect(callback).toHaveBeenCalledWith('es', false);
   });
 
   test('should not be notify when unsubscribed', () => {
@@ -55,9 +62,9 @@ describe('setLocale tests', () => {
     const unsubscribe = onLanguageChange(callback);
     expect(isFunction(unsubscribe)).toEqual(true);
 
-    setLocale('de');
-    expect(getLocale()).toEqual('de');
-    expect(callback).toHaveBeenCalledWith('de', false);
+    setLocale('es');
+    expect(getLocale()).toEqual('es');
+    expect(callback).toHaveBeenCalledWith('es', false);
 
     callback.mockClear();
 
@@ -71,8 +78,8 @@ describe('setLocale tests', () => {
     setLocale('en');
     expect(getLocale()).toEqual('en');
 
-    setLocale('de');
-    expect(getLocale()).toEqual('de');
+    setLocale('es');
+    expect(getLocale()).toEqual('es');
   });
 });
 

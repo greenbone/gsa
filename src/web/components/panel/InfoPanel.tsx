@@ -66,15 +66,24 @@ const InfoPanel = ({
   ...props
 }: InfoPanelProps) => {
   return (
+    // Suricatoos: the marks are the contract with the theme, which paints the
+    // panel, its bands and the X in the dark scheme (§6.1 and §6.2 of the
+    // design); the mark of the panel goes after the props of the caller, which
+    // do not take it away
     <Panel
       $isWarning={isWarning}
       $noMargin={noMargin}
       align={['start', 'stretch']}
       flex="column"
       {...props}
+      data-sur-painel-info={isWarning ? 'aviso' : ''}
     >
       {heading && (
-        <Heading $isWarning={isWarning} data-testid="infopanel-heading">
+        <Heading
+          $isWarning={isWarning}
+          data-sur-painel-info-cabecalho=""
+          data-testid="infopanel-heading"
+        >
           {heading}
           {isDefined(onCloseClick) && (
             <XIcon
@@ -88,7 +97,7 @@ const InfoPanel = ({
         </Heading>
       )}
       {children && <Body>{children}</Body>}
-      {footer && <Footer>{footer}</Footer>}
+      {footer && <Footer data-sur-painel-info-rodape="">{footer}</Footer>}
     </Panel>
   );
 };

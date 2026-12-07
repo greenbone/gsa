@@ -262,7 +262,12 @@ export const HOSTS_ORDERING_REVERSE = 'reverse';
 
 export const DEFAULT_MAX_CHECKS = 4;
 export const DEFAULT_MAX_HOSTS = 20;
-export const DEFAULT_MIN_QOD = 70;
+// 1, nao 70: o QoD minimo da TAREFA decide quais resultados entram no
+// relatorio dela. Com 70, deteccoes de baixa confianca sao descartadas na
+// origem e nao ha como recupera-las depois — nem mudando o filtro da tela.
+// Com 1, tudo e registrado e a decisao de descartar fica com quem le, que e
+// onde ela pode ser revista. O relatorio ja separa por confianca.
+export const DEFAULT_MIN_QOD = 1;
 
 export const SCAN_MODE_ACTIVE = 'active';
 export const SCAN_MODE_SAFE = 'safe';

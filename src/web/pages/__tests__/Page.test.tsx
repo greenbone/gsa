@@ -66,27 +66,43 @@ describe('Page tests', () => {
 
     await wait();
 
-    expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: /dashboards/i})).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: /scans/i})).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: /assets/i})).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: /resilience/i})).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', {name: /security information/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', {name: /configuration/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', {name: /administration/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: /help/i})).toBeInTheDocument();
+    // Suricatoos: the shell of the fork (AppShell) in place of the one of the
+    // ui-lib: one banner, one navigation and the main; the groups of the
+    // navigation are buttons with the names of §6.3, the direct links are links;
+    // no footer, no version under the menu
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    for (const name of ['Dashboards', 'Reports']) {
+      expect(screen.getByRole('link', {name})).toBeInTheDocument();
+    }
+    for (const name of [
+      'Scans',
+      'Findings and remediation',
+      'Assets',
+      'Endpoints',
+      'Compliance',
+      'Knowledge base',
+      'Configuration',
+      'System',
+      'Administration',
+      'Help',
+    ]) {
+      expect(screen.getByRole('button', {name})).toBeInTheDocument();
+    }
     expect(screen.getByRole('main')).toBeInTheDocument();
+    // Suricatoos: the notice has two versions (the one with the link to the manual
+    // of Greenbone is hidden by the theme); the one shown has the whole sentence
     expect(
-      screen.getByText(/Please wait while the feed is syncing./i),
+      screen.getByText(
+        'Please wait while the feed is syncing. Scans are not available during this time.',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument(); // footer
-    expect(screen.getByText(/Copyright © 2009-/i)).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Copyright/i)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-suricatoos-login]')).toBeNull();
+    expect(screen.queryByTestId('header-logo-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('version')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-sur-shell]')).not.toBeNull();
     expect(screen.getByText('Child Content')).toBeInTheDocument();
   });
 });

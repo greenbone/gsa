@@ -35,7 +35,12 @@ const ManualLink = ({
   } else if (isDefined(anchor)) {
     url += '#' + anchor;
   }
-  return <BlankLink {...props} data-testid={dataTestId} to={url} />;
+  // Suricatoos: the manual is the one of Greenbone; until Suricatoos has
+  // documentation of its own, the theme hides every link to it by this attribute
+  // (the ManualIcon of the pages included), and the link stays on the page.
+  return (
+    <BlankLink {...props} data-sur-manual="" data-testid={dataTestId} to={url} />
+  );
 };
 
 export default ManualLink;

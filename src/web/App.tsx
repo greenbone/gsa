@@ -20,7 +20,11 @@ import LanguageProvider from 'web/components/provider/LanguageProvider';
 import Routes from 'web/Routes';
 import configureStore from 'web/store';
 import {clearStore} from 'web/store/actions';
-import {DEFAULT_COLOR_SCHEME} from 'web/utils/color-scheme';
+import {registerPreloadReload} from 'web/utils/suricatoosPreload';
+
+// Suricatoos: after a deploy, a tab that asks for JavaScript of the version
+// before reloads once (web/utils/suricatoosPreload.ts)
+registerPreloadReload(window);
 
 void initLocale();
 const queryClient = new QueryClient();
@@ -64,7 +68,7 @@ class App extends React.Component<{}> {
 
   render() {
     return (
-      <ThemeProvider defaultColorScheme={DEFAULT_COLOR_SCHEME}>
+      <ThemeProvider defaultColorScheme="auto">
         <GlobalStyles />
         <ErrorBoundary message={_('An error occurred on this page')}>
           <GmpContext.Provider value={gmp}>

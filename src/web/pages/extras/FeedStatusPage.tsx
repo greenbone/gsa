@@ -42,6 +42,7 @@ import TableHead from 'web/components/table/TableHead';
 import TableRow from 'web/components/table/TableRow';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
+import FeedUpdateSection from 'web/pages/extras/FeedUpdateSection';
 import {ROUTES} from 'web/route-paths';
 
 interface FeedStatusProps {
@@ -125,6 +126,7 @@ const FeedStatus = ({feeds}: FeedStatusProps) => {
           <ToolBarIcons />
         </span>
         <Section img={<FeedIcon size="large" />} title={_('Feed Status')} />
+        <FeedUpdateSection />
         <Table>
           <TableBody>
             <TableRow>

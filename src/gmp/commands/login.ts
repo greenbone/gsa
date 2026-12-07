@@ -45,9 +45,10 @@ class LoginCommand extends HttpCommand {
             rej.setMessage(_('GMP error during authentication'));
             break;
           case 503:
+            // Suricatoos: the product name of the UI, in every language.
             rej.setMessage(
               _(
-                'The Greenbone Vulnerability Manager service is not ' +
+                'The Suricatoos Vulnerability Manager service is not ' +
                   'responding. This could be due to system maintenance. ' +
                   'Please try again later, check the system status, or ' +
                   'contact your system administrator.',

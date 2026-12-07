@@ -41,6 +41,9 @@
   "dependencies": {
     "@dnd-kit/helpers": "^0.5.3",
     "@dnd-kit/react": "^0.5.3",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
     "@greenbone/ui-lib": "2.22.0",
     "@mantine/core": "^9.6.1",
     "@mantine/dates": "^9.6.1",

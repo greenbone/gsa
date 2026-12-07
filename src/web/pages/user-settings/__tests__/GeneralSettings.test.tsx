@@ -457,7 +457,8 @@ describe('General tab', () => {
     const select = await screen.findByTestId('form-select');
     expect(select).toBeVisible();
     select.focus();
-    fireEvent.change(select, {target: {value: 'de'}});
+    // Suricatoos: the UI languages of the fork are pt_BR, es and en (no German)
+    fireEvent.change(select, {target: {value: 'es'}});
     const saveButton = screen.getByTestId('save-icon');
     expect(saveButton).toBeVisible();
     saveButton.click();
@@ -467,12 +468,12 @@ describe('General tab', () => {
         userinterfacelanguage: Setting.fromElement({
           _id: 'g8',
           name: 'userinterfacelanguage',
-          value: 'de',
+          value: 'es',
           comment: 'Language comment',
         }),
       },
     });
-    screen.getByText(/German|Deutsch/i);
+    screen.getByText(/Spanish|Español/i);
   });
 
   test('can edit and save Auto Cache Rebuild', async () => {

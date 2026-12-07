@@ -14,6 +14,7 @@ import Layout from 'web/components/layout/Layout';
 import Loading from 'web/components/loading/Loading';
 import PowerFilter from 'web/components/powerfilter/PowerFilter';
 import Section from 'web/components/section/Section';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
 import {useGetFilters} from 'web/hooks/use-query/filters';
 import useTranslation from 'web/hooks/useTranslation';
 
@@ -223,9 +224,13 @@ const EntitiesPage = <
   };
 
   const renderToolbar = () => {
+    // Suricatoos: the icons of the toolbar of a list know that they are in it, so
+    // that the New with a click is a button with its title as text (§6.2)
     return (
       <ToolBar>
-        {renderToolbarIcons()}
+        <SurToolbarContext.Provider value={true}>
+          {renderToolbarIcons()}
+        </SurToolbarContext.Provider>
         {renderPowerFilter()}
       </ToolBar>
     );

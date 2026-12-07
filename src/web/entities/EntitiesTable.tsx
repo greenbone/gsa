@@ -251,12 +251,26 @@ function EntitiesTable<
   const filterString = isDefined(filter) ? filter.toFilterString() : '';
 
   if (entities.length === 0) {
+    // Suricatoos: the frame of the empty list, with today's text, and a second
+    // line when the filter hid every item (§6.2); no button
+    const filterHidAll =
+      isDefined(entitiesCounts) &&
+      entitiesCounts.all > 0 &&
+      entitiesCounts.filtered === 0;
     return (
       <>
-        <EmptyTitle>{emptyTitle}</EmptyTitle>
+        <div data-sur-lista-vazia="">
+          <EmptyTitle>{emptyTitle}</EmptyTitle>
+          {filterHidAll && (
+            <span data-sur-lista-vazia-filtro="">
+              {_('The filter hid all items.')}
+            </span>
+          )}
+        </div>
         {footnote && (
-          <Layout align="space-between">
-            <FootNote>
+          // Suricatoos: the theme hides the text of the filter (§6.2)
+          <Layout align="space-between" data-sur-rodape-tabela="">
+            <FootNote data-sur-filtro="">
               {_('(Applied filter: {{- filter}})', {filter: filterString})}
             </FootNote>
           </Layout>
@@ -377,8 +391,10 @@ function EntitiesTable<
         </UpdatingStripedTable>
       </TableWrapper>
       {footnote ? (
-        <Layout align="space-between" data-testid="entities-table-footer">
-          <FootNote>
+        // Suricatoos: the theme hides the text of the filter and keeps the
+        // pagination on the right (§6.2)
+        <Layout align="space-between" data-testid="entities-table-footer" data-sur-rodape-tabela="">
+          <FootNote data-sur-filtro="">
             {_('(Applied filter: {{- filter}})', {filter: filterString})}
           </FootNote>
           {pagination}

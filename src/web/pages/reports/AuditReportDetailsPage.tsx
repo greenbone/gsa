@@ -64,7 +64,7 @@ interface AuditReportCommand {
 const log = logger.getLogger('web.pages.reports.AuditReportDetailsPage');
 
 const DEFAULT_FILTER = QueryFilter.fromString(
-  'levels=hmlg rows=100 min_qod=70 first=1 compliance_levels=yniu sort=compliant',
+  'levels=chmlgf rows=100 min_qod=1 first=1 compliance_levels=yniu sort=compliant',
 );
 
 export const AUDIT_REPORT_RESET_FILTER =

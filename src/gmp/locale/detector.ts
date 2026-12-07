@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {BROWSER_LANGUAGE} from 'gmp/locale/languages';
+import {BROWSER_LANGUAGE, getCatalogLanguage} from 'gmp/locale/languages';
 import logger from 'gmp/log';
 import {isArray, isDefined} from 'gmp/utils/identity';
 
@@ -66,11 +66,27 @@ class LanguageDetector {
         lang = cleaned;
         break;
       }
+      // Suricatoos: pt-BR, pt and pt-PT are served by the pt_BR catalog, es-*
+      // by es and en-* by en (i18next does not match pt-BR with pt_BR).
+      const catalog = getCatalogLanguage(l);
+      if (
+        isDefined(catalog) &&
+        this.services.languageUtils.isSupportedCode(catalog)
+      ) {
+        lang = catalog;
+        break;
+      }
     }
 
     if (!isDefined(lang)) {
-      const {fallbackLng} = this.options;
-      lang = isArray(fallbackLng) ? fallbackLng[0] : fallbackLng;
+      // Suricatoos: the default language of the UI (detection option
+      // defaultLanguage) comes before the fallback language of the catalogs.
+      const {defaultLanguage, fallbackLng} = this.options;
+      if (isDefined(defaultLanguage)) {
+        lang = defaultLanguage;
+      } else {
+        lang = isArray(fallbackLng) ? fallbackLng[0] : fallbackLng;
+      }
     }
 
     log.debug('Detected language', lang);

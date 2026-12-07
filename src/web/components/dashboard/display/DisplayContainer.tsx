@@ -27,6 +27,9 @@ export const DISPLAY_BORDER_WIDTH = 2;
 
 const HeaderContainer = styled.div`
   position: relative;
+  border-radius: 16px 16px 0 0;
+  box-shadow: none;
+  overflow: hidden;
   z-index: ${Theme.Layers.higher};
   height: ${DISPLAY_HEADER_HEIGHT}px;
   display: flex;
@@ -41,11 +44,10 @@ const Header = styled.div`
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
-  background-color: ${Theme.surfaceHover};
-  border: 1px solid ${Theme.border};
-  color: ${Theme.text};
+  background-color: transparent;
+  color: var(--sur-text, ${Theme.black});
   text-overflow: ellipsis;
-  padding: 0px 5px;
+  padding: 6px 16px;
   user-select: none;
   overflow: hidden;
 `;
@@ -66,10 +68,12 @@ const DisplayView = styled.div`
   flex-grow: 1;
   flex-shrink: 1;
   flex-basis: 0;
-  background-color: ${Theme.surface};
+  background-color: var(--sur-surface, ${Theme.white});
   position: relative;
   isolation: isolate;
-  border-radius: 8px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15,28,50,.04), 0 6px 18px rgba(15,28,50,.08),
+    0 18px 42px rgba(15,28,50,.05);
   overflow: hidden;
 `;
 
@@ -77,11 +81,6 @@ const DisplayContent = styled.div`
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
-  border-left: 1px solid ${Theme.border};
-  border-right: 1px solid ${Theme.border};
-  border-bottom: 1px solid ${Theme.border};
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
   overflow: hidden;
 `;
 
@@ -91,7 +90,7 @@ const DisplayOverlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${Theme.surface};
+  background: var(--sur-surface, ${Theme.white});
   z-index: ${Theme.Layers.aboveAll};
 `;
 
@@ -103,7 +102,13 @@ const DisplayTitle = styled.div`
   word-break: keep-all;
   text-overflow: ellipsis;
   overflow: hidden;
-  text-align: center;
+  text-align: left;
+  font-weight: 600;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--sur-text, #16212b);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  padding-left: 4px;
 `;
 
 const DisplayContainer = ({

@@ -169,6 +169,30 @@ const loggedInRoutes = [
         }),
       },
 
+      // Suricatoos: native pages for the endpoint agents posture + installer.
+      {
+        path: 'endpoint-agents',
+        lazy: async () => ({
+          Component: (
+            await import('web/pages/endpoint-agents/EndpointAgentsPage')
+          ).default,
+        }),
+      },
+      {
+        path: 'downloads',
+        lazy: async () => ({
+          Component: (await import('web/pages/downloads/DownloadsPage')).default,
+        }),
+      },
+      // Suricatoos: AI provider configuration (native SPA page, session-gated).
+      {
+        path: 'ai-providers',
+        lazy: async () => ({
+          Component: (await import('web/pages/ai-providers/AiProvidersPage'))
+            .default,
+        }),
+      },
+
       // Alert routes
       {
         path: ROUTES.alerts.path,
@@ -966,6 +990,14 @@ const router = createBrowserRouter([
       {
         path: ROUTES.login.path,
         element: <LoginPageRoute />,
+      },
+      // Suricatoos: the public page "About" (license and source code), without
+      // login; a fixed route wins over the catch-all below
+      {
+        path: 'about',
+        lazy: async () => ({
+          Component: (await import('web/pages/about/AboutPage')).default,
+        }),
       },
       {
         path: ROUTES.omp.path,

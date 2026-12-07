@@ -79,6 +79,9 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
+    // Suricatoos: the fonts stay files. The small ones (< 4 KiB) would become
+    // data: URIs, which the font-src 'self' of the CSP of the nginx refuses.
+    assetsInlineLimit: file => (/\.woff2?$/.test(file) ? false : undefined),
     rolldownOptions: {
       output: {
         minify: {

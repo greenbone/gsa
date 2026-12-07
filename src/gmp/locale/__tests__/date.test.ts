@@ -3,7 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, beforeEach} from '@gsa/testing';
+import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  testing,
+} from '@gsa/testing';
 import {
   setDateLocale,
   getDateLocale,
@@ -15,6 +22,18 @@ import {
   type DateTimeKey,
 } from 'gmp/locale/date';
 import date, {setLocaleDayjs} from 'gmp/models/date';
+
+// Suricatoos: the expectations below were written for a machine in UTC (the CI):
+// new Date('2018-11-24') is midnight UTC, which formatted in the time zone of the
+// Americas is the day before. The test fixes the time zone, so it gives the same
+// answer wherever it runs. It is fixed here, not in a beforeAll: the dates of the
+// test.each tables are created while the file is collected, and a Date made in
+// the zone of the machine and formatted in UTC would be off by the offset.
+testing.stubEnv('TZ', 'UTC');
+
+afterAll(() => {
+  testing.unstubAllEnvs();
+});
 
 describe('setLocale tests', () => {
   test('should change locale', () => {

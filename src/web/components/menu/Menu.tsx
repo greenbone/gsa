@@ -3,11 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {type ComponentProps} from 'react';
 import {AppNavigation} from '@greenbone/ui-lib';
 import {
   BarChart3,
+  Bot,
   Boxes,
   CircleHelp,
+  Download,
   FileCheck,
   Server,
   ShieldCheck,
@@ -29,7 +32,15 @@ import useTranslation from 'web/hooks/useTranslation';
 import {routeMatch, ROUTES} from 'web/route-paths';
 import {mayAccessActiveDirectory} from 'web/utils/active-directory-access';
 
-const Menu = () => {
+// Suricatoos: the points of the menu as a hook, for the navigation of the fork
+// (web/components/suricatoos/navigation), which places them by a map of its
+// own; the Menu below keeps using them. The type is the one of the ui-lib, which
+// does not export it.
+export type MenuPoint = ComponentProps<
+  typeof AppNavigation
+>['menuPoints'][number][number];
+
+export const useMenuPoints = (): MenuPoint[][] => {
   const [_, i18n] = useTranslation();
   const capabilities = useCapabilities();
   const features = useFeatures();
@@ -42,7 +53,6 @@ const Menu = () => {
   const tasksMatch = useMatch(routeMatch(ROUTES.tasks.path));
   const taskMatch = useMatch(routeMatch(ROUTES.task.path));
   const isTasksActive = Boolean(tasksMatch || taskMatch);
-  const location = useLocation();
 
   const reportsMatch = useMatch(routeMatch(ROUTES.reports.path));
   const reportMatch = useMatch(routeMatch(ROUTES.report.path));
@@ -251,6 +261,11 @@ const Menu = () => {
   const isCvssCalculatorActive = Boolean(
     useMatch(routeMatch(ROUTES.cvssCalculator.path)),
   );
+  // Suricatoos: the pages of the fork, without a page of detail (their routes
+  // are exact), so that the navigation marks them and opens their group
+  const isDownloadsActive = Boolean(useMatch('/downloads'));
+  const isEndpointAgentsActive = Boolean(useMatch('/endpoint-agents'));
+  const isAiProvidersActive = Boolean(useMatch('/ai-providers'));
 
   const mayAccessAny = (keys: EntityType[]) =>
     keys.some(key => isDefined(capabilities) && capabilities.mayAccess(key));
@@ -712,15 +727,42 @@ const Menu = () => {
         to: '/asset-management',
         isExternal: true,
       },
+      // Suricatoos: ativação do agente de endpoint (página nativa da SPA).
+      {
+        icon: Download,
+        label: _('Activate Agent'),
+        to: '/downloads',
+        isPathMatch: isDownloadsActive,
+        active: isDownloadsActive,
+      },
+      // Suricatoos: postura dos agentes de endpoint (severidade, online/offline,
+      // re-scan). Página nativa da SPA — distinta do "Agents" do Greenbone.
+      {
+        icon: Server,
+        label: _('Endpoint Agents'),
+        to: '/endpoint-agents',
+        isPathMatch: isEndpointAgentsActive,
+        active: isEndpointAgentsActive,
+      },
+      // Suricatoos: AI provider configuration (native SPA page).
+      {
+        icon: Bot,
+        label: _('AI Providers'),
+        to: '/ai-providers',
+        isPathMatch: isAiProvidersActive,
+        active: isAiProvidersActive,
+      },
     ].filter(Boolean),
   ];
+  // the .filter(Boolean) above does not narrow the type
+  return menuPoints as MenuPoint[][];
+};
+
+const Menu = () => {
+  const location = useLocation();
+  const menuPoints = useMenuPoints();
   return (
-    <AppNavigation
-      key={location.pathname}
-      as={Link}
-      // @ts-expect-error
-      menuPoints={menuPoints}
-    />
+    <AppNavigation key={location.pathname} as={Link} menuPoints={menuPoints} />
   );
 };
 

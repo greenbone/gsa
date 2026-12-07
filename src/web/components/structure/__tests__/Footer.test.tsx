@@ -5,14 +5,16 @@
 
 import {describe, test, expect} from '@gsa/testing';
 import {rendererWith, screen} from 'web/testing';
-import date from 'gmp/models/date';
 import Footer from 'web/components/structure/Footer';
 
 describe('Footer tests', () => {
   test('should render footer with copyright', () => {
     const {render} = rendererWith({store: true});
 
-    const currentYear = date().year();
+    // Suricatoos: the Footer.tsx of the tag writes "2009-2026"; the year of the
+    // clock would fail from 2027 on (the patch fixes the time zone of the tests
+    // the same way: in the test, not in the runner)
+    const currentYear = 2026;
     render(<Footer />);
 
     const copyrightText = `Copyright © 2009-${currentYear} by Greenbone AG,`;

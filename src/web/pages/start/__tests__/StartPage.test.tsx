@@ -123,6 +123,9 @@ describe('StartPage tests', () => {
     );
 
     // Displays
+    // Suricatoos: the donut charts are flat (no 2D/3D toggle) and the displays
+    // download the SVG with the generic download icon (the CSV download and the
+    // SVG-specific icon of the upstream are not part of the fork).
     const tasksBySeverityClass = displays[0];
     const withinTasksBySeverityClass = within(tasksBySeverityClass);
     expect(tasksBySeverityClass).toHaveTextContent(
@@ -132,7 +135,7 @@ describe('StartPage tests', () => {
       withinTasksBySeverityClass.getByTestId('filter-icon'),
     ).toHaveAttribute('title', 'Select Filter');
     expect(
-      withinTasksBySeverityClass.getByTestId('download-svg-icon'),
+      withinTasksBySeverityClass.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(
       withinTasksBySeverityClass.getByTestId('legend-icon'),
@@ -145,9 +148,10 @@ describe('StartPage tests', () => {
       'title',
       'Select Filter',
     );
-    expect(
-      withinTasksByStatus.getByTestId('download-svg-icon'),
-    ).toHaveAttribute('title', 'Download SVG');
+    expect(withinTasksByStatus.getByTestId('download-icon')).toHaveAttribute(
+      'title',
+      'Download SVG',
+    );
     expect(withinTasksByStatus.getByTestId('legend-icon')).toHaveAttribute(
       'title',
       'Toggle Legend',
@@ -161,7 +165,7 @@ describe('StartPage tests', () => {
       'Select Filter',
     );
     expect(
-      withinCvesByCreationTime.getByTestId('download-svg-icon'),
+      withinCvesByCreationTime.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(withinCvesByCreationTime.getByTestId('legend-icon')).toHaveAttribute(
       'title',
@@ -177,7 +181,7 @@ describe('StartPage tests', () => {
       withinNvtsBySeverityClass.getByTestId('filter-icon'),
     ).toHaveAttribute('title', 'Select Filter');
     expect(
-      withinNvtsBySeverityClass.getByTestId('download-svg-icon'),
+      withinNvtsBySeverityClass.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(
       withinNvtsBySeverityClass.getByTestId('legend-icon'),

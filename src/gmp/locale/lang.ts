@@ -6,6 +6,7 @@
 import i18next, {type InitOptions, type TFunction} from 'i18next';
 import HttpBackend from 'i18next-http-backend';
 import {initReactI18next} from 'react-i18next';
+import {setDateLocale} from 'gmp/locale/date';
 import Detector from 'gmp/locale/detector';
 import {
   BROWSER_LANGUAGE,
@@ -51,7 +52,12 @@ const notifyLanguageChangeListeners = (lang: string, initial = false): void => {
   }
 };
 
-export const DEFAULT_LANGUAGE = 'en';
+// Suricatoos: pt-BR is the language of the UI when the user has not chosen one
+// and no language of the browser has a catalog. The keys of the catalogs are
+// the English texts, so a key without translation falls back to English
+// (FALLBACK_LANGUAGE), never to the default language.
+export const DEFAULT_LANGUAGE = 'pt_BR';
+export const FALLBACK_LANGUAGE = 'en';
 const whitelist = getLanguageCodes();
 
 // We need to use unknown type for the localStorage access since it's not properly typed in Node environment
@@ -60,7 +66,9 @@ const I18N_OPTIONS: InitOptions = {
   storage: typeof window !== 'undefined' ? window.localStorage : undefined,
   nsSeparator: false, // don't use a namespace separator in keys
   keySeparator: false as const, // don't use a key separator in keys
-  fallbackLng: DEFAULT_LANGUAGE,
+  fallbackLng: FALLBACK_LANGUAGE,
+  // read by the language detector (gmp/locale/detector)
+  detection: {defaultLanguage: DEFAULT_LANGUAGE},
   ns: ['gsa'], // use gsa as namespace
   defaultNS: 'gsa',
   fallbackNS: 'gsa',
@@ -80,9 +88,23 @@ i18next.on('languageChanged', (lang: string) => {
   if (currentLocale !== lang) {
     log.debug('Language changed to', lang);
 
+    // Suricatoos: the first language is the detected one (the browser's or
+    // the default), not a choice of the user: listeners get initial = true.
+    const initial = !isDefined(currentLocale);
+
     currentLocale = lang;
 
-    notifyLanguageChangeListeners(lang);
+    // Suricatoos: the dates follow the language from the first detection on
+    // (the LanguageProvider sets them only on a later change).
+    setDateLocale(lang);
+
+    // Suricatoos: so does the language of the page (index.html says "en"),
+    // which screen readers and the translate offer of the browser read.
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang.replace('_', '-');
+    }
+
+    notifyLanguageChangeListeners(lang, initial);
   }
 });
 
@@ -93,6 +115,31 @@ export const initLocale = ({
 }: InitLocaleOptions = {}): Promise<TFunction> => {
   // @ts-ignore: detector typing issue
   return i18next.use(backend).use(detector).use(initReactI18next).init(options);
+};
+
+/**
+ * Suricatoos: calls `ready` once, when i18next has initialized (the catalog of
+ * the detected language loaded, or its load failed) or after `timeout` ms,
+ * whichever comes first. The first paint then comes in the language of the
+ * UI, and a slow catalog never leaves the page blank.
+ */
+export const onLocaleReady = (ready: () => void, timeout = 2000): void => {
+  if (i18next.isInitialized && !i18next.isInitializing) {
+    ready();
+    return;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const once = () => {
+    if (timer === undefined) {
+      return;
+    }
+    clearTimeout(timer);
+    timer = undefined;
+    i18next.off('initialized', once);
+    ready();
+  };
+  timer = setTimeout(once, timeout);
+  i18next.on('initialized', once);
 };
 
 /**
