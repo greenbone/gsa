@@ -31,7 +31,7 @@ interface SaveDialogProps<TValues, TDefaultValues> {
   multiStep?: number; // number of steps for multi-step dialogs
   title: string;
   values?: TValues; // should be used for controlled values
-  width?: string; // width of the dialog, default is '40vw'
+  width?: string; // width of the dialog; without it, the default of the Dialog
   onClose?: () => void; // function to call when dialog is closed
   onError?: (error: Error) => void; // function to call when an error occurs
   onErrorClose?: () => void; // function to call when error dialog is closed
@@ -46,7 +46,8 @@ const SaveDialog = <TValues, TDefaultValues = {}>({
   multiStep = 0,
   title,
   values,
-  width = '40vw',
+  // Suricatoos: no default width of its own, the one of the Dialog (§6.2)
+  width,
   onClose,
   onError,
   onErrorClose,

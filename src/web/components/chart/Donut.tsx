@@ -235,10 +235,10 @@ class DonutChart<
     const {width} = this.state;
     const {
       data = [],
-      innerRadius = 0,
+      innerRadius = 0.7,
       height,
       svgRef,
-      show3d = true,
+      show3d = false,
       showLegend = true,
       onDataClick,
       onLegendItemClick,
@@ -247,8 +247,8 @@ class DonutChart<
     const horizontalMargin = margin.left + margin.right;
     const verticalMargin = margin.top + margin.bottom;
 
-    // thickness of the donut
-    const donutThickness = show3d ? Math.min(height, width) / 8 : 0;
+    // Suricatoos: donut sempre flat (sem extrusão pseudo-3D) — Recharts-like.
+    const donutThickness = 0;
 
     let donutWidth = width;
     let donutHeight = height;
@@ -269,18 +269,23 @@ class DonutChart<
     const centerX = width / 2;
     const centerY = (height - donutThickness) / 2;
 
+    // Suricatoos: círculo perfeito — usa o menor dos dois eixos p/ ambos os
+    // raios (mata o squash elíptico herdado da projeção 3D). Donut redondo e
+    // concêntrico, independente do aspect-ratio do container.
     const outerRadiusX = donutWidth / 2 - horizontalMargin;
     const outerRadiusY = (donutHeight - donutThickness) / 2 - verticalMargin;
-    const innerRadiusX = outerRadiusX * innerRadius;
-    const innerRadiusY = outerRadiusY * innerRadius;
+    const r = Math.min(outerRadiusX, outerRadiusY);
+    const innerR = r * innerRadius;
 
     const donutProps = {
-      outerRadiusX,
-      outerRadiusY,
-      innerRadiusX,
-      innerRadiusY,
+      outerRadiusX: r,
+      outerRadiusY: r,
+      innerRadiusX: innerR,
+      innerRadiusY: innerR,
     };
 
+    // Runtime é sempre Arc2d (show3d=false + donutThickness=0 → flat); a união é
+    // mantida só para o type-check das props (Arc2dProps não declara donutHeight/ângulos).
     const Arc = show3d ? Arc3d<TData> : Arc2d<TData>;
     return (
       <StyledLayout align={['start', 'start']}>
@@ -294,6 +299,7 @@ class DonutChart<
               <Pie
                 data={data}
                 left={centerX}
+                padAngle={0.035}
                 pieValue={d => d.value}
                 top={centerY}
                 {...donutProps}

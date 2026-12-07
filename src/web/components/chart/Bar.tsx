@@ -215,6 +215,8 @@ class BarChart extends React.Component<BarChartProps, BarChartState> {
                           ? xScale.bandwidth()
                           : maxHeight - yScale(d.y)
                       }
+                      rx={4}
+                      ry={4}
                       width={horizontal ? yScale(d.y) : xScale.bandwidth()}
                       x={horizontal ? 1 : xScale(d.x)}
                       y={horizontal ? xScale(d.x) : yScale(d.y)}

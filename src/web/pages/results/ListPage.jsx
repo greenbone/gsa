@@ -68,7 +68,9 @@ Page.propTypes = {
   onFilterChanged: PropTypes.func.isRequired,
 };
 
-const fallbackFilter = Filter.fromString('sort-reverse=severity');
+const fallbackFilter = Filter.fromString(
+  'apply_overrides=0 levels=chmlgf min_qod=1 sort-reverse=severity',
+);
 
 export default withEntitiesContainer('result', {
   entitiesSelector,

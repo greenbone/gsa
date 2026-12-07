@@ -47,8 +47,9 @@ const StyledLegend = styled.div`
   display: flex;
   flex-direction: column;
   user-select: none;
-  color: ${Theme.black};
-  opacity: 0.75;
+  color: var(--sur-text-dim, ${Theme.black});
+  font-size: 12px;
+  opacity: 1;
 `;
 
 export const Item = styled.div`
@@ -67,8 +68,11 @@ export const Item = styled.div`
 const Rect = styled.div<RectProps>`
   display: flex;
   align-items: center;
-  width: ${DEFAULT_SHAPE_SIZE}px;
-  height: 10px;
+  flex-shrink: 0;
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  border-radius: 50%;
   background-color: ${props => props.color};
 `;
 

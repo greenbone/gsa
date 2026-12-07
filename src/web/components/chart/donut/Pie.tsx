@@ -66,11 +66,17 @@ const Pie = ({
     <Group className={className} left={left} top={top}>
       {arcs.map((currentArc, i) => {
         const {x, y} = arcPath.centroid(currentArc);
+        // Suricatoos: gaps reais entre segmentos — o Arc.path() ignora padAngle,
+        // então insetamos os ângulos por padAngle/2 (0 quando não há padAngle).
+        const pad = currentArc.padAngle ?? 0;
         return children({
           index: i,
           x,
           y,
-          path: arcPath.path(currentArc),
+          path: arcPath.path({
+            startAngle: currentArc.startAngle + pad / 2,
+            endAngle: currentArc.endAngle - pad / 2,
+          }),
           startAngle: currentArc.startAngle,
           endAngle: currentArc.endAngle,
           padAngle: currentArc.padAngle,

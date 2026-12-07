@@ -21,11 +21,11 @@ export const CvesCreatedDisplay = createDisplay({
   y2AxisLabel: _l('Total CVEs'),
   xAxisLabel: _l('Time'),
   yLine: {
-    color: Theme.darkGreenTransparent,
+    color: Theme.green,
     label: _l('Created CVEs'),
   },
   y2Line: {
-    color: Theme.darkGreenTransparent,
+    color: Theme.lightGreen,
     dashArray: '3, 2',
     label: _l('Total CVEs'),
   },

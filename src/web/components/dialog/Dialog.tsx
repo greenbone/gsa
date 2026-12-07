@@ -3,18 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useCallback, useEffect, useLayoutEffect, useState} from 'react';
+import {useCallback, useLayoutEffect} from 'react';
 import {ScrollArea} from '@mantine/core';
 import {Modal} from '@greenbone/ui-lib';
 import styled from 'styled-components';
 import {isDefined, isFunction} from 'gmp/utils/identity';
-
-interface DialogTitleButtonProps {
-  $isDragging: boolean;
-}
+import useIsTopDialog from 'web/components/suricatoos/dialog/useIsTopDialog';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import useTranslation from 'web/hooks/useTranslation';
 
 interface StyledModalProps {
-  position: {x: number; y: number};
   height: string;
   width: string;
 }
@@ -33,33 +31,20 @@ interface DialogProps {
   testId?: string;
 }
 
-const INITIAL_POSITION_X = 0;
-const INITIAL_POSITION_Y = 70;
 const MODAL_Z_INDEX = 201;
 const MODAL_HEIGHT = '250px';
-const MODAL_WIDTH = '40vw';
-
-const DialogTitleButton = styled.button<DialogTitleButtonProps>`
-  background: none;
-  border: none;
-  padding: 0;
-  outline: none;
-  cursor: ${({$isDragging}) => ($isDragging ? 'grabbing' : 'grab')};
-  display: flex;
-  align-items: center;
-  width: 100%;
-`;
+// Suricatoos: the default width is the xl size of Mantine, and the dialog is
+// fixed: no handle to drag it and no resize (§6.2 of the design)
+const MODAL_WIDTH = 'var(--modal-size-xl)';
 
 const StyledModal = styled(Modal)<StyledModalProps>`
   position: relative;
-  left: ${({position}) => `${position.x}px`};
   z-index: ${MODAL_Z_INDEX};
 
   .mantine-Modal-content {
     display: flex;
     flex-direction: column;
     position: relative;
-    resize: both;
     max-height: 90vh;
     min-width: 500px;
     min-height: ${({height}) => height};
@@ -85,6 +70,11 @@ const StyledScrollArea = styled(ScrollArea)`
   flex: 1;
   overflow-y: auto;
   padding-right: 18px;
+
+  /* Suricatoos: the body takes the focus on opening, and it is not a control */
+  &:focus {
+    outline: none;
+  }
 `;
 
 const Dialog = ({
@@ -96,29 +86,15 @@ const Dialog = ({
   width = MODAL_WIDTH,
   testId = 'dialog-test-id',
 }: DialogProps) => {
-  const [isResizing, setIsResizing] = useState(false);
-
+  const [_] = useTranslation();
+  // Suricatoos: the dialog on top, by the stack of the mounted dialogs: only it
+  // closes on Esc and traps the focus (§6.2 of the design)
+  const isTopDialog = useIsTopDialog();
   const handleClose = useCallback(() => {
     if (isDefined(onClose)) {
       onClose();
     }
   }, [onClose]);
-
-  const [position, setPosition] = useState({
-    x: INITIAL_POSITION_X,
-    y: INITIAL_POSITION_Y,
-  });
-
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({x: 0, y: 0});
-
-  useEffect(() => {
-    if (isDragging) {
-      document.body.style.cursor = 'grabbing';
-    } else {
-      document.body.style.cursor = 'default';
-    }
-  }, [isDragging]);
 
   useLayoutEffect(() => {
     const applyStyles = () => {
@@ -157,77 +133,40 @@ const Dialog = ({
     return () => observer.disconnect();
   }, []);
 
-  const handleDragMouseDown = e => {
-    if (
-      e.target.closest('button') &&
-      !e.target.closest('.dialog-title-button')
-    ) {
-      return;
-    }
-    e.preventDefault();
-    setIsDragging(true);
-    setDragStart({
-      x: e.clientX - position.x,
-      y: e.clientY - position.y,
-    });
-  };
-
-  const handleMouseMove = e => {
-    if (isDragging) {
-      setPosition({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y,
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (isResizing) {
-      setIsResizing(false);
-    }
-    if (isDragging) {
-      setIsDragging(false);
-    }
-  };
-
   return (
+    // Suricatoos: fixed at the top (the offset of Mantine, 5% of the height),
+    // so that a content that grows does not move it; the title is its text,
+    // with no handle to drag it (§6.2 of the design)
     <StyledModal
       centered={false}
+      // Suricatoos: the X is named for the screen reader, with no visible tip
+      // (§6.2 of the design)
+      closeButtonProps={{'aria-label': _('Close')}}
+      // Suricatoos: only the dialog on top closes on Esc (§6.2 of the design)
+      closeOnEscape={isTopDialog}
       data-testid={testId}
       height={height}
       opened={true}
-      position={position}
       size="auto"
-      title={
-        <DialogTitleButton
-          $isDragging={isDragging}
-          className="dialog-title-button"
-          type="button"
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleDragMouseDown(e);
-            }
-          }}
-          onMouseDown={handleDragMouseDown}
-        >
-          {title}
-        </DialogTitleButton>
-      }
+      title={title}
+      // Suricatoos: only the dialog on top traps the focus; when it closes, the
+      // one below takes the focus back, in its body (§6.2 of the design)
+      trapFocus={isTopDialog}
       width={width}
-      yOffset={position.y}
       onClose={handleClose}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
     >
-      <StyledScrollArea>
-        {isFunction(children)
-          ? children({
-              close: handleClose,
-            })
-          : children}
-      </StyledScrollArea>
-      {footer}
+      {/* Suricatoos: a dialog opened from the toolbar of a list is not in it */}
+      <SurToolbarContext.Provider value={false}>
+        {/* Suricatoos: the focus trap of Mantine focuses the body on opening */}
+        <StyledScrollArea data-autofocus tabIndex={-1}>
+          {isFunction(children)
+            ? children({
+                close: handleClose,
+              })
+            : children}
+        </StyledScrollArea>
+        {footer}
+      </SurToolbarContext.Provider>
     </StyledModal>
   );
 };

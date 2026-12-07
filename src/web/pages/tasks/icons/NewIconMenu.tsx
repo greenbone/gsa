@@ -30,7 +30,12 @@ const NewIconMenu = ({
   const features = useFeatures();
   if (capabilities.mayCreate('task')) {
     return (
-      <IconMenu icon={<NewIcon />} title={_('New Task Menu')}>
+      <IconMenu
+        icon={<NewIcon />}
+        // Suricatoos: the text of the New of the tasks in the toolbar of a list (§6.2)
+        label={_('New Task')}
+        title={_('New Task Menu')}
+      >
         <MenuEntry
           data-testid="new-task-menu"
           title={_('New Task')}

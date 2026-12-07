@@ -9,7 +9,7 @@ import {
   getLocale,
   setLocale as changeGmpLocale,
   onLanguageChange,
-  DEFAULT_LANGUAGE,
+  FALLBACK_LANGUAGE,
 } from 'gmp/locale/lang';
 import useGmp from 'web/hooks/useGmp';
 
@@ -39,27 +39,38 @@ export const LanguageContext = createContext<LanguageContextProps>({
 const LanguageProvider = ({children}: LanguageProviderProps) => {
   const gmp = useGmp();
   const {session} = gmp;
+  // Suricatoos: before the first detection the texts on screen are the keys
+  // (English), so the state starts as English: the detected language (pt-BR
+  // by default) is then a change, and everything renders again translated.
   const [languageState, setLanguageState] = useState<string>(
-    getLocale() ?? DEFAULT_LANGUAGE,
+    getLocale() ?? FALLBACK_LANGUAGE,
   );
 
   const handleLanguageChange = useCallback(
-    (newLang: string) => {
+    (newLang: string, initial = false) => {
       setLanguageState(currentLang => {
         if (currentLang !== newLang) {
           // Explicitly set date locale
           setDateLocale(newLang);
 
-          // store language in the session
-          session.setLocale(newLang);
+          // Suricatoos: the language detected at start (the browser's, or the
+          // default pt-BR) is shown, not kept as the choice of the user: neither
+          // saved as the setting nor stored in the session. The session writes
+          // it to localStorage.locale, which the detector reads first on the
+          // next visit, so the language of the browser of today would stay
+          // after the browser changes.
+          if (!initial) {
+            // store language in the session
+            session.setLocale(newLang);
 
-          void (async () => {
-            try {
-              await gmp.user.saveSetting(SETTING_ID_LOCALE, newLang);
-            } catch (error) {
-              console.error('Error saving language setting:', error);
-            }
-          })();
+            void (async () => {
+              try {
+                await gmp.user.saveSetting(SETTING_ID_LOCALE, newLang);
+              } catch (error) {
+                console.error('Error saving language setting:', error);
+              }
+            })();
+          }
 
           return newLang;
         }
@@ -81,12 +92,20 @@ const LanguageProvider = ({children}: LanguageProviderProps) => {
 
   const setLanguage = useCallback(
     async (newLang: string) => {
-      if (newLang !== languageState) {
-        // Set locale in gmp
-        changeGmpLocale(newLang);
+      // Suricatoos: the language that is shown may only have been detected (the
+      // browser's, or the default), which is not kept in the session. Choosing it
+      // is then a choice of the user and is saved, so the language stops following
+      // the browser. When the session already has it (the choice of the user),
+      // choosing it again does nothing.
+      const changes = newLang !== languageState;
+      if (changes || session.locale !== newLang) {
+        if (changes) {
+          // Set locale in gmp
+          changeGmpLocale(newLang);
 
-        // Explicitly set date locale
-        setDateLocale(newLang);
+          // Explicitly set date locale
+          setDateLocale(newLang);
+        }
 
         // store language in the session
         session.setLocale(newLang);

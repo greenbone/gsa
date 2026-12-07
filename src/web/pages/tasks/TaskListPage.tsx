@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {TASKS_FILTER_FILTER} from 'gmp/models/filter';
+import Filter, {TASKS_FILTER_FILTER} from 'gmp/models/filter';
 import type Task from 'gmp/models/task';
 import DashboardControls from 'web/components/dashboard/Controls';
 import {TaskIcon} from 'web/components/icon';
@@ -148,8 +148,13 @@ export const taskReloadInterval = ({entities = []}: {entities: Task[]}) =>
     ? USE_DEFAULT_RELOAD_INTERVAL_ACTIVE
     : USE_DEFAULT_RELOAD_INTERVAL;
 
+// O dialogo de filtro desta pagina oferece o campo QoD, mas a lista nao
+// declarava filtro padrao — o campo abria vazio. Alinha com as demais telas.
+const fallbackFilter = Filter.fromString('min_qod=1 sort=name first=1 rows=10');
+
 export default withEntitiesContainer('task', {
   entitiesSelector,
   loadEntities,
+  fallbackFilter,
   reloadInterval: taskReloadInterval,
 })(TaskListPage);

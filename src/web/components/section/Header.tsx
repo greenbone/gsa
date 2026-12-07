@@ -49,15 +49,31 @@ const SectionHeader = ({
   img,
 }: SectionHeaderProps) => {
   return (
-    <HeaderLayout flex align={align} className="section-header">
+    // Suricatoos: the marks of the header and of the text of the title, by
+    // which the theme lets the box beside the title go down to the next line
+    // and the title break between words (§6.2 of the design)
+    <HeaderLayout
+      flex
+      align={align}
+      className="section-header"
+      data-sur-secao=""
+    >
       <HeaderHeading align={alignHeading}>
         {isDefined(img) && (
-          <HeaderIconLayout flex align={['start', 'end']}>
+          // Suricatoos: the big icon of the title stays in the page, and the
+          // theme hides it (§6.2)
+          <HeaderIconLayout
+            flex
+            align={['start', 'end']}
+            data-sur-icone-secao=""
+          >
             {isString(img) ? <Icon img={img} size="large" /> : img}
           </HeaderIconLayout>
         )}
         {isDefined(title) && (
-          <WordBreakLayout align={['start', 'end']}>{title}</WordBreakLayout>
+          <WordBreakLayout align={['start', 'end']} data-sur-secao-titulo="">
+            {title}
+          </WordBreakLayout>
         )}
       </HeaderHeading>
       {children}

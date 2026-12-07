@@ -1,0 +1,571 @@
+/* ============================================================
+   SURICATOOS — Tema Premium v2 (claro + escuro) — GSA / Mantine v7
+   Carregado por ULTIMO. Foco: profundidade, cards, tabelas, nav,
+   tipografia corporativa (Inter body + Space Grotesk headings).
+   As fontes (Inter, Space Grotesk, JetBrains Mono) vêm do próprio bundle
+   (@fontsource, importadas em src/index.tsx; licença OFL-1.1 em
+   /licenses/fonts-OFL-1.1.txt): NÃO importar fontes de CDN de terceiros aqui.
+   Assinatura "De Vigília" no login (suricato-sentinela).
+   ============================================================ */
+
+/* ---- Tokens de superficie ---- */
+[data-mantine-color-scheme='light'] {
+  --sur-surface:#ffffff; --sur-surface-2:#f8fafc; --sur-canvas:#eceff5;
+  --sur-border:#e5e9f0; --sur-border-strong:#d3dae6; --sur-header:#f5f7fb;
+  --sur-text:#0f1825; --sur-text-dim:#566579; --sur-chart-text:#566579;
+  --sur-shadow:0 1px 2px rgba(15,28,50,.05), 0 6px 18px rgba(15,28,50,.05), 0 16px 44px rgba(15,28,50,.04);
+  --sur-shadow-sm:0 1px 2px rgba(15,28,50,.05), 0 3px 10px rgba(15,28,50,.05);
+  --sur-login-bg:radial-gradient(125% 125% at 12% 8%, #7d97ff 0%, #5b7cfa 38%, #3b4fc0 100%);
+  --sur-accent:#5b7cfa; --sur-accent-soft:rgba(91,124,250,.10); --sur-accent-line:rgba(91,124,250,.30);
+  /* WCAG AA: --sur-accent fica para borda, anel e fundo; o acento como TEXTO e' --sur-accent-text */
+  --sur-accent-text:#3c52c0;
+  /* o cabecalho e' escuro nos dois esquemas: o acento sobre ele e' o claro */
+  --sur-header-accent:#8aa2ff;
+  --sur-danger-text:#a62c16; --sur-danger-bg:#fdf3f3; --sur-danger-border:#f0c2c2;
+  --sur-coral-text:#c8383c;
+  --sur-control-border:#718096;
+  /* o cinza do icone desabilitado, lido so no escuro (secao 20); o token existe nos dois esquemas, como todos */
+  --sur-icon-disabled:#999999;
+}
+[data-mantine-color-scheme='dark'] {
+  --sur-surface:#13202e; --sur-surface-2:#16273b; --sur-canvas:#080e17;
+  --sur-border:#22344a; --sur-border-strong:#2d435c; --sur-header:#172839;
+  --sur-text:#e6eef8; --sur-text-dim:#8fa4be; --sur-chart-text:#9fb2cb;
+  --sur-shadow:0 2px 8px rgba(0,0,0,.5), 0 18px 44px rgba(0,0,0,.45);
+  --sur-shadow-sm:0 2px 10px rgba(0,0,0,.42);
+  --sur-login-bg:radial-gradient(125% 125% at 16% 6%, #32428a 0%, #1a2547 45%, #070d18 100%);
+  --sur-accent:#7d97ff; --sur-accent-soft:rgba(125,151,255,.14); --sur-accent-line:rgba(125,151,255,.34);
+  --sur-accent-text:#8aa2ff;
+  --sur-header-accent:#8aa2ff;
+  --sur-danger-text:#ff9e92; --sur-danger-bg:#2b1416; --sur-danger-border:#6b2a2e;
+  --sur-coral-text:#f2595b;
+  --sur-control-border:#62799a;
+  --sur-icon-disabled:#66788f;
+}
+
+/* sinal coral do suricato (usado com parcimonia: login + severidade critica) */
+:root { --sur-coral:#f2595b; --sur-coral-soft:rgba(242,89,91,.16); }
+
+/* o cabecalho (o da casca, secao 8b, e o dos dialogos, secao 8): escuro nos dois esquemas, porque o logotipo
+   e' desenhado para o fundo escuro, com o texto claro. Os tokens sao os mesmos nos dois esquemas; a borda le o
+   --sur-border do esquema, que este tema declara no bloco do esquema: o Mantine poe o atributo do esquema no
+   <html>, o mesmo elemento do :root */
+:root {
+  --sur-header-bg:linear-gradient(180deg, #0d1826 0%, #0a1420 100%);
+  --sur-header-border:1px solid var(--sur-border);
+  --sur-header-shadow:0 1px 0 rgba(255,255,255,.03), 0 6px 18px rgba(0,0,0,.18);
+  --sur-header-text:#e6eef8;
+}
+
+/* forma, foco e severidade, os mesmos nos dois esquemas: o raio dos itens do menu e dos campos, o espacamento
+   das celulas das tabelas, o anel de foco (o acento do esquema) e as cinco severidades, iguais as do Theme.tsx
+   (o d3 dos graficos le de la; o suricatoosContrast confere que sao iguais) */
+:root {
+  --sur-radius:9px; --sur-space-cell:11px 14px; --sur-focus:var(--sur-accent);
+  --sur-sev-log:#D4DAE1; --sur-sev-low:#83A9DE; --sur-sev-medium:#EAA83D; --sur-sev-high:#EE8654; --sur-sev-critical:#D5383C;
+  /* as abas (Tab.tsx) leem estas tres variaveis da ui-lib, que as declara em :root:not(...), mais especifico
+     que este bloco: so vencem com !important */
+  --app-navigation-link-active-background:var(--sur-accent-soft)!important;
+  --app-navigation-link-active-color:var(--sur-accent-text)!important;
+  --app-navigation-link-label-color:var(--sur-text)!important;
+}
+
+/* ============================================================
+   1. ACCENT: rampas Mantine green/teal/blue -> indigo #5b7cfa
+   ============================================================ */
+:root {
+  --mantine-color-green-3:#a9b8ff!important; --mantine-color-green-4:#8499fc!important; --mantine-color-green-5:#6d8bff!important;
+  --mantine-color-green-6:#5b7cfa!important; --mantine-color-green-7:#4c66e0!important; --mantine-color-green-8:#3b4fc0!important;
+  --mantine-color-green-filled:#5b7cfa!important; --mantine-color-green-filled-hover:#6d8bff!important;
+  --mantine-color-green-light:rgba(91,124,250,.12)!important; --mantine-color-green-light-hover:rgba(91,124,250,.20)!important;
+  --mantine-color-green-light-color:#5b7cfa!important; --mantine-color-green-text:#4c66e0!important; --mantine-color-green-outline:#5b7cfa!important;
+  --mantine-color-teal-5:#6d8bff!important; --mantine-color-teal-6:#5b7cfa!important; --mantine-color-teal-filled:#5b7cfa!important; --mantine-color-teal-filled-hover:#6d8bff!important; --mantine-color-teal-light:rgba(91,124,250,.12)!important; --mantine-color-teal-text:#4c66e0!important;
+  --mantine-color-blue-4:#8499fc!important; --mantine-color-blue-5:#6d8bff!important; --mantine-color-blue-6:#5b7cfa!important; --mantine-color-blue-7:#4c66e0!important; --mantine-color-blue-8:#3b4fc0!important;
+  --mantine-color-blue-filled:#5b7cfa!important; --mantine-color-blue-filled-hover:#6d8bff!important; --mantine-color-blue-light:rgba(91,124,250,.12)!important; --mantine-color-blue-light-color:#5b7cfa!important; --mantine-color-blue-text:#4c66e0!important; --mantine-color-blue-outline:#5b7cfa!important;
+  --mantine-primary-color-filled:#5b7cfa!important; --mantine-primary-color-filled-hover:#6d8bff!important; --mantine-primary-color-light:rgba(91,124,250,.12)!important; --mantine-primary-color-contrast:#ffffff!important;
+  --mantine-color-red-5:#ff6b6e!important; --mantine-color-red-6:#f0484b!important;
+
+  /* forma + tipografia */
+  --mantine-radius-default:12px!important; --mantine-radius-xs:6px!important; --mantine-radius-sm:8px!important;
+  --mantine-radius-md:12px!important; --mantine-radius-lg:16px!important; --mantine-radius-xl:22px!important;
+  --mantine-font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+  --mantine-font-family-headings:'Space Grotesk','Inter',system-ui,sans-serif!important;
+  --mantine-font-family-monospace:'JetBrains Mono',ui-monospace,Menlo,monospace!important;
+  --mantine-heading-font-weight:600!important;
+}
+
+/* ============================================================
+   2. ESQUEMA CLARO / ESCURO (vars do Mantine)
+   ============================================================ */
+[data-mantine-color-scheme='light'] {
+  --mantine-color-body:var(--sur-canvas)!important; --mantine-color-text:var(--sur-text)!important;
+  --mantine-color-dimmed:var(--sur-text-dim)!important; --mantine-color-default:var(--sur-surface)!important;
+  --mantine-color-default-hover:var(--sur-header)!important; --mantine-color-default-border:var(--sur-border)!important;
+  --mantine-color-default-color:var(--sur-text)!important;
+  --mantine-shadow-xs:var(--sur-shadow-sm)!important; --mantine-shadow-sm:var(--sur-shadow-sm)!important; --mantine-shadow-md:var(--sur-shadow)!important;
+}
+[data-mantine-color-scheme='dark'] {
+  --mantine-color-body:var(--sur-canvas)!important; --mantine-color-text:var(--sur-text)!important;
+  --mantine-color-dimmed:var(--sur-text-dim)!important; --mantine-color-default:var(--sur-surface)!important;
+  --mantine-color-default-hover:var(--sur-header)!important; --mantine-color-default-border:var(--sur-border)!important;
+  --mantine-color-default-color:var(--sur-text)!important;
+  --mantine-color-green-filled:#7d97ff!important; --mantine-color-green-filled-hover:#93a9ff!important; --mantine-color-green-light-color:#9fb2ff!important; --mantine-color-green-text:#a9b8ff!important;
+  --mantine-color-blue-filled:#7d97ff!important; --mantine-color-blue-filled-hover:#93a9ff!important; --mantine-color-blue-light-color:#9fb2ff!important; --mantine-color-blue-text:#a9b8ff!important;
+  --mantine-primary-color-contrast:#06121c!important;
+  --mantine-shadow-xs:var(--sur-shadow-sm)!important; --mantine-shadow-sm:var(--sur-shadow-sm)!important; --mantine-shadow-md:var(--sur-shadow)!important;
+  --mantine-color-dark-4:#3a5066!important; --mantine-color-dark-5:#233443!important; --mantine-color-dark-6:#14212e!important; --mantine-color-dark-7:#0f1b29!important; --mantine-color-dark-8:#0a1019!important;
+}
+
+/* ============================================================
+   3. CANVAS / TIPOGRAFIA
+   ============================================================ */
+html, body {
+  background-color:var(--sur-canvas)!important; color:var(--sur-text)!important;
+  font-family:'Inter',system-ui,sans-serif!important; -webkit-font-smoothing:antialiased; letter-spacing:-.005em;
+}
+[data-mantine-color-scheme='dark'] body {
+  background-image:
+    radial-gradient(900px 520px at 82% -12%, rgba(91,124,250,.10), transparent 60%),
+    radial-gradient(720px 460px at -5% 102%, rgba(125,151,255,.06), transparent 60%)!important;
+  background-attachment:fixed!important;
+}
+h1,h2,h3,h4,h5,h6 { font-family:'Space Grotesk',system-ui,sans-serif!important; letter-spacing:-.02em!important; }
+
+/* texto dos graficos + legendas */
+svg text { fill:var(--sur-chart-text)!important; }
+[class*="legend"],[class*="Legend"] { color:var(--sur-text)!important; }
+
+/* ============================================================
+   4. CARDS / SUPERFICIES — profundidade premium
+   ============================================================ */
+.mantine-Paper-root, .mantine-Card-root {
+  background:var(--sur-surface)!important;
+  border:1px solid var(--sur-border)!important;
+  border-radius:14px!important;
+  box-shadow:var(--sur-shadow)!important;
+}
+[style*="--sur-surface"], [class*="sc-"][style*="background"] { border-radius:14px!important; }
+.mantine-Card-root:hover, .mantine-Paper-root:hover { box-shadow:var(--sur-shadow), 0 0 0 1px var(--sur-border-strong)!important; }
+
+/* ============================================================
+   5. TABELAS — header corporativo + hover + respiro
+   ============================================================ */
+table thead th, table th {
+  text-transform:uppercase!important;
+  font-family:'Inter',sans-serif!important;
+  font-size:11px!important; font-weight:600!important; letter-spacing:.06em!important;
+  color:var(--sur-text-dim)!important;
+  background:var(--sur-header)!important;
+  padding:var(--sur-space-cell)!important;
+  border-bottom:1px solid var(--sur-border-strong)!important;
+  white-space:nowrap!important;
+}
+table tbody td { padding:var(--sur-space-cell)!important; border-bottom:1px solid var(--sur-border)!important; font-size:13.5px!important; }
+table tbody tr { transition:background-color .14s ease!important; }
+table tbody tr:hover { background:var(--sur-accent-soft)!important; }
+table a { color:var(--sur-accent-text)!important; font-weight:500!important; }
+
+/* icones de ordenacao: o SVG vem com stroke="black" (some no escuro, 1,4:1) e o da
+   coluna ordenada usa o verde 5 do Mantine (2,9:1 no claro): as cores do tema */
+table thead th svg[stroke='black'] { stroke:var(--sur-text-dim); }
+table thead th svg[stroke*='mantine-color-green-5'] { stroke:var(--sur-accent-text); }
+
+/* ============================================================
+   6. NAVEGACAO lateral — item ativo premium
+   As regras da navegacao estao na secao 8b, a da casca nova (data-sur-shell); as da navegacao da ui-lib
+   (a casca antiga) sairam na F2.
+   ============================================================ */
+
+/* ============================================================
+   7. BOTOES / ACTIONICONS
+   ============================================================ */
+.mantine-Button-root[data-variant='filled'] { box-shadow:0 1px 2px rgba(91,124,250,.25), 0 4px 12px rgba(91,124,250,.20)!important; font-weight:600!important; }
+.mantine-Button-root[data-variant='filled']:hover { box-shadow:0 2px 4px rgba(91,124,250,.30), 0 8px 20px rgba(91,124,250,.26)!important; transform:translateY(-1px); }
+.mantine-ActionIcon-root { border-radius:8px!important; }
+/* o hover nao vale no desabilitado nem no "carregando", como no Mantine (secao 6.2 do desenho): sob o mouse, eles
+   ficam com o visual que o Mantine lhes da, nos dois esquemas. O :where() nao soma especificidade, e a regra do
+   cabecalho (secao 8b) continua vencendo esta */
+.mantine-ActionIcon-root:hover:where(:not(:disabled, [data-disabled], [data-loading])) { background:var(--sur-accent-soft)!important; color:var(--sur-accent-text)!important; }
+
+/* ============================================================
+   8. HEADER (topbar)
+   O cabecalho da casca nova esta na secao 8b; aqui fica o dos dialogos. Os dois usam os tokens do
+   cabecalho (--sur-header-*, no :root). O da ui-lib (a casca antiga) saiu na F2.
+   ============================================================ */
+/* o cabecalho dos dialogos: um dialogo abre num portal, fora do #app, e o tema o pinta pela classe estavel
+   que o Mantine da ao cabecalho do Modal */
+.mantine-Modal-header {
+  background:var(--sur-header-bg)!important;
+  border-bottom:var(--sur-header-border)!important;
+  box-shadow:var(--sur-header-shadow)!important;
+}
+/* o texto do cabecalho dos dialogos: o fundo acima e' escuro nos dois esquemas, entao o titulo e o X usam o texto
+   claro do cabecalho, como a casca nova (secao 8b). Sem isto, no claro o Mantine os
+   pintava de escuro (o titulo a 1,00:1 e o X a 3,11:1 sobre o cabecalho) e dava ao X, sob o mouse, um fundo quase
+   branco; medido no ensaio de 01/12/2026. O teste suricatoosLinks confere os dois estados. */
+.mantine-Modal-header .mantine-Modal-title, .mantine-Modal-header .mantine-Modal-close {
+  color:var(--sur-header-text)!important;
+}
+.mantine-Modal-header .mantine-Modal-close:hover {
+  background:rgba(255,255,255,.08)!important; color:var(--sur-header-accent)!important;
+}
+
+/* ============================================================
+   8b. A CASCA NOVA (data-sur-shell): o AppShell do Mantine, com o visual da casca antiga
+   O cabecalho usa os tokens do cabecalho: escuro nos dois esquemas, com o texto e os icones claros. A
+   navegacao fica na superficie, com o item ativo no acento e o raio do token. O anel de foco e' o token
+   de foco.
+   ============================================================ */
+[data-sur-shell] .mantine-AppShell-header {
+  background:var(--sur-header-bg)!important;
+  border-bottom:var(--sur-header-border)!important;
+  box-shadow:var(--sur-header-shadow)!important;
+  color:var(--sur-header-text);
+}
+[data-sur-shell] .mantine-AppShell-header .mantine-ActionIcon-root { color:inherit!important; }
+/* o icone sob o mouse: a regra global dos ActionIcons (secao 7) usa o acento como texto do esquema, que no
+   claro e' um indigo escuro (2,4:1 sobre o cabecalho); aqui vale o acento claro do cabecalho */
+[data-sur-shell] .mantine-AppShell-header .mantine-ActionIcon-root:hover { color:var(--sur-header-accent)!important; }
+[data-sur-shell] .mantine-AppShell-navbar {
+  background:var(--sur-surface)!important; border-right:1px solid var(--sur-border)!important; overflow-y:auto;
+}
+[data-sur-shell] [data-sur-nav-item] {
+  border-radius:var(--sur-radius)!important; margin:1px 8px!important; padding-top:8px!important; padding-bottom:8px!important;
+  font-weight:500!important; color:var(--sur-text)!important; position:relative!important;
+}
+[data-sur-shell] [data-sur-nav-item]:hover { background:var(--sur-accent-soft)!important; }
+[data-sur-shell] [data-sur-nav-item][data-active], [data-sur-shell] [data-sur-nav-item][aria-current='page'] {
+  background:var(--sur-accent-soft)!important; color:var(--sur-accent-text)!important; font-weight:600!important;
+}
+[data-sur-shell] [data-sur-nav-item][data-active]::before {
+  content:''!important; position:absolute!important; left:0; top:18%; bottom:18%; width:3px;
+  border-radius:0 3px 3px 0; background:var(--sur-accent)!important;
+}
+/* os icones dos itens: o cinza do texto esmaecido, que o suricatoosContrast confere em todas as superficies */
+[data-sur-shell] [data-sur-nav-item] .mantine-NavLink-section { color:var(--sur-text-dim); }
+[data-sur-shell] [data-sur-nav-item]:focus-visible, [data-sur-shell] .mantine-AppShell-header :focus-visible {
+  outline:2px solid var(--sur-focus)!important; outline-offset:2px;
+}
+
+/* ============================================================
+   9. INPUTS — foco com anel do acento
+   Campos de texto, textarea e select: a borda vira o acento (>= 3:1 sobre a
+   superfície nos dois temas) e ganha o halo; o contorno do navegador sai porque
+   isto o substitui. Checkbox e radio ficam de fora: marcados, a borda já é a cor
+   do acento e o halo quase não aparece, então neles vale o anel de foco do
+   Mantine (:focus-visible, contorno de 2px no acento).
+   ============================================================ */
+input:not([type='checkbox']):not([type='radio']):focus, textarea:focus, select:focus, [class*="Input-input"]:focus {
+  border-color:var(--sur-accent)!important; box-shadow:0 0 0 3px var(--sur-accent-soft)!important; outline:none!important;
+}
+.mantine-Input-input, input, textarea { border-radius:9px!important; }
+
+/* ============================================================
+   9b. CONTROLES — contorno com contraste de componente
+   WCAG 1.4.11: a borda que mostra onde o campo, o select, a caixa de marcar e
+   a chave (desligada) estao precisa de 3:1 contra o que esta em volta (os
+   padroes do Mantine dao 1,5:1 no claro e 2:1 no escuro). :where() zera a
+   especificidade: o anel de foco (secao 9) e o estado de erro do Mantine
+   continuam vencendo.
+   ============================================================ */
+:where(
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(:disabled):not(:focus):not([data-error]),
+  select:not(:disabled):not(:focus),
+  textarea:not(:disabled):not(:focus):not([data-error]),
+  .mantine-Input-input:not(:disabled):not(:focus):not(:focus-within):not([data-error]),
+  .mantine-Checkbox-input:not(:checked):not(:disabled),
+  .mantine-Radio-radio:not(:checked):not(:disabled)
+) { border-color:var(--sur-control-border)!important; }
+.mantine-Switch-input:not(:checked):not(:disabled) + .mantine-Switch-track {
+  background-color:var(--sur-control-border)!important; border-color:var(--sur-control-border)!important;
+}
+
+/* ============================================================
+   10. LOGIN — assinatura "DE VIGÍLIA" (suricato-sentinela)
+   Backdrop = horizonte noturno + varredura de radar (a sentinela
+   vigiando o perimetro ao anoitecer). Card 'torre de guarda'
+   nitido e legivel. Sinal coral do suricato com parcimonia.
+   Deteccao de login: #app com o card do login ([data-suricatoos-login]). O /about, que
+   tambem nao tem casca, nao ganha este visual.
+   ============================================================ */
+/* backdrop: noite sobre o horizonte, em qualquer esquema */
+#app:has([data-suricatoos-login]) > div {
+  background:
+    radial-gradient(110% 78% at 50% 116%, rgba(242,89,91,.20) 0%, rgba(242,89,91,0) 42%),
+    radial-gradient(92% 74% at 50% -8%, rgba(125,151,255,.22) 0%, transparent 52%),
+    linear-gradient(179deg, #0c1424 0%, #0a1019 52%, #06090f 100%) !important;
+  position:relative !important; overflow:hidden !important;
+}
+/* grade de perimetro / estrelas — bem sutil, mascarada */
+#app:has([data-suricatoos-login]) > div::before {
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.5px);
+  background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(125% 95% at 50% 42%, #000 26%, transparent 74%);
+          mask-image:radial-gradient(125% 95% at 50% 42%, #000 26%, transparent 74%);
+}
+/* varredura de radar: feixe conico girando lento a partir do horizonte */
+#app:has([data-suricatoos-login]) > div::after {
+  content:''; position:absolute; left:50%; top:116%; z-index:0;
+  width:170vmax; height:170vmax; transform:translate(-50%,-50%) rotate(0deg); pointer-events:none;
+  background:conic-gradient(from -96deg,
+     rgba(125,151,255,.16) 0deg, rgba(125,151,255,.03) 22deg, transparent 44deg, transparent 360deg);
+  -webkit-mask-image:radial-gradient(closest-side, #000 0%, rgba(0,0,0,.4) 55%, transparent 74%);
+          mask-image:radial-gradient(closest-side, #000 0%, rgba(0,0,0,.4) 55%, transparent 74%);
+  animation:sur-sweep 11s linear infinite;
+}
+@keyframes sur-sweep { to { transform:translate(-50%,-50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #app:has([data-suricatoos-login]) > div::after { animation:none; opacity:.5; }
+}
+/* card 'torre de guarda' (filho direto do backdrop) — legivel, elevado */
+#app:has([data-suricatoos-login]) > div > div {
+  position:relative !important; z-index:2 !important;
+  border-radius:18px !important;
+  border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 24px 70px rgba(3,7,14,.58), 0 6px 20px rgba(3,7,14,.40) !important;
+  overflow:hidden !important;
+}
+/* fita de acento no topo do card: coral -> indigo (o sinal do sentinela) */
+#app:has([data-suricatoos-login]) > div > div::before {
+  content:''; position:absolute; left:0; right:0; top:0; height:3px;
+  background:linear-gradient(90deg, var(--sur-coral) 0%, #7d97ff 55%, #5b7cfa 100%);
+}
+/* eyebrow 'de vigilia' ACIMA do heading (absolute p/ driblar o flex do H1) */
+#app:has([data-suricatoos-login]) h1 { position:relative !important; overflow:visible !important; }
+#app:has([data-suricatoos-login]) h1::before {
+  content:'· DE VIGÍLIA ·';
+  position:absolute; left:0; bottom:calc(100% + 4px); white-space:nowrap;
+  font:600 10.5px/1 'Space Grotesk','Inter',sans-serif;
+  letter-spacing:.24em; text-transform:uppercase; color:var(--sur-coral-text);
+}
+/* o texto de erro que o Mantine poe sob cada campo (e liga ao campo por
+   aria-describedby) e' so para tecnologia assistiva: a mensagem aparece uma vez,
+   no quadro acima dos campos */
+[data-suricatoos-login] .mantine-InputWrapper-error {
+  position:absolute!important; width:1px!important; height:1px!important; margin:-1px!important; padding:0!important;
+  overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important;
+}
+/* o olho que mostra a senha e' so um icone (o ui-lib o pinta de #999, 2,85:1) */
+[data-suricatoos-login] .mantine-PasswordInput-visibilityToggle svg { stroke:var(--sur-text-dim)!important; }
+/* foco coral (sinal do suricato) nos campos do login */
+#app:has([data-suricatoos-login]) input:focus {
+  border-color:var(--sur-coral) !important; box-shadow:0 0 0 3px var(--sur-coral-soft) !important;
+}
+/* badges / pills de status */
+[class*="Badge"], [class*="badge"] { font-weight:600!important; letter-spacing:.01em!important; border-radius:999px!important; }
+
+/* ============================================================
+   11. POLISH — scrollbars + transicoes
+   ============================================================ */
+* { scrollbar-width:thin; scrollbar-color:var(--sur-border-strong) transparent; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-thumb { background:var(--sur-border-strong)!important; border-radius:10px!important; border:2px solid transparent; background-clip:padding-box; }
+::-webkit-scrollbar-thumb:hover { background:var(--sur-text-dim)!important; }
+::-webkit-scrollbar-track { background:transparent!important; }
+button, a, [role="button"], input, [class*="Button"], [class*="Tab"], [class*="Nav"] {
+  transition:background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease!important;
+}
+
+/* ============================================================
+   12. FIX dark: item de nav/aba ativos -> indigo (nao verde)
+   ============================================================ */
+[data-mantine-color-scheme='dark'] {
+  --mantine-color-green-light:rgba(125,151,255,.16)!important;
+  --mantine-color-green-light-hover:rgba(125,151,255,.24)!important;
+  --mantine-color-teal-light:rgba(125,151,255,.16)!important;
+  --mantine-color-blue-light:rgba(125,151,255,.16)!important;
+  --mantine-primary-color-light:rgba(125,151,255,.16)!important;
+}
+[role="tab"][aria-selected='true'], [class*="Tabs-tab"][data-active], [class*="Tab"][data-active='true'] {
+  background:transparent!important; color:var(--sur-accent-text)!important; border-color:var(--sur-accent)!important;
+}
+[role="tab"][aria-selected='true'] { border-bottom:2px solid var(--sur-accent)!important; }
+
+/* ============================================================
+   13. TABELAS — mais legíveis e definidas (sóbrio, CSS-reachable)
+   ============================================================ */
+/* zebra nas linhas (leitura em tabelas densas) — visível mas sóbria */
+table tbody tr:nth-child(even) { background:#edf1f8!important; }
+[data-mantine-color-scheme='dark'] table tbody tr:nth-child(even) { background:rgba(125,151,255,.05)!important; }
+/* hover vence a zebra (re-declarado DEPOIS p/ ganhar por ordem de fonte) */
+table tbody tr:hover { background:var(--sur-accent-soft)!important; }
+/* header mais definido: divisória forte */
+table thead th, table th { border-bottom:2px solid var(--sur-border-strong)!important; }
+/* linhas com divisória mais suave + primeira célula (nome) com leve peso */
+table tbody td { border-bottom:1px solid var(--sur-border)!important; }
+table tbody td:first-child { font-weight:500!important; }
+
+/* ============================================================
+   14. GRÁFICOS — modernização Recharts-like (referência HawkEye)
+   Gaps do donut e cantos das barras agora são GEOMETRIA REAL (padAngle
+   no Pie.tsx + rx no Bar.tsx) — não mais truque por-hex no CSS, então
+   decoplado das cores de severidade. Aqui só polish de texto + eixos.
+   ============================================================ */
+/* números dentro dos segmentos: brancos, pequenos, com contorno (legível no anel fino) */
+.pie-label { fill:#ffffff!important; font-weight:600!important; font-size:9px!important; font-family:'Space Grotesk',sans-serif!important;
+  paint-order:stroke!important; stroke:rgba(15,28,50,.45)!important; stroke-width:2.5px!important; stroke-linejoin:round!important; }
+/* eixos chrome-less (Recharts: axisLine=false) — a linha do eixo some, ficam só os ticks leves */
+svg .domain, svg path.domain, svg .axis-line { stroke:none!important; }
+svg .tick line { stroke:var(--sur-border, #e5e9f0)!important; stroke-opacity:.5!important; }
+svg .tick text, svg .axis-label { fill:var(--sur-chart-text)!important; }
+
+/* ============================================================
+   15. COESÃO dos gráficos — tipografia unificada (moderno/consistente)
+   ============================================================ */
+svg text { font-family:'Inter','Space Grotesk',system-ui,sans-serif!important; }
+svg .tick text, svg .axis-tick text { fill:var(--sur-text-dim)!important; font-size:11px!important; }
+/* rótulo de eixo (ex.: "Pontuacao de Vulnerabilidade") discreto */
+svg .axis-label, svg text.axis-label { fill:var(--sur-text-dim)!important; font-size:11px!important; font-weight:500!important; }
+
+/* ============================================================
+   16. CONTRASTE — WCAG 2.1 AA (texto 4,5:1; contorno de controle 3:1)
+   Medido nos dois esquemas. Estes valores vencem os das secoes acima (mesma
+   especificidade, !important nos dois, vale a ordem do arquivo). Quem confere
+   e' o teste suricatoosContrast, que le este arquivo.
+   ============================================================ */
+:root {
+  /* botoes preenchidos (o primario do Mantine e o vermelho do ui-lib): texto branco >= 4,5:1 */
+  --mantine-color-green-filled:#4864e6!important; --mantine-color-green-filled-hover:#3f58d4!important;
+  --mantine-color-blue-filled:#4864e6!important; --mantine-color-blue-filled-hover:#3f58d4!important;
+  --mantine-color-teal-filled:#4864e6!important; --mantine-color-teal-filled-hover:#3f58d4!important;
+  --mantine-primary-color-filled:#4864e6!important; --mantine-primary-color-filled-hover:#3f58d4!important;
+  --mantine-primary-color-contrast:#ffffff!important;
+  --mantine-color-red-filled:#d63538!important; --mantine-color-red-filled-hover:#c42e31!important;
+  /* texto colorido do Mantine (botao claro, badge, alerta, contorno, link): o acento e o erro como TEXTO */
+  --mantine-color-green-text:var(--sur-accent-text)!important; --mantine-color-green-light-color:var(--sur-accent-text)!important; --mantine-color-green-outline:var(--sur-accent-text)!important;
+  --mantine-color-blue-text:var(--sur-accent-text)!important; --mantine-color-blue-light-color:var(--sur-accent-text)!important; --mantine-color-blue-outline:var(--sur-accent-text)!important;
+  --mantine-color-teal-text:var(--sur-accent-text)!important; --mantine-color-teal-light-color:var(--sur-accent-text)!important; --mantine-color-teal-outline:var(--sur-accent-text)!important;
+  --mantine-color-red-text:var(--sur-danger-text)!important; --mantine-color-red-light-color:var(--sur-danger-text)!important; --mantine-color-red-outline:var(--sur-danger-text)!important;
+  --mantine-color-anchor:var(--sur-accent-text)!important;
+  /* texto e borda de erro do Mantine (campo com erro, mensagem do campo) */
+  --mantine-color-error:var(--sur-danger-text)!important;
+}
+[data-mantine-color-scheme='light'] {
+  --mantine-color-red-light:rgba(214,53,56,.10)!important;
+  --mantine-color-yellow-light:rgba(250,176,5,.10)!important; --mantine-color-yellow-light-color:#7a5200!important;
+  --mantine-color-gray-light:rgba(134,142,150,.12)!important; --mantine-color-gray-light-color:#4a5565!important;
+}
+[data-mantine-color-scheme='dark'] {
+  --mantine-color-red-light:rgba(255,158,146,.14)!important;
+  --mantine-color-yellow-light:rgba(250,176,5,.15)!important; --mantine-color-yellow-light-color:#ffe066!important;
+  --mantine-color-gray-light:rgba(134,142,150,.15)!important; --mantine-color-gray-light-color:#ced4da!important;
+}
+/* os links do Mantine (o Anchor; o item do Menu feito link): o a:link, o a:visited, o a:hover e o
+   a:focus do GlobalStyles.jsx do GSA (especificidade 0,1,1, sem !important) vencem a classe do Mantine
+   (0,1,0) e pintariam o link de azul (2,3:1 sobre o card do escuro) ou, visitado, do roxo do
+   navegador. Aqui valem as cores do proprio Mantine, que o tema ja define: a dos links e, no item do
+   menu, a do item, sem o sublinhado do GSA. O teste suricatoosLinks confere os quatro estados. */
+a.mantine-Anchor-root:link, a.mantine-Anchor-root:visited, a.mantine-Anchor-root:hover, a.mantine-Anchor-root:focus {
+  color:var(--mantine-color-anchor)!important;
+}
+a.mantine-Menu-item:link, a.mantine-Menu-item:visited, a.mantine-Menu-item:hover, a.mantine-Menu-item:focus {
+  color:var(--menu-item-color, var(--mantine-color-text))!important; text-decoration:none!important;
+}
+
+/* aviso que recebe o foco por codigo (tabindex=-1; p.ex. "Provedor excluido"
+   depois de excluir): o anel e' o do acento do tema, como o dos campos, e nao o
+   do navegador. So aparece para quem usa o teclado (:focus-visible). */
+[role='status'][tabindex='-1']:focus-visible, [role='alert'][tabindex='-1']:focus-visible {
+  outline:2px solid var(--sur-accent)!important; outline-offset:3px; border-radius:6px;
+}
+
+/* ============================================================
+   17. AJUDA DA GREENBONE — escondida ate existir documentacao da Suricatoos
+   O ManualLink (e o ManualIcon, que o usa) e o fim da frase do aviso de sincronizacao do feed levam
+   data-sur-manual: somem em qualquer lugar da pagina, sem exigir ancestral, para valer tambem nos portais
+   (cartoes e dialogos). O elemento continua na pagina, e os testes do upstream que o procuram continuam.
+   Quando houver documentacao: tirar esta regra e esconder [data-sur-sem-manual].
+   ============================================================ */
+[data-sur-manual] { display:none!important; }
+
+/* ============================================================
+   18. O "NOVO" DAS LISTAS — botao preenchido com texto (data-sur-destaque)
+   O botao tem a cor primaria da secao 16 e o texto branco; o icone de dentro desenha com a cor do
+   texto. O icone do botao ja usa currentColor; esta regra serve ao do menu das tarefas, que e'
+   estatico e sai com o traco preto.
+   ============================================================ */
+[data-sur-destaque] svg.lucide { stroke:currentColor !important; }
+
+/* ============================================================
+   19. AS LISTAS (secao 6.2 do desenho)
+   As marcas data-sur-* ficam no proprio elemento, e as regras nao exigem ancestral.
+   ============================================================ */
+/* o titulo da secao sem o icone grande: o icone continua na pagina (os testes do upstream o
+   procuram), e a fonte do titulo continua a da regra h1..h6 */
+[data-sur-icone-secao] { display:none !important; }
+/* a linha do filtro: o texto do filtro aplicado some, e a paginacao fica a direita do rodape (o Layout
+   e' flex) */
+[data-sur-filtro] { display:none !important; }
+[data-sur-rodape-tabela] { justify-content:flex-end !important; }
+/* a lista vazia: o texto de hoje numa moldura tracejada, e uma segunda linha quando o filtro escondeu
+   tudo. A moldura centraliza as duas linhas (align-items) e o texto de uma linha que quebra (text-align).
+   O EmptyTitle e' flex, e o justify-content dele vem da classe que o styled-components injeta depois do
+   tema: uma regra daqui, de mesma especificidade, perde; a margem dele so sai com !important. A borda e'
+   a do controle, que tem contraste sobre o fundo nos dois esquemas (a --sur-border daria cerca de 1,06:1
+   no claro) */
+[data-sur-lista-vazia] {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  margin:12px 0 20px; padding:24px 16px;
+  border:1px dashed var(--sur-control-border); border-radius:var(--sur-radius);
+  background:var(--sur-surface); text-align:center;
+}
+[data-sur-lista-vazia] > * { margin:0 !important; }
+[data-sur-lista-vazia-filtro] { color:var(--sur-text-dim); }
+
+/* ============================================================
+   20. OS ICONES NO ESQUEMA ESCURO (data-sur-icone-padrao, secao 6.2 do desenho)
+   O DynamicIcon marca o icone do lucide na cor padrao (o preto do upstream). No escuro, ele fica no cinza do texto
+   esmaecido. As duas primeiras regras abaixo nao tem !important: sob o mouse, a regra da secao 7 deste arquivo, que
+   tem, da o acento ao botao; no "Nova tarefa", a regra do destaque (secao 18), que tambem tem, da a cor do texto. A
+   terceira da ao desabilitado o cinza dele, sobre o fundo do desabilitado do Mantine (o hover da secao 7 nao vale no
+   desabilitado), e tem !important para valer tambem sob outra regra de hover com !important; ela nao vale no
+   "carregando", que o Mantine desabilita sem o visual do desabilitado. O icone com cor propria e o esquema claro nao
+   mudam.
+   ============================================================ */
+[data-mantine-color-scheme='dark'] span[data-sur-icone-padrao] svg.lucide { stroke:var(--sur-text-dim); }
+[data-mantine-color-scheme='dark'] .mantine-ActionIcon-root[data-sur-icone-padrao] { color:var(--sur-text-dim); }
+[data-mantine-color-scheme='dark'] .mantine-ActionIcon-root[data-sur-icone-padrao]:disabled:not([data-loading]) {
+  color:var(--sur-icon-disabled)!important;
+}
+
+/* ============================================================
+   21. O PAINEL DE INFORMACAO NO ESCURO (data-sur-painel-info, secao 6.2 do desenho)
+   O InfoPanel do upstream tem cores fixas em classes do styled-components (InfoPanel.tsx): o corpo branco, o
+   cabecalho e o rodape azul-claros e a borda azul-clara; no aviso de erro, o cabecalho vermelho-claro e a borda
+   vermelha. No escuro, o texto claro do tema ficava sobre o azul-claro. As regras abaixo comecam pelo esquema
+   escuro: com a marca, vencem a classe do upstream pela especificidade, sem !important, e no claro nada muda.
+   O X do cabecalho e' um botao preenchido de cinza com o traco branco: no escuro, ele perde o preenchimento e toma
+   a cor dos icones; sob o mouse, a regra da secao 7 lhe da' o acento. Ele e' selecionado pela classe do Mantine,
+   uma excecao ao contrato de atributos: o DynamicIcon nao marca o icone que tem cor propria, e a secao 7 ja'
+   seleciona essa classe. A borda de baixo do rodape muda junto com o fundo, porque o upstream a pinta com o mesmo
+   azul-claro; a regra do rodape e' prevencao, porque hoje nenhuma tela o desenha.
+   ============================================================ */
+[data-mantine-color-scheme='dark'] [data-sur-painel-info] {
+  background-color:var(--sur-surface); border-color:var(--sur-accent-line); color:var(--sur-text);
+}
+[data-mantine-color-scheme='dark'] [data-sur-painel-info='aviso'] { border-color:var(--sur-danger-border); }
+[data-mantine-color-scheme='dark'] [data-sur-painel-info-cabecalho] { background-color:var(--sur-accent-soft); }
+[data-mantine-color-scheme='dark'] [data-sur-painel-info='aviso'] > [data-sur-painel-info-cabecalho] {
+  background-color:var(--sur-danger-bg);
+}
+[data-mantine-color-scheme='dark'] [data-sur-painel-info-rodape] {
+  background-color:var(--sur-accent-soft); border-bottom-color:var(--sur-accent-line);
+}
+[data-mantine-color-scheme='dark'] [data-sur-painel-info-cabecalho] .mantine-ActionIcon-root {
+  background:transparent; color:var(--sur-text-dim);
+}
+
+/* ============================================================
+   22. O TITULO DA SECAO E A CAIXA (data-sur-secao, secao 6.2 do desenho)
+   Com a quebra de linha, a caixa de identificacao de um detalhe desce para a linha de baixo quando o titulo e a
+   caixa, inteiros, nao cabem lado a lado, e o titulo fica inteiro; sozinha na linha de baixo, ela fica a
+   esquerda. O espaco entre os dois entra na conta. O texto do titulo quebra entre palavras, e um nome longo sem
+   espaco ainda quebra no meio, so quando nem sozinho cabe. O !important da segunda regra vence o break-all do
+   upstream, numa classe com a mesma especificidade, injetada depois do tema; o da primeira e' prevencao, porque o
+   withLayout escreve o flex-wrap na classe do upstream quando recebe a prop wrap. As duas regras valem em todo
+   cabecalho de secao (os detalhes, as listas, paginas como a de desempenho, secoes dentro de dialogos); nas
+   larguras comuns, so os detalhes mudam.
+   ============================================================ */
+[data-sur-secao] { flex-wrap:wrap !important; row-gap:8px; column-gap:16px; }
+[data-sur-secao-titulo] { word-break:normal !important; overflow-wrap:anywhere !important; }

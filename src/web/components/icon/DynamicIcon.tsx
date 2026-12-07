@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import React, {useState} from 'react';
-import {ActionIcon, type ActionIconProps} from '@mantine/core';
+import React, {useContext, useState} from 'react';
+import {ActionIcon, type ActionIconProps, Button} from '@mantine/core';
 import {type LucideIcon} from 'lucide-react';
 import {isDefined} from 'gmp/utils/identity';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
 import useIconSize, {type IconSizeType} from 'web/hooks/useIconSize';
 import useTranslation from 'web/hooks/useTranslation';
 import Theme from 'web/utils/Theme';
@@ -29,6 +30,9 @@ export interface DynamicIconProps<TValue = string | undefined> extends Omit<
   dataTestId?: string;
   forceStatic?: boolean;
   isLucide?: boolean;
+  // Suricatoos: the default identifier of the registry of icons (createIcon),
+  // which the page cannot change; it is not passed on to the element
+  iconId?: string;
   onClick?: (value: TValue) => void | Promise<void>;
 }
 
@@ -41,18 +45,27 @@ export function DynamicIcon<TValue = string | undefined>({
   active = true,
   title,
   loadingTitle,
-  color = 'black',
+  // Suricatoos: the default color is set in the body, to know when the page
+  // gave none
+  color: colorProp,
   value,
   variant = 'transparent',
   dataTestId,
   forceStatic = false,
   isLucide = false,
+  iconId,
   onClick,
   ...restProps
 }: Readonly<DynamicIconProps<TValue>>) {
   const [_] = useTranslation();
   const [loading, setLoading] = useState(false);
   const {width, height} = useIconSize(size);
+  const inToolbarOfList = useContext(SurToolbarContext);
+  const color = colorProp ?? 'black';
+  // Suricatoos: the icon of lucide in the default color (the black of the
+  // upstream) carries a mark, by which the theme paints it in the dark scheme
+  // only (§6.2 of the design); an icon with a color of its own does not
+  const defaultColorMark = isLucide && colorProp === undefined ? '' : undefined;
 
   const mantineSize = Array.isArray(size)
     ? Math.max(parseInt(size[0]), parseInt(size[1])) + 'px'
@@ -84,6 +97,7 @@ export function DynamicIcon<TValue = string | undefined>({
       <ActionIcon
         aria-label={ariaLabel}
         color={color}
+        data-sur-icone-padrao={defaultColorMark}
         data-testid={dataTestId}
         disabled={!active || loading}
         loaderProps={{
@@ -107,6 +121,7 @@ export function DynamicIcon<TValue = string | undefined>({
     return (
       <span
         aria-label={ariaLabel}
+        data-sur-icone-padrao={defaultColorMark}
         data-testid={dataTestId}
         style={{display: 'inline-flex'}}
         title={displayedTitle}
@@ -115,6 +130,38 @@ export function DynamicIcon<TValue = string | undefined>({
       </span>
     );
   };
+
+  // Suricatoos: in the toolbar of a list, the New with a click and a title is a
+  // button with its title as text (§6.2 of the design). The name of the button is
+  // its text, without aria-label; the icon is hidden from assistive technology and
+  // takes the color of the text; the color of the button is the one of the theme.
+  // The disabled of the caller wins, as in the ActionIcon below.
+  if (
+    inToolbarOfList &&
+    iconId === 'new-icon' &&
+    isDefined(onClick) &&
+    isDefined(title) &&
+    !forceStatic
+  ) {
+    const {disabled} = restProps;
+    return (
+      <Button
+        data-sur-destaque=""
+        data-testid={dataTestId}
+        disabled={disabled ?? (!active || loading)}
+        leftSection={
+          <Icon aria-hidden="true" height={16} strokeWidth={1.5} width={16} />
+        }
+        loading={loading}
+        size="xs"
+        title={displayedTitle}
+        variant="filled"
+        onClick={handleClick}
+      >
+        {title}
+      </Button>
+    );
+  }
 
   /*
    * - SVG icons from Lucide package

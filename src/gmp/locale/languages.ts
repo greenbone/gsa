@@ -17,22 +17,34 @@ export type LanguagesType = {
 };
 
 const Languages: LanguagesType = {
-  de: {
-    name: 'German',
-    native_name: 'Deutsch',
-  },
   en: {
     name: 'English',
     native_name: 'English',
   },
-  zh_CN: {
-    name: 'Simplified Chinese',
-    native_name: '简体中文',
+  es: {
+    name: 'Spanish',
+    native_name: 'Español',
   },
-  zh_TW: {
-    name: 'Traditional Chinese',
-    native_name: '繁體中文',
+  pt_BR: {
+    name: 'Brazilian Portuguese',
+    native_name: 'Português (Brasil)',
   },
 } as const;
+
+/**
+ * Suricatoos: the code of the catalog that serves a language tag of the
+ * browser, or undefined when no catalog does. pt, pt-BR and pt-PT are served
+ * by pt_BR, es-* by es and en-* by en: a code of the list wins (pt_BR, also
+ * written pt-BR), then the code with the same base language.
+ */
+export const getCatalogLanguage = (tag: string): string | undefined => {
+  const wanted = tag.trim().replace(/-/g, '_').toLowerCase();
+  const base = wanted.split('_')[0];
+  const codes = getLanguageCodes();
+  return (
+    codes.find(code => code.toLowerCase() === wanted) ??
+    codes.find(code => code.split('_')[0].toLowerCase() === base)
+  );
+};
 
 export default Languages;

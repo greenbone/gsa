@@ -13,7 +13,6 @@ import {isEmpty} from 'gmp/utils/string';
 import Image from 'web/components/img/Image';
 import Layout from 'web/components/layout/Layout';
 import PageTitle from 'web/components/layout/PageTitle';
-import Footer from 'web/components/structure/Footer';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import LoginForm from 'web/pages/login/LoginForm';
@@ -22,11 +21,11 @@ import Theme from 'web/utils/Theme';
 const log = logger.getLogger('web.login');
 
 const StyledLayout = styled(Layout)`
-  background: radial-gradient(
+  background: var(--sur-login-bg, radial-gradient(
     51.84% 102.52% at 58.54% 44.97%,
     #a1ddba 0%,
     ${Theme.green} 67.26%
-  );
+  ));
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -55,6 +54,10 @@ const LoginPage = () => {
   }, []);
 
   const login = async (username: string, password: string) => {
+    // Suricatoos: the message of the last attempt leaves the page when a new one
+    // starts. Wrong credentials sent again give the same message, which would
+    // change nothing in the live region of the error and so would not be told.
+    setError(undefined);
     try {
       await gmp.login(username, password);
     } catch (error) {
@@ -121,7 +124,8 @@ const LoginPage = () => {
         onGuestLoginClick={handleGuestLogin}
         onSubmit={handleSubmit}
       />
-      <Footer />
+      {/* Suricatoos: no footer; the notice of the license and the source code
+          are on the page About, linked from the card */}
     </StyledLayout>
   );
 };

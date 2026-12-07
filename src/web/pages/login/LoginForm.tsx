@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {Anchor} from '@mantine/core';
 import styled from 'styled-components';
 import {KeyCode} from 'gmp/utils/event';
 import {isDefined} from 'gmp/utils/identity';
@@ -17,6 +18,8 @@ import ProductImage from 'web/components/img/ProductImage';
 import Divider from 'web/components/layout/Divider';
 import Layout from 'web/components/layout/Layout';
 import useTranslation from 'web/hooks/useTranslation';
+import {SurColors} from 'web/utils/suricatoosColors';
+import LiveRegion from 'web/utils/suricatoosLive';
 import Theme from 'web/utils/Theme';
 
 interface LoginFormProps {
@@ -29,9 +32,13 @@ interface LoginFormProps {
 }
 
 const Paper = styled(Layout)`
-  background: ${Theme.white};
-  box-shadow: 0px 14px 22px ${Theme.mediumGray};
-  border-radius: 3px;
+  background: var(--sur-surface, ${Theme.white});
+  box-shadow:
+    0 1px 2px rgba(15, 28, 50, 0.06),
+    0 14px 38px rgba(15, 28, 50, 0.16),
+    0 34px 64px rgba(15, 28, 50, 0.10);
+  border: 1px solid var(--sur-border, #e6eaf2);
+  border-radius: 18px;
   padding: 4rem;
   width: 30rem;
   z-index: ${Theme.Layers.higher};
@@ -46,7 +53,7 @@ const Panel = styled.div`
 `;
 
 const StyledWarningError = styled.p`
-  color: ${Theme.warningRed};
+  color: ${SurColors.dangerText};
   font-weight: bold;
   text-align: center;
   margin: 10px;
@@ -84,6 +91,7 @@ const LoginForm = ({
     username: '',
     password: '',
   });
+  const hasError = isDefined(error);
 
   const handleSubmit = () => {
     if (isDefined(onSubmit)) {
@@ -98,7 +106,7 @@ const LoginForm = ({
   };
 
   return (
-    <Paper>
+    <Paper data-suricatoos-login>
       <Divider flex="column" grow="1" margin="10px">
         <Layout align="center">
           <LoginLogo />
@@ -127,18 +135,29 @@ const LoginForm = ({
         </Layout>
 
         <>
-          {isDefined(error) && (
-            <StyledErrorContainer data-testid="error">
-              {error}
-            </StyledErrorContainer>
-          )}
+          {/* Suricatoos: the region is on the page before the message. The page
+              empties it when a new attempt starts, so the same message after the
+              same wrong credentials goes into the region again and is told again. */}
+          <LiveRegion role="alert">
+            {hasError && (
+              <StyledErrorContainer data-testid="error">
+                {error}
+              </StyledErrorContainer>
+            )}
+          </LiveRegion>
 
           {showLogin && (
             <FormGroup>
               <H1>{_('Sign in to your account')}</H1>
+              {/* Suricatoos: the error is tied to the two fields: while it is there
+                  they are invalid and described by it (errorContent: the text
+                  that Mantine puts under a field and links to it; the page keeps
+                  it for assistive technology only, the message shows once, in the
+                  box above) */}
               <TextField
                 autoComplete="username"
                 autoFocus={true}
+                errorContent={error}
                 name="username"
                 placeholder={_('Username')}
                 title={_('Username')}
@@ -146,7 +165,9 @@ const LoginForm = ({
                 onChange={handleValueChange}
               />
               <PasswordField
+                aria-invalid={hasError ? true : undefined}
                 autoComplete="current-password"
+                errorContent={error}
                 name="password"
                 placeholder={_('Password')}
                 title={_('Password')}
@@ -172,9 +193,15 @@ const LoginForm = ({
           </FormGroup>
         )}
 
-        <ProductImageContainer align={'center'}>
-          <ProductImage />
-        </ProductImageContainer>
+        {/* Suricatoos: the public page About (the license and the source code of
+            the version in use). A plain link: the login has no state to keep, and
+            the page needs no router. Its color is the one of the links of the
+            theme (--mantine-color-anchor). */}
+        <Layout align="center">
+          <Anchor data-sur-about-link href="/about" size="sm">
+            {_('About, license and source code')}
+          </Anchor>
+        </Layout>
       </Divider>
     </Paper>
   );

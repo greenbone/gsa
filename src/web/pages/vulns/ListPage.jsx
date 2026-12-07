@@ -73,7 +73,7 @@ Page.propTypes = {
 };
 
 const FALLBACK_VULNS_LIST_FILTER = Filter.fromString(
-  'sort-reverse=severity first=1',
+  'min_qod=1 sort-reverse=severity first=1',
 );
 
 export default withEntitiesContainer('vulnerability', {

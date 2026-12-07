@@ -57,7 +57,7 @@ import {generateFilename} from 'web/utils/Render';
 const log = logger.getLogger('web.pages.report.deltadetailspage');
 
 const DEFAULT_FILTER = Filter.fromString(
-  'levels=hmlg rows=100 min_qod=70 first=1 sort-reverse=compliant',
+  'levels=chmlgf rows=100 min_qod=1 first=1 sort-reverse=compliant',
 );
 
 const REPORT_FORMATS_FILTER = Filter.fromString('active=1 and trust=1 rows=-1');

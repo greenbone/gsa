@@ -57,7 +57,7 @@ interface ReportTargetRef {
 const log = logger.getLogger('web.pages.reports.DetailsPage');
 
 const DEFAULT_FILTER = Filter.fromString(
-  'levels=chml rows=100 min_qod=70 first=1 sort-reverse=severity result_hosts_only=0',
+  'levels=chmlgf rows=100 min_qod=1 first=1 sort-reverse=severity result_hosts_only=0',
 );
 
 export const REPORT_RESET_FILTER = RESET_FILTER.copy()
@@ -179,7 +179,7 @@ const ReportDetailsPage = () => {
       if (!isDefined(reportFormatId)) {
         const noReportFormatError = _(
           'The report cannot be displayed because' +
-            ' no Greenbone Vulnerability Manager report format is available.' +
+            ' no Suricatoos Vulnerability Manager report format is available.' +
             ' This could be due to a missing gvmd data feed. Please update' +
             ' the gvmd data feed, check the "feed import owner" setting, or' +
             ' contact your system administrator.',
@@ -411,7 +411,10 @@ const ReportDetailsPage = () => {
 
     if (reportFilter.has('min_qod')) {
       const levelFilter = reportFilter.copy();
-      levelFilter.set('min_qod', 30);
+      // 1, nao 30: o padrao desta instalacao ja e min_qod=1, e um "diminuir"
+      // que levasse a 30 AUMENTARIA o filtro, escondendo achados — o oposto
+      // do que a acao promete.
+      levelFilter.set('min_qod', 1);
       handleFilterChange(levelFilter);
     }
   }, [reportFilter, handleFilterChange]);

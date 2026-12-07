@@ -99,7 +99,7 @@ const SeverityClassDisplay = ({
       filter={filter}
       icons={renderDonutChartIcons}
       initialState={{
-        show3d: true,
+        show3d: false,
       }}
       severityRating={severityRating}
     >

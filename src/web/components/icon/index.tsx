@@ -136,10 +136,16 @@ import TrendNochange from 'web/components/icon/svg/trend_nochange.svg?react';
 import TrendUp from 'web/components/icon/svg/trend_up.svg?react';
 import Vulnerability from 'web/components/icon/svg/vulnerability.svg?react';
 import Wizard from 'web/components/icon/svg/wizard.svg?react';
+// Suricatoos: the map of the icons of the fork (createIcon below)
+import {SURICATOOS_ICON_MAP} from 'web/components/suricatoos/icons/iconMap';
 
 type IconComponent = {
   <TValue = string | undefined>(
-    props: Omit<DynamicIconProps<TValue>, 'icon' | 'isLucide' | 'ariaLabel'> & {
+    // Suricatoos: the iconId is the default identifier, which the page cannot set
+    props: Omit<
+      DynamicIconProps<TValue>,
+      'icon' | 'isLucide' | 'ariaLabel' | 'iconId'
+    > & {
       'data-testid'?: string;
     },
   ): React.ReactNode;
@@ -154,8 +160,19 @@ function createIcon(
   ariaLabel: string,
   isLucide = true,
 ): IconComponent {
+  // Suricatoos: an icon drawn by Greenbone is replaced by the one of lucide that
+  // the map of the fork gives for its default identifier (dataTestId), and is
+  // drawn through the branch of lucide. The DynamicIcon gets the default
+  // identifier as iconId, after the props of the page, which cannot change it.
+  const substitute = SURICATOOS_ICON_MAP[dataTestId];
+  const drawnIcon = substitute ?? Icon;
+  const drawnIsLucide = substitute === undefined ? isLucide : true;
   const IconWrapper = <TValue extends string | undefined>(
-    props: Omit<DynamicIconProps<TValue>, 'icon' | 'isLucide' | 'ariaLabel'> & {
+    // Suricatoos: the iconId is the default identifier, which the page cannot set
+    props: Omit<
+      DynamicIconProps<TValue>,
+      'icon' | 'isLucide' | 'ariaLabel' | 'iconId'
+    > & {
       'data-testid'?: string;
     },
   ) => {
@@ -164,9 +181,10 @@ function createIcon(
       <DynamicIcon
         ariaLabel={ariaLabel}
         dataTestId={testId}
-        icon={Icon}
-        isLucide={isLucide}
+        icon={drawnIcon}
+        isLucide={drawnIsLucide}
         {...rest}
+        iconId={dataTestId}
       />
     );
   };

@@ -49,7 +49,7 @@ class StatusDisplay extends React.Component {
         filter={filter}
         icons={renderDonutChartIcons}
         initialState={{
-          show3d: true,
+          show3d: false,
         }}
       >
         {({width, height, data: tdata, svgRef, state}) => (

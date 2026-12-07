@@ -6,11 +6,9 @@
 import React from 'react';
 import {_} from 'gmp/locale/lang';
 import {
-  DownloadSvgIcon,
-  DownloadCsvIcon,
+  DownloadIcon,
   FilterIcon,
   LegendIcon,
-  Toggle3dIcon,
 } from 'web/components/icon';
 interface DataDisplayIconsState {
   showLegend?: boolean;
@@ -37,39 +35,35 @@ export const renderDonutChartIcons = <S extends DonutChartState>({
   setState,
   ...iconsProps
 }: DataDisplayIconsProps<S>): React.ReactNode => (
-  <>
-    <DataDisplayIcons {...iconsProps} setState={setState} />
-    <Toggle3dIcon
-      title={_('Toggle 2D/3D view')}
-      onClick={() => {
-        setState(({show3d}: S) => ({show3d: !show3d}) as S);
-      }}
-    />
-  </>
+  <DataDisplayIcons {...iconsProps} setState={setState} />
 );
 
 const DataDisplayIcons = <S extends DataDisplayIconsState>({
   setState,
-  showCsvDownload = true,
   showSvgDownload = true,
   showFilterSelection = true,
   showToggleLegend = true,
-  onDownloadCsvClick,
   onDownloadSvgClick,
   onSelectFilterClick,
 }: DataDisplayIconsProps<S>) => (
   <React.Fragment>
     {showFilterSelection && (
-      <FilterIcon title={_('Select Filter')} onClick={onSelectFilterClick} />
+      <FilterIcon
+        aria-label={_('Select Filter')}
+        title={_('Select Filter')}
+        onClick={onSelectFilterClick}
+      />
     )}
     {showSvgDownload && (
-      <DownloadSvgIcon title={_('Download SVG')} onClick={onDownloadSvgClick} />
-    )}
-    {showCsvDownload && (
-      <DownloadCsvIcon title={_('Download CSV')} onClick={onDownloadCsvClick} />
+      <DownloadIcon
+        aria-label={_('Download SVG')}
+        title={_('Download SVG')}
+        onClick={onDownloadSvgClick}
+      />
     )}
     {showToggleLegend && (
       <LegendIcon
+        aria-label={_('Toggle Legend')}
         title={_('Toggle Legend')}
         onClick={() => {
           setState(({showLegend}: S) => ({showLegend: !showLegend}) as S);

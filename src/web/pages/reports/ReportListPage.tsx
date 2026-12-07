@@ -239,7 +239,7 @@ const reportsReloadInterval = ({entities = []}: {entities: Report[]}) =>
     : USE_DEFAULT_RELOAD_INTERVAL;
 
 const FALLBACK_REPORT_LIST_FILTER = Filter.fromString(
-  'sort-reverse=date first=1',
+  'min_qod=1 sort-reverse=date first=1',
 );
 
 export default withEntitiesContainer<Report>('report', {

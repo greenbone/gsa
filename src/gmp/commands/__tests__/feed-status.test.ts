@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {afterAll, describe, expect, test, testing} from '@gsa/testing';
 import FeedStatusCommand, {
   NVT_FEED,
   FEED_COMMUNITY,
@@ -19,6 +19,16 @@ import {
 import type Http from 'gmp/http/http';
 import {ResponseRejection} from 'gmp/http/rejection';
 import logger from 'gmp/log';
+
+// Suricatoos: feed.age counts the days from the version of the feed (a time
+// without a zone, read in the local zone) to the faked now (UTC): the expected
+// 1 day is the answer of a machine in UTC (the CI), 0 in the Americas. The test
+// fixes the time zone.
+testing.stubEnv('TZ', 'UTC');
+
+afterAll(() => {
+  testing.unstubAllEnvs();
+});
 
 describe('FeedStatusCommand tests', () => {
   test('should return feed information', async () => {

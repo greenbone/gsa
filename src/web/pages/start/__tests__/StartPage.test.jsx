@@ -99,6 +99,9 @@ describe('StartPage tests', () => {
     );
 
     // Displays
+    // Suricatoos: the donut charts are flat (no 2D/3D toggle) and the displays
+    // download the SVG with the generic download icon (the CSV download and the
+    // SVG-specific icon of the upstream are not part of the fork).
     const tasksBySeverityClass = displays[0];
     const withinTasksBySeverityClass = within(tasksBySeverityClass);
     expect(tasksBySeverityClass).toHaveTextContent(
@@ -108,14 +111,14 @@ describe('StartPage tests', () => {
       withinTasksBySeverityClass.getByTestId('filter-icon'),
     ).toHaveAttribute('title', 'Select Filter');
     expect(
-      withinTasksBySeverityClass.getByTestId('download-svg-icon'),
+      withinTasksBySeverityClass.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(
       withinTasksBySeverityClass.getByTestId('legend-icon'),
     ).toHaveAttribute('title', 'Toggle Legend');
     expect(
-      withinTasksBySeverityClass.getByTestId('toggle-3d-icon'),
-    ).toHaveAttribute('title', 'Toggle 2D/3D view');
+      withinTasksBySeverityClass.queryByTestId('toggle-3d-icon'),
+    ).not.toBeInTheDocument();
 
     const tasksByStatus = displays[1];
     const withinTasksByStatus = within(tasksByStatus);
@@ -124,17 +127,17 @@ describe('StartPage tests', () => {
       'title',
       'Select Filter',
     );
-    expect(
-      withinTasksByStatus.getByTestId('download-svg-icon'),
-    ).toHaveAttribute('title', 'Download SVG');
+    expect(withinTasksByStatus.getByTestId('download-icon')).toHaveAttribute(
+      'title',
+      'Download SVG',
+    );
     expect(withinTasksByStatus.getByTestId('legend-icon')).toHaveAttribute(
       'title',
       'Toggle Legend',
     );
-    expect(withinTasksByStatus.getByTestId('toggle-3d-icon')).toHaveAttribute(
-      'title',
-      'Toggle 2D/3D view',
-    );
+    expect(
+      withinTasksByStatus.queryByTestId('toggle-3d-icon'),
+    ).not.toBeInTheDocument();
 
     const cvesByCreationTime = displays[2];
     const withinCvesByCreationTime = within(cvesByCreationTime);
@@ -144,7 +147,7 @@ describe('StartPage tests', () => {
       'Select Filter',
     );
     expect(
-      withinCvesByCreationTime.getByTestId('download-svg-icon'),
+      withinCvesByCreationTime.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(withinCvesByCreationTime.getByTestId('legend-icon')).toHaveAttribute(
       'title',
@@ -160,13 +163,13 @@ describe('StartPage tests', () => {
       withinNvtsBySeverityClass.getByTestId('filter-icon'),
     ).toHaveAttribute('title', 'Select Filter');
     expect(
-      withinNvtsBySeverityClass.getByTestId('download-svg-icon'),
+      withinNvtsBySeverityClass.getByTestId('download-icon'),
     ).toHaveAttribute('title', 'Download SVG');
     expect(
       withinNvtsBySeverityClass.getByTestId('legend-icon'),
     ).toHaveAttribute('title', 'Toggle Legend');
     expect(
-      withinNvtsBySeverityClass.getByTestId('toggle-3d-icon'),
-    ).toHaveAttribute('title', 'Toggle 2D/3D view');
+      withinNvtsBySeverityClass.queryByTestId('toggle-3d-icon'),
+    ).not.toBeInTheDocument();
   });
 });
