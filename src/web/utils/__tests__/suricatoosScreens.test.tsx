@@ -29,6 +29,7 @@ import {rendererWith, screen, wait, waitFor, within} from 'web/testing';
 import {createSession} from 'gmp/testing';
 import {DEFAULT_SEVERITY_RATING} from 'gmp/utils/severity';
 import ErrorContainer from 'web/components/error/ErrorContainer';
+import ErrorPanel from 'web/components/error/ErrorPanel';
 import FeedSyncNotification from 'web/components/notification/FeedSyncNotification/FeedSyncNotification';
 import InfoPanel from 'web/components/panel/InfoPanel';
 import {setError} from 'web/store/feedStatus/actions';
@@ -732,6 +733,23 @@ describe('the colors of the screens', () => {
       );
     });
 
+    test('the box of the error details asks for the surface of the theme, with the white of the upstream as the reserve', async () => {
+      const {render} = rendererWith({gmp: createGmp()});
+      const {userEvent} = render(
+        <ErrorPanel error={new Error('boom')} message="Failed" />,
+      );
+      await userEvent.click(screen.getByTestId('errorpanel-toggle'));
+      // the box: the closest ancestor of the heading with the max-height of the
+      // upstream
+      let box = screen.getByTestId('errorpanel-heading').parentElement;
+      while (box !== null && !/max-height:\s*200px/.test(cssOf(box))) {
+        box = box.parentElement;
+      }
+      expect(box).not.toBeNull();
+      expect(cssOf(box as HTMLElement)).toMatch(
+        /background-color:\s*var\(--sur-surface,\s*#fff\)/,
+      );
+    });
   });
 });
 

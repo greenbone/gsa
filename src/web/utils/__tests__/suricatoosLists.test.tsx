@@ -6,18 +6,24 @@
 /// <reference types="node" />
 
 // The lists of the Suricatoos (§6.2 of the design): the title of the section
-// without the big icon, the line of the filter hidden by the theme, and the
-// frame of the empty list.
+// without the big icon, the line of the filter hidden by the theme, the frame of
+// the empty list, and the expanded row in the dark scheme.
 
 import {describe, expect, test} from '@gsa/testing';
 import fs from 'node:fs';
 import path from 'node:path';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import Filter from 'gmp/models/filter';
+import type Model from 'gmp/models/model';
 import Role from 'gmp/models/role';
 import {createSession} from 'gmp/testing';
 import {TaskIcon} from 'web/components/icon';
 import SectionHeader from 'web/components/section/Header';
+import StripedTable from 'web/components/table/StripedTable';
+import TableBody from 'web/components/table/TableBody';
+import TableData from 'web/components/table/TableData';
+import TableRow from 'web/components/table/TableRow';
+import withRowDetails from 'web/entities/withRowDetails';
 import RoleTable from 'web/pages/roles/RoleTable';
 import {rendererWith, screen, within} from 'web/testing';
 import {cssRules, winningValue} from 'web/testing/suricatoosCss';
@@ -28,6 +34,51 @@ const theme = cssRules(
     'utf8',
   ),
 );
+
+// the rules of the CSS that styled-components wrote in the document, which
+// comes after the theme in the browser
+const styledRules = () =>
+  cssRules(
+    [...document.head.querySelectorAll('style')]
+      .map(style => style.textContent ?? '')
+      .join('\n'),
+  );
+
+// The dark scheme on the root while `measure` runs. The provider of the tests
+// writes its scheme (light) on the root when it mounts: the dark one goes on
+// after the render.
+const inDarkScheme = (measure: () => void) => {
+  const root = document.documentElement;
+  const before = root.getAttribute('data-mantine-color-scheme');
+  root.setAttribute('data-mantine-color-scheme', 'dark');
+  try {
+    measure();
+  } finally {
+    if (before === null) {
+      root.removeAttribute('data-mantine-color-scheme');
+    } else {
+      root.setAttribute('data-mantine-color-scheme', before);
+    }
+  }
+};
+
+// The background that wins on an element, still or under the mouse, by the
+// cascade of the theme followed by the CSS of styled-components. The helper of
+// the cascade takes background and background-color as different properties;
+// the stripes and the highlight of the theme use the shorthand, and the expanded
+// row the longhand, so here every background counts as a background-color.
+const paint = (element: Element, hover = false): string | undefined =>
+  winningValue(
+    [...theme, ...styledRules()].map(rule => ({
+      ...rule,
+      declarations: rule.declarations.map(d =>
+        d.prop === 'background' ? {...d, prop: 'background-color'} : d,
+      ),
+    })),
+    element,
+    'background-color',
+    {hover},
+  );
 
 // the rule of the theme whose selector names the attribute, and its
 // declarations as "prop: value"
@@ -87,12 +138,6 @@ describe('the title of the section', () => {
   // cascade is measured with the rules of the theme followed by the CSS that
   // styled-components wrote in the document, which comes after the theme in
   // the browser.
-  const styledRules = () =>
-    cssRules(
-      [...document.head.querySelectorAll('style')]
-        .map(style => style.textContent ?? '')
-        .join('\n'),
-    );
   const cascade = (element: Element, prop: string) =>
     winningValue([...theme, ...styledRules()], element, prop, {hover: false});
 
@@ -299,5 +344,51 @@ describe('the empty list', () => {
     expect(declarationsOfSelector('[data-sur-lista-vazia-filtro]')).toEqual([
       'color: var(--sur-text-dim)',
     ]);
+  });
+});
+
+// The expanded row of the lists (§6.2 of the design), as drawn: the
+// withRowDetails of the upstream in the tbody of a StripedTable, after two rows
+// (an odd position, counted as in :nth-child) or after one (an even position).
+const Details = withRowDetails<Model>('task', 2)(() => <span>Details</span>);
+
+const renderExpandedRow = (rowsBefore: number) => {
+  const {render} = rendererWith({});
+  render(
+    <StripedTable>
+      <TableBody>
+        {Array.from({length: rowsBefore}, (_, index) => (
+          <TableRow key={index}>
+            <TableData>{`Row ${index + 1}`}</TableData>
+          </TableRow>
+        ))}
+        <Details entity={{id: 't1'} as unknown as Model} links={false} />
+      </TableBody>
+    </StripedTable>,
+  );
+  return screen.getByText('Details').closest('tr') as HTMLElement;
+};
+
+describe('the expanded row of the lists', () => {
+  test('the expanded row asks for the surface of the theme, still and under the mouse, with the white of the upstream as the reserve', () => {
+    const row = renderExpandedRow(2);
+    inDarkScheme(() => {
+      expect(paint(row)).toMatch(/^var\(--sur-surface,\s*#fff\)$/);
+      expect(paint(row, true)).toMatch(/^var\(--sur-surface,\s*#fff\)$/);
+    });
+    // in the light scheme, the surface is the white of the upstream
+    expect(
+      theme
+        .find(r => r.selector === "[data-mantine-color-scheme='light']")
+        ?.declarations.find(d => d.prop === '--sur-surface')?.value,
+    ).toBe('#ffffff');
+  });
+
+  test('in the dark scheme, an expanded row in an even position stays on the dark stripe of the theme', () => {
+    const row = renderExpandedRow(1);
+    inDarkScheme(() => {
+      expect(paint(row)).toBe('rgba(125,151,255,.05)');
+      expect(paint(row, true)).toBe('rgba(125,151,255,.05)');
+    });
   });
 });
