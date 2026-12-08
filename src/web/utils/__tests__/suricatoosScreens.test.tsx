@@ -733,7 +733,7 @@ describe('the colors of the screens', () => {
       );
     });
 
-    test('the box of the error details asks for the surface of the theme, with the white of the upstream as the reserve', async () => {
+    test('the box of the error details asks for the surface of the theme, with the white of the upstream as the reserve and no !important', async () => {
       const {render} = rendererWith({gmp: createGmp()});
       const {userEvent} = render(
         <ErrorPanel error={new Error('boom')} message="Failed" />,
@@ -746,8 +746,10 @@ describe('the colors of the screens', () => {
         box = box.parentElement;
       }
       expect(box).not.toBeNull();
+      // the declaration ends after the var(), with no !important: a rule of the
+      // theme can still change the box
       expect(cssOf(box as HTMLElement)).toMatch(
-        /background-color:\s*var\(--sur-surface,\s*#fff\)/,
+        /background-color:\s*var\(--sur-surface,\s*#fff\)\s*;/,
       );
     });
   });

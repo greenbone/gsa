@@ -381,11 +381,17 @@ describe('the expanded row of the lists', () => {
       expect(paint(row)).toMatch(/^var\(--sur-surface,\s*#fff\)$/);
       expect(paint(row, true)).toMatch(/^var\(--sur-surface,\s*#fff\)$/);
     });
-    // in the light scheme, the surface is the white of the upstream
+    // in the light scheme, the surface is the white of the upstream: the value
+    // that the cascade of the theme gives to the root, where the scheme is, of
+    // all the rules of the light scheme
+    expect(document.documentElement).toHaveAttribute(
+      'data-mantine-color-scheme',
+      'light',
+    );
     expect(
-      theme
-        .find(r => r.selector === "[data-mantine-color-scheme='light']")
-        ?.declarations.find(d => d.prop === '--sur-surface')?.value,
+      winningValue(theme, document.documentElement, '--sur-surface', {
+        hover: false,
+      }),
     ).toBe('#ffffff');
   });
 
@@ -395,6 +401,15 @@ describe('the expanded row of the lists', () => {
       expect(paint(row)).toBe('rgba(125,151,255,.05)');
       expect(paint(row, true)).toBe('rgba(125,151,255,.05)');
     });
+  });
+
+  test('in the light scheme, an expanded row in an even position stays on the light stripe of the theme', () => {
+    const row = renderExpandedRow(1);
+    expect(document.documentElement).toHaveAttribute(
+      'data-mantine-color-scheme',
+      'light',
+    );
+    expect(paint(row)).toBe('#edf1f8');
   });
 });
 
@@ -467,5 +482,37 @@ describe('the footer of the lists', () => {
         expect(declaration.value, declaration.prop).not.toMatch(/!important/i);
       }
     }
+  });
+
+  test('the rules of the theme for the footer are at the top of the sheet, outside any at-rule', () => {
+    // cssRules drops the at-rule around a rule: inside a @media
+    // (prefers-color-scheme: dark), which follows the scheme of the system and
+    // not the one of the GSA, the rules would pass the tests above. The text
+    // of the theme is read brace by brace, and each rule for the footer opens
+    // at depth 0.
+    const text = fs
+      .readFileSync(
+        path.join(process.cwd(), 'public/suricatoos-theme.css'),
+        'utf8',
+      )
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const depths: number[] = [];
+    let depth = 0;
+    let prelude = '';
+    for (const c of text) {
+      if (c === '{') {
+        if (prelude.includes('tfoot')) {
+          depths.push(depth);
+        }
+        depth++;
+        prelude = '';
+      } else if (c === '}') {
+        depth--;
+        prelude = '';
+      } else {
+        prelude += c;
+      }
+    }
+    expect(depths).toEqual([0, 0]);
   });
 });

@@ -15,14 +15,20 @@ let stack: string[] = [];
 // Suricatoos: the element of origin, the one that had the focus when a dialog
 // entered the empty stack, kept in the layout effect, before the trap of Mantine
 // takes the focus to the dialog. There, the element that had the focus still has
-// it, also a row icon that is disabled while its action runs (measured in Chrome
-// on 07/12/2026). When the last dialog leaves, the focus goes back to it at
-// once: in a commit in which a dialog closes and another opens, the stack is
-// empty for an instant, and a return on a timer would come after the new dialog
-// took the focus, and would take it away from it. With dialogs still open,
-// nothing changes (the F4). An element that left the page, or a disabled one,
-// does not take the focus, which stays on the page (document.body), as before
-// this change (§6.2 of the design).
+// it, also a row icon that becomes disabled in the same commit in which the
+// dialog mounts, as in the edit of a task (measured in Chrome, on a bench page,
+// on 07/12/2026). The disabled element is kept all the same: the icon is
+// enabled again before the dialog closes, and leaving it out here would send
+// the focus to the page. A row icon whose action waits for the server loses
+// the focus before the dialog mounts, and the focus still goes to the page
+// when the dialog closes (a limit of §6.2 of the design). When the last dialog
+// leaves, the focus goes back to the element of origin at once: in a commit in
+// which a dialog closes and another opens, the stack is empty for an instant,
+// and a return on a timer would come after the new dialog took the focus, and
+// would take it away from it. With dialogs still open, nothing changes
+// (the F4). An element that left the page is skipped, and the browser ignores
+// the focus() of one still disabled: the focus stays on the page
+// (document.body), as before this change (§6.2 of the design).
 let origin: HTMLElement | null = null;
 const subscribers = new Set<() => void>();
 
@@ -48,7 +54,8 @@ const change = (next: string[]) => {
  * first render the hook gives false, and the render that gives true can come
  * after the screen is painted when the dialog opens outside of an event (after a
  * request): for that instant no dialog closes on Esc, and none closes the wrong
- * one.
+ * one. When the last dialog leaves the stack, the hook also gives the focus
+ * back to the element of origin (see origin, above).
  */
 const useIsTopDialog = (): boolean => {
   const id = useId();
