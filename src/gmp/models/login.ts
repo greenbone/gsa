@@ -11,6 +11,7 @@ import {isDefined} from 'gmp/utils/identity';
 
 export interface LoginData extends Envelope {
   duration?: number;
+  refresh_token_expiration_time?: number;
 }
 type LoginElement = Response<LoginData>;
 
@@ -34,9 +35,12 @@ class Login {
 
     const duration = parseInt(data.duration);
 
-    this.sessionTimeout = isDefined(duration)
-      ? date().add(duration, 'seconds')
-      : undefined;
+    const expiration = parseInt(data.refresh_token_expiration_time);
+    this.sessionTimeout = isDefined(expiration)
+      ? date.unix(expiration)
+      : isDefined(duration)
+        ? date().add(duration, 'seconds')
+        : undefined;
   }
 
   static fromElement(element: LoginElement) {

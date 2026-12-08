@@ -20,6 +20,7 @@ interface Session {
   readonly token: string | undefined;
   readonly username: string | undefined;
 
+  setJwt: (jwt?: string) => void;
   setTimezone: (timezone?: string) => void;
   setLocale: (locale?: string) => void;
   setSessionTimeout: (sessionTimeout?: Date) => void;

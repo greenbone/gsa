@@ -282,4 +282,28 @@ describe('DefaultSession tests', () => {
     session.setSessionTimeout(undefined);
     expect(listener).toHaveBeenCalledTimes(0);
   });
+  test('updates a refreshed JWT without replacing user settings or restoring a logged-out session', () => {
+    const storage = createStorage();
+    const session = new DefaultSession(storage);
+    session.login({
+      jwt: 'old',
+      username: 'user',
+      token: 'session',
+      timezone: 'UTC',
+      sessionTimeout: date().add(15, 'minutes'),
+    });
+    const listener = testing.fn();
+    session.subscribeToChanges(listener);
+    session.setJwt('new');
+    session.setJwt('new');
+    expect(session.jwt).toBe('new');
+    expect(storage.getItem('jwt')).toBe('new');
+    expect(session.username).toBe('user');
+    expect(session.timezone).toBe('UTC');
+    expect(listener).toHaveBeenCalledTimes(1);
+    session.logout();
+    session.setJwt('ignored');
+    expect(session.jwt).toBeUndefined();
+    expect(storage.getItem('jwt')).toBeNull();
+  });
 });

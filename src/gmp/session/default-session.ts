@@ -64,6 +64,14 @@ class DefaultSession implements Session {
     return this.state.username;
   }
 
+  setJwt(jwt?: string) {
+    const oldJwt = this.state.jwt;
+    this.state.jwt = jwt;
+    if (oldJwt !== this.state.jwt) {
+      this.notifyListeners();
+    }
+  }
+
   setTimezone(timezone?: string) {
     const oldTimezone = this.state.timezone;
     this.state.timezone = timezone;
