@@ -53,4 +53,19 @@ describe('useSessionTimeout tests', () => {
     await wait();
     expect(element).toHaveTextContent(/^01-01-20$/);
   });
+  test('rotates token cookies to renew a JWT session', async () => {
+    const refreshSession = testing.fn().mockResolvedValue(undefined);
+    const gmp = {...createGmp(), refreshSession};
+    gmp.session.jwt = 'jwt';
+    refreshSession.mockImplementation(async () => {
+      gmp.session.setSessionTimeout(date('2020-01-01'));
+    });
+    const {render} = rendererWith({gmp});
+    const {element} = render(<TestUserSessionTimeout />);
+    fireEvent.click(element);
+    await wait();
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(gmp.user.renewSession).not.toHaveBeenCalled();
+    expect(element).toHaveTextContent(/^01-01-20$/);
+  });
 });

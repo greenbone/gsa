@@ -357,6 +357,7 @@ class Gmp {
       await this._login.login(username, password);
 
     this._isLoggingOut = false;
+    this.http.enableTokenRefresh();
 
     this.session.login({
       jwt,
@@ -377,10 +378,12 @@ class Gmp {
       const args = {token: this.session.token};
 
       try {
-        await this.http.request('get', {
-          url,
-          args,
-        });
+        if (this.session.jwt) {
+          await this.http.prepareLogout();
+          await this.http.request('post', {url});
+        } else {
+          await this.http.request('get', {url, args});
+        }
       } catch (err) {
         log.error('Error on logout', err);
       } finally {
@@ -389,6 +392,12 @@ class Gmp {
     }
 
     return Promise.resolve();
+  }
+
+  public async refreshSession() {
+    if (!this._isLoggingOut && this.session.isLoggedIn()) {
+      await this.http.refreshSession();
+    }
   }
 
   public isLoggingOut() {

@@ -295,4 +295,37 @@ describe('Gmp tests', () => {
 
     expect(gmp[name]).toBeInstanceOf(HttpCommand);
   });
+  test('waits for token rotation and sends JWT logout with POST', async () => {
+    const http = createHttp(createResponse());
+    const session = createSession({jwt: 'jwt'});
+    const gmp = new Gmp({
+      settings: new Settings(createStorage(), {apiServer: 'localhost'}),
+      http,
+      session,
+    });
+    await gmp.doLogout();
+    expect(http.prepareLogout).toHaveBeenCalledTimes(1);
+    expect(http.request).toHaveBeenCalledWith('post', {
+      url: 'http://localhost/logout',
+    });
+    expect(session.logout).toHaveBeenCalled();
+  });
+
+  test('enables token refresh after a successful login', async () => {
+    const http = createHttp(createResponse({jwt: 'jwt', duration: 900}), {
+      apiServer: 'localhost',
+      apiProtocol: 'http:',
+    });
+    const session = createSession();
+    const gmp = new Gmp({
+      settings: new Settings(createStorage(), {apiServer: 'localhost'}),
+      http,
+      session,
+    });
+    await gmp.login('user', 'password');
+    expect(http.enableTokenRefresh).toHaveBeenCalledTimes(1);
+    expect(session.login).toHaveBeenCalledWith(
+      expect.objectContaining({jwt: 'jwt', username: 'user'}),
+    );
+  });
 });

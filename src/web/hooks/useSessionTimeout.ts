@@ -31,6 +31,10 @@ const useSessionTimeout = (): [
     if (gmp.isLoggingOut() || !gmp.session.isLoggedIn()) {
       return;
     }
+    if (gmp.session.jwt) {
+      await gmp.refreshSession();
+      return;
+    }
     const response = await gmp.user.renewSession();
     gmp.session.setSessionTimeout(response.data);
   }, [gmp]);
