@@ -27,6 +27,7 @@ import SaveDialog from 'web/components/dialog/SaveDialog';
 import Button from 'web/components/form/Button';
 import DatePicker from 'web/components/form/DatePicker';
 import Select from 'web/components/form/Select';
+import {EditIcon} from 'web/components/icon';
 import IconMenu from 'web/components/menu/IconMenu';
 import MenuEntry from 'web/components/menu/MenuEntry';
 import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
@@ -42,7 +43,13 @@ import {
   wait,
   waitFor,
 } from 'web/testing';
-import {cssRules, winningValue} from 'web/testing/suricatoosCss';
+import {
+  cssRules,
+  selectorItems,
+  specificity,
+  stronger,
+  winningValue,
+} from 'web/testing/suricatoosCss';
 
 const renderDialog = (width?: string) => {
   const {render} = rendererWith({});
@@ -1212,6 +1219,26 @@ describe('the focus after the last dialog closes', () => {
     );
   };
 
+  // as the edit of a standard task (TaskComponent.tsx): the action of the row
+  // icon opens the dialog and returns a promise, and the DynamicIcon stays
+  // disabled while the promise runs, from the commit in which the dialog
+  // mounts
+  const RowIconPage = () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <EditIcon
+          title="Edit"
+          onClick={() => {
+            setOpen(true);
+            return Promise.resolve();
+          }}
+        />
+        {open && <Dialog title="Edit Task" onClose={() => setOpen(false)} />}
+      </>
+    );
+  };
+
   // the title of the dialog around the element with the focus
   const titleAroundTheFocus = () =>
     (document.activeElement as HTMLElement | null)
@@ -1281,15 +1308,30 @@ describe('the focus after the last dialog closes', () => {
       document.removeEventListener('focusin', record);
     }
   });
+
+  test('a row icon disabled while its action runs gets the focus back when the dialog closes by the Esc', async () => {
+    // the icon is disabled when the dialog mounts and enabled again before
+    // the Esc: the hook keeps it as the element of origin all the same
+    const {render} = rendererWith({});
+    const {userEvent} = render(<RowIconPage />);
+    const icon = screen.getByTitle('Edit');
+    await userEvent.click(icon);
+    await wait();
+    expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await wait();
+    expect(icon).not.toBeDisabled();
+    expect(document.activeElement).toBe(icon);
+  });
 });
 
 describe('the time field opens by the clock', () => {
   // The time field of the ui-lib (§6.2 of the design): the TimeInput of Mantine
   // hides the native button of the browser, and the clock has no action. The
-  // theme puts the native button, invisible, over the clock, and lets the click
-  // pass through the clock. The CSS of Mantine is not loaded in jsdom: its rules
-  // for the clock are read from its styles.css, and come after the ones of the
-  // theme, as in the build.
+  // theme puts the native button, invisible, under the clock, in the same place,
+  // and lets the click pass through the clock to it. The CSS of Mantine is not
+  // loaded in jsdom: its rules for the clock and for the native button are read
+  // from its style sheets, and come after the ones of the theme, as in the build.
   const theme = cssRules(
     fs.readFileSync(
       path.join(process.cwd(), 'public/suricatoos-theme.css'),
@@ -1302,6 +1344,21 @@ describe('the time field opens by the clock', () => {
       'utf8',
     ),
   ).filter(rule => rule.selector.includes('m_82577fc2'));
+  // the rules of @mantine/dates that hide the native button, from one of its two
+  // style sheets: the ui-lib loads both after the theme (DateTimePicker.js of
+  // the ui-lib), styles.layer.css with the rules in a layer and styles.css
+  // without one
+  const datesIndicator = (file: string) =>
+    cssRules(
+      fs.readFileSync(
+        path.join(process.cwd(), 'node_modules/@mantine/dates', file),
+        'utf8',
+      ),
+    ).filter(
+      rule =>
+        rule.selector.includes('::-webkit-calendar-picker-indicator') &&
+        rule.declarations.some(d => d.prop === 'display'),
+    );
 
   // the declarations of the rule of the theme with exactly this selector
   const declarationsOfSelector = (selector: string) =>
@@ -1333,12 +1390,15 @@ describe('the time field opens by the clock', () => {
     const {input, clock} = renderTimeField();
     expect(input).not.toBeNull();
     expect(input).toHaveAttribute('type', 'time');
+    // the class of the TimeInput of @mantine/dates, whose rule hides the native
+    // button
+    expect(input).toHaveClass('m_468e7eda');
     expect(clock).not.toBeNull();
     expect(clock).toHaveClass('m_82577fc2');
     expect(clock?.querySelector('svg')).not.toBeNull();
   });
 
-  test('the theme puts the native button over the clock and lets the click pass through it, with !important', () => {
+  test('the theme declares the native button under the clock and lets the click pass through the clock, with !important', () => {
     const {input, clock} = renderTimeField();
     // without the !important, the rule of Mantine would win by the order
     expect(mantineClock.length).toBeGreaterThan(0);
@@ -1359,6 +1419,9 @@ describe('the time field opens by the clock', () => {
     expect(declarationsOfSelector('.mantine-TimeInput-input')).toEqual([
       'position: relative !important',
     ]);
+    // the native button is compared as text, on purpose: jsdom draws nothing,
+    // and only the rehearsal in the browser proves the click (§6.2 of the
+    // design); its display is measured in the cascade in the next test
     expect(
       declarationsOfSelector(
         '.mantine-TimeInput-input:not(:disabled)::-webkit-calendar-picker-indicator',
@@ -1382,5 +1445,46 @@ describe('the time field opens by the clock', () => {
         rule.selector.includes('::-webkit-calendar-picker-indicator'),
       ),
     ).toHaveLength(1);
+  });
+
+  test('the native button of the theme beats the rules of @mantine/dates that hide it', () => {
+    // A pseudo-element matches no element, so winningValue does not serve
+    // here: the cascade is taken rule by rule, with the theme first in the
+    // order. Against the rules without a layer, the cascade decides; the rules
+    // in a layer lose to the theme, which has none, unless they carry an
+    // !important, which in a layer beats one without a layer.
+    const selector =
+      '.mantine-TimeInput-input:not(:disabled)::-webkit-calendar-picker-indicator';
+    const display = theme
+      .find(r => r.selector === selector)
+      ?.declarations.filter(d => d.prop === 'display')
+      .pop();
+    expect(display?.value).toBe('block !important');
+    const ofTheme = {important: true, spec: specificity(selector), order: 0};
+    const withoutLayer = datesIndicator('styles.css');
+    const inLayer = datesIndicator('styles.layer.css');
+    expect(withoutLayer.length).toBeGreaterThan(0);
+    expect(inLayer.length).toBeGreaterThan(0);
+    withoutLayer.forEach((rule, index) => {
+      const value =
+        rule.declarations.filter(d => d.prop === 'display').pop()?.value ?? '';
+      selectorItems(rule.selector)
+        .filter(item => item.includes('::-webkit-calendar-picker-indicator'))
+        .forEach(item => {
+          const ofMantine = {
+            important: /!important/i.test(value),
+            spec: specificity(item),
+            order: index + 1,
+          };
+          expect(stronger(ofTheme, ofMantine), item).toBe(true);
+        });
+    });
+    inLayer.forEach(rule => {
+      rule.declarations
+        .filter(d => d.prop === 'display')
+        .forEach(d =>
+          expect(d.value, rule.selector).not.toMatch(/!important/i),
+        );
+    });
   });
 });
