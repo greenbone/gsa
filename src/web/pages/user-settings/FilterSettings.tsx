@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useEffect, useMemo, useState} from 'react';
+import {useState} from 'react';
 import {useDispatch} from 'react-redux';
 import {DEFAULT_FILTER_SETTINGS} from 'gmp/commands/user';
 import Filter, {ALL_FILTER} from 'gmp/models/filter';
@@ -142,35 +142,15 @@ export const FilterSettings = ({
 
   const {getErrorMessage, saveSetting, clearErrorMessage} = useSettingSave();
 
-  const filters =
-    useShallowEqualSelector<unknown, Filter[]>(state =>
-      filtersSelector(state).getEntities(ALL_FILTER),
-    ) ?? [];
-
-  const editModes = useMemo(
-    () =>
-      FILTER_NAMES.reduce(
-        (acc, name) => {
-          acc[name] = false;
-          return acc;
-        },
-        {} as Record<FilterName, boolean>,
-      ),
-    [],
-  );
-  const [isEditing, setIsEditing] = useState(editModes);
-  const [values, setValues] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    FILTER_NAMES.forEach(name => {
-      const entityType = FILTER_NAME_TO_ENTITY_TYPE[name];
-      if (entityType) {
-        const filter = filtersDefaultSelector?.getFilter(entityType) as Filter;
-        const filterId = filter?.id || '';
-        setValues(values => ({...values, [name]: filterId}));
-      }
-    });
-  }, [filtersDefaultSelector]);
+  const availableFilters = useShallowEqualSelector<
+    unknown,
+    Filter[] | undefined
+  >(state => filtersSelector(state).getEntities(ALL_FILTER));
+  const filters = availableFilters ?? [];
+  const [isEditing, setIsEditing] = useState<
+    Partial<Record<FilterName, boolean>>
+  >({});
+  const [values, setValues] = useState<Partial<Record<FilterName, string>>>({});
 
   const saveField = async (key: FilterName) => {
     const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
@@ -195,9 +175,6 @@ export const FilterSettings = ({
   };
 
   const cancelField = (key: FilterName) => {
-    const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
-    const filter = filtersDefaultSelector?.getFilter(entityType);
-    setValues(previousValues => ({...previousValues, [key]: filter?.id || ''}));
     setIsEditing(previousEditingState => ({
       ...previousEditingState,
       [key]: false,
@@ -222,7 +199,18 @@ export const FilterSettings = ({
       <TableBody>
         {FILTER_NAMES.map(key => {
           const setting = filtersSel.getByName(key) ?? {};
-          const currentVal = values[key];
+          const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
+          const savedFilter = filtersDefaultSelector.getFilter(entityType) as
+            | Filter
+            | null
+            | undefined;
+          const loadError = filtersDefaultSelector.getError(entityType);
+          const isReady =
+            isDefined(availableFilters) &&
+            savedFilter !== undefined &&
+            !loadError &&
+            !filtersDefaultSelector.isLoading(entityType);
+          const currentVal = isEditing[key] ? values[key] : savedFilter?.id;
 
           const filterType = getFilterTypeFromKey(key);
 
@@ -240,22 +228,16 @@ export const FilterSettings = ({
           );
 
           const selectedFilter = filters.find(f => f.id === currentVal);
-          let viewValue = _('None');
-          if (selectedFilter) {
-            viewValue = (selectedFilter.name ?? selectedFilter.id) as string;
-          } else if (currentVal) {
-            const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
-            if (entityType) {
-              viewValue = `${entityType} Filter`;
-            } else {
-              viewValue = currentVal;
-            }
-          }
+          const viewValue = currentVal
+            ? (selectedFilter?.name ??
+              savedFilter?.name ??
+              `${entityType} Filter`)
+            : _('None');
 
           return (
             <EditableSettingRow
               key={key}
-              disableEditIcon={disableEditIcon}
+              disableEditIcon={disableEditIcon || !isReady}
               editComponent={
                 <Select
                   items={selectItems}
@@ -270,12 +252,14 @@ export const FilterSettings = ({
                 />
               }
               errorMessage={getErrorMessage(key)}
-              isEditMode={isEditing[key]}
+              isEditMode={isEditing[key] ?? false}
               label={getFilterTitle(key, _)}
               title={setting.comment}
               viewComponent={
                 <Layout>
-                  {isDefined(currentVal) && currentVal !== '' ? (
+                  {loadError ? (
+                    <span>{_('Could not load the saved filter.')}</span>
+                  ) : currentVal ? (
                     <DetailsLink id={currentVal} type="filter">
                       {viewValue}
                     </DetailsLink>
@@ -286,6 +270,10 @@ export const FilterSettings = ({
               }
               onCancel={() => cancelField(key)}
               onEdit={() => {
+                setValues(previous => ({
+                  ...previous,
+                  [key]: savedFilter?.id ?? '',
+                }));
                 setIsEditing(editState => ({...editState, [key]: true}));
               }}
               onSave={() => saveField(key)}
