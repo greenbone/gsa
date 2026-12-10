@@ -67,7 +67,11 @@ beforeEach(() => {
     requests.push(xhr);
     return xhr;
   });
-  testing.stubGlobal('navigator', {});
+  testing.stubGlobal('navigator', {
+    locks: {
+      request: (_name: string, callback: () => Promise<void>) => callback(),
+    },
+  });
 });
 afterEach(() => {
   // @ts-expect-error private test seam
