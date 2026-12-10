@@ -56,7 +56,8 @@ class Http {
   readonly apiServer: string;
   readonly apiProtocol?: string;
 
-  private refreshPromise?: Promise<Login | undefined>;
+  private refreshPromise?: Promise<void>;
+  private refreshRenewsSession = false;
   private tokenRefreshEnabled = true;
   private errorHandlers: Array<ErrorHandler>;
   private readonly session: Session;
@@ -132,64 +133,34 @@ class Http {
     });
   }
 
-  async refreshSession(
+  refreshSession(
     failedJwt = this.session.jwt,
-    renewTimeout = true,
+    renewSession = true,
   ): Promise<void> {
     const token = this.session.token;
     const username = this.session.username;
-    if (!this.refreshPromise) {
-      const refresh = async () => {
-        if (
-          !this.tokenRefreshEnabled ||
-          !isDefined(failedJwt) ||
-          !this.session.isLoggedIn() ||
-          this.session.token !== token ||
-          this.session.username !== username ||
-          this.session.sessionTimeout?.isAfter(date()) === false
-        ) {
-          throw new CanceledRejection();
-        }
-        // Another request or tab may have already rotated this token pair.
-        if (!renewTimeout && this.session.jwt !== failedJwt) {
-          return;
-        }
-        const response = await this.sendRequest('POST', {
-          url: buildServerUrl(
-            this.apiServer,
-            'refresh_token',
-            this.apiProtocol,
-          ),
+    if (this.refreshPromise) {
+      if (renewSession && !this.refreshRenewsSession) {
+        return this.refreshPromise.then(() => {
+          if (
+            !this.tokenRefreshEnabled ||
+            !this.session.isLoggedIn() ||
+            this.session.token !== token ||
+            this.session.username !== username
+          ) {
+            throw new CanceledRejection();
+          }
+          // User renewal must extend the deadline after background rotation.
+          return this.refreshSession(this.session.jwt, true);
         });
-        const login = new Login(xmlTransform.success(response));
-        if (!login.jwt || !login.sessionTimeout?.isValid()) {
-          throw new Error('Invalid token refresh response');
-        }
-        if (
-          !this.session.isLoggedIn() ||
-          this.session.token !== token ||
-          this.session.username !== username
-        ) {
-          throw new CanceledRejection();
-        }
-        this.session.setJwt(login.jwt);
-        return login;
-      };
-      const locks = globalThis.navigator?.locks;
-      const operation = locks
-        ? locks.request(
-            `gsa-refresh:${this.apiProtocol}:${this.apiServer}`,
-            refresh,
-          )
-        : refresh();
-      this.refreshPromise = operation.finally(() => {
-        this.refreshPromise = undefined;
-      });
+      }
+      return this.refreshPromise;
     }
-    const login = await this.refreshPromise;
-    if (renewTimeout) {
+    this.refreshRenewsSession = renewSession;
+    const refresh = async () => {
       if (
         !this.tokenRefreshEnabled ||
+        !isDefined(failedJwt) ||
         !this.session.isLoggedIn() ||
         this.session.token !== token ||
         this.session.username !== username ||
@@ -197,13 +168,44 @@ class Http {
       ) {
         throw new CanceledRejection();
       }
-      if (login) {
-        this.session.setSessionTimeout(login.sessionTimeout);
-      } else {
-        // An automatic refresh may have reused another tab's token pair.
-        await this.refreshSession(this.session.jwt);
+      // Another request or tab may have already rotated this token pair.
+      if (!renewSession && this.session.jwt !== failedJwt) {
+        return;
       }
-    }
+      const response = await this.sendRequest('POST', {
+        url: buildServerUrl(
+          this.apiServer,
+          `refresh_token?renew=${renewSession ? '1' : '0'}`,
+          this.apiProtocol,
+        ),
+      });
+      const login = new Login(xmlTransform.success(response));
+      if (!login.jwt || !login.sessionTimeout?.isValid()) {
+        throw new Error('Invalid token refresh response');
+      }
+      if (
+        !this.session.isLoggedIn() ||
+        this.session.token !== token ||
+        this.session.username !== username ||
+        this.session.sessionTimeout?.isAfter(date()) === false
+      ) {
+        throw new CanceledRejection();
+      }
+      this.session.setJwt(login.jwt);
+      this.session.setSessionTimeout(login.sessionTimeout);
+    };
+    const locks = globalThis.navigator?.locks;
+    const operation = locks
+      ? locks.request(
+          `gsa-refresh:${this.apiProtocol}:${this.apiServer}`,
+          refresh,
+        )
+      : refresh();
+    this.refreshPromise = operation.finally(() => {
+      this.refreshPromise = undefined;
+      this.refreshRenewsSession = false;
+    });
+    return this.refreshPromise;
   }
 
   enableTokenRefresh() {

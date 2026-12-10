@@ -31,7 +31,8 @@ type MockXHR = Omit<
 
 const options = {apiServer: 'example.com', apiProtocol: 'https:'};
 const expiration = Math.floor(Date.now() / 1000) + 900;
-const envelope = `<envelope><jwt>new-jwt</jwt><refresh_token_expiration_time>${expiration}</refresh_token_expiration_time></envelope>`;
+const envelope = `<envelope><jwt>new-jwt</jwt><refresh_token_expiration_time>${expiration - 300}</refresh_token_expiration_time></envelope>`;
+const renewalEnvelope = `<envelope><jwt>renewed-jwt</jwt><refresh_token_expiration_time>${expiration}</refresh_token_expiration_time></envelope>`;
 const originalXHR = globalThis.XMLHttpRequest;
 let requests: MockXHR[];
 
@@ -110,10 +111,10 @@ describe('Refresh token requests', () => {
     release();
     await waitForRequests(3);
     const refreshIndex = requests.findIndex(xhr =>
-      xhr.open.mock.calls[0][1].endsWith('/refresh_token'),
+      xhr.open.mock.calls[0][1].endsWith('/refresh_token?renew=1'),
     );
     const retryIndex = refreshIndex === 1 ? 2 : 1;
-    respond(refreshIndex, 200, envelope);
+    respond(refreshIndex, 200, renewalEnvelope);
     respond(retryIndex, 200, 'result');
     await Promise.all([background, renewal]);
     expect(session.sessionTimeout?.unix()).toBe(expiration);
@@ -137,8 +138,8 @@ describe('Refresh token requests', () => {
       respond(2, status, 'result');
       await result;
       expect(session.jwt).toBe('new-jwt');
-      expect(session.sessionTimeout).toBe(timeout);
-      expect(session.setSessionTimeout).not.toHaveBeenCalled();
+      expect(session.sessionTimeout?.unix()).toBe(timeout?.unix());
+      expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
     },
   );
 
@@ -146,7 +147,12 @@ describe('Refresh token requests', () => {
     const session = newSession();
     const http = new Http(options, session);
     const result = http.refreshSession();
-    respond(0, 200, envelope);
+    expect(requests[0].open).toHaveBeenCalledWith(
+      'POST',
+      'https://example.com/refresh_token?renew=1',
+      true,
+    );
+    respond(0, 200, renewalEnvelope);
     await result;
     expect(session.sessionTimeout?.unix()).toBe(expiration);
     expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
@@ -161,12 +167,17 @@ describe('Refresh token requests', () => {
     const renewal = http.refreshSession();
     expect(requests).toHaveLength(2);
     respond(1, 200, envelope);
-    await waitForRequests(3);
-    respond(2, 200, 'result');
+    await waitForRequests(4);
+    const renewalIndex = requests.findIndex(xhr =>
+      xhr.open.mock.calls[0][1].endsWith('?renew=1'),
+    );
+    const retryIndex = renewalIndex === 2 ? 3 : 2;
+    respond(renewalIndex, 200, renewalEnvelope);
+    respond(retryIndex, 200, 'result');
     await Promise.all([background, renewal]);
-    expect(requests).toHaveLength(3);
+    expect(requests).toHaveLength(4);
     expect(session.sessionTimeout?.unix()).toBe(expiration);
-    expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
+    expect(session.setSessionTimeout).toHaveBeenCalledTimes(2);
   });
 
   test.each([401, 503])(
@@ -217,7 +228,7 @@ describe('Refresh token requests', () => {
     await waitForRequests(4);
     expect(requests[3].open).toHaveBeenCalledWith(
       'POST',
-      'https://example.com/refresh_token',
+      'https://example.com/refresh_token?renew=0',
       true,
     );
     expect(requests[3].withCredentials).toBe(true);
