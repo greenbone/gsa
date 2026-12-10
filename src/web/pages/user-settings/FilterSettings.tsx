@@ -37,7 +37,6 @@ interface FilterSettingsProps {
 
 const FILTER_TYPE_MAP: Record<string, string> = {
   agentGroups: 'agent_group',
-  agentInstallers: 'agent_installer',
   agents: 'agent',
   alerts: 'alert',
   auditReports: 'audit_report',
@@ -92,7 +91,6 @@ const getFilterTypeFromKey = (key: string): string => {
 const getFilterTitle = (key: string, _: (text: string) => string): string => {
   const titleMap: Record<string, string> = {
     agentGroupsFilter: _('Agent Groups Filter'),
-    agentInstallersFilter: _('Agent Installers Filter'),
     agentsFilter: _('Agents Filter'),
     alertsFilter: _('Alerts Filter'),
     auditsFilter: _('Audits Filter'),
