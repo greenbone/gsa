@@ -113,7 +113,7 @@ const setupStore = (store: ReturnType<typeof rendererWith>['store']) => {
   );
   store.dispatch(
     defaultFilterLoadingActions.success(
-      'tags',
+      'tag',
       QueryFilter.fromString('foo=bar'),
     ),
   );
