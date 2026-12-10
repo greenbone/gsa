@@ -9,7 +9,6 @@ export type FilterName = keyof typeof FILTER_NAME_TO_ENTITY_TYPE;
 
 export const FILTER_NAME_TO_ENTITY_TYPE = {
   agentGroupsFilter: 'agentgroup',
-  agentInstallersFilter: 'agentinstaller',
   agentsFilter: 'agent',
   alertsFilter: 'alert',
   auditsFilter: 'audit',

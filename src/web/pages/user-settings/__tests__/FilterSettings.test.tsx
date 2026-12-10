@@ -29,7 +29,7 @@ describe('FilterSettings', () => {
     const {render} = rendererWith({capabilities, gmp, store: true});
     render(<FilterSettings />);
     const rows = screen.getAllByRole('row');
-    expect(rows.length).toBe(37);
+    expect(rows.length).toBe(36);
   });
 
   test('renders all filter settings rows and links', async () => {
@@ -44,7 +44,6 @@ describe('FilterSettings', () => {
 
     const entityTypeToDisplayName = {
       agentgroup: 'Agent Groups',
-      agentinstaller: 'Agent Installers',
       agent: 'Agents',
       alert: 'Alerts',
       audit: 'Audits',
@@ -95,8 +94,24 @@ describe('FilterSettings', () => {
       });
     });
 
+    store.dispatch({
+      type: USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS,
+      entityType: 'agentinstaller',
+      filter: new Filter({
+        id: 'agentinstaller-filter-uuid',
+        name: 'agentinstaller Filter',
+      }),
+    });
+
     render(<FilterSettings />);
     await wait();
+
+    expect(
+      screen.queryByText('Agent Installers Filter'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', {name: 'agentinstaller Filter'}),
+    ).not.toBeInTheDocument();
 
     const rows = screen.getAllByRole('row');
     expect(rows.length - 1).toBe(entityTypes.length);
