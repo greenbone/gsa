@@ -19,12 +19,14 @@ import useGmp from 'web/hooks/useGmp';
 import useShallowEqualSelector from 'web/hooks/useShallowEqualSelector';
 import useTranslation from 'web/hooks/useTranslation';
 import EditableSettingRow from 'web/pages/user-settings/EditableSettingRow';
+import {
+  FILTER_NAMES,
+  FILTER_NAME_TO_ENTITY_TYPE,
+  type FilterName,
+} from 'web/pages/user-settings/filter-setting-types';
 import useSettingSave from 'web/pages/user-settings/useSettingSave';
 import {selector as filtersSelector} from 'web/store/entities/filters';
-import {
-  defaultFilterLoadingActions,
-  loadUserSettingsDefaultFilter,
-} from 'web/store/usersettings/defaultfilters/actions';
+import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {getUserSettingsDefaultFilter} from 'web/store/usersettings/defaultfilters/selectors';
 import {getUserSettingsDefaults} from 'web/store/usersettings/defaults/selectors';
 import {renderSelectItems, UNSET_VALUE} from 'web/utils/Render';
@@ -32,96 +34,6 @@ import {renderSelectItems, UNSET_VALUE} from 'web/utils/Render';
 interface FilterSettingsProps {
   disableEditIcon?: boolean;
 }
-
-type FilterName = (typeof FILTER_NAMES)[number];
-
-const FILTER_NAMES = [
-  'agentGroupsFilter',
-  'agentInstallersFilter',
-  'agentsFilter',
-  'alertsFilter',
-  'auditsFilter',
-  'auditReportsFilter',
-  'certBundFilter',
-  'configsFilter',
-  'cpeFilter',
-  'credentialsFilter',
-  'cveFilter',
-  'dfnCertFilter',
-  'filtersFilter',
-  'groupsFilter',
-  'hostsFilter',
-  'notesFilter',
-  'nvtFilter',
-  'operatingSystemsFilter',
-  'overridesFilter',
-  'permissionsFilter',
-  'policiesFilter',
-  'portListsFilter',
-  'reportConfigsFilter',
-  'reportFormatsFilter',
-  'reportsFilter',
-  'resultsFilter',
-  'rolesFilter',
-  'scannersFilter',
-  'schedulesFilter',
-  'tagsFilter',
-  'targetsFilter',
-  'tasksFilter',
-  'ticketsFilter',
-  'tlsCertificatesFilter',
-  'usersFilter',
-  'vulnerabilitiesFilter',
-] as const;
-
-const FILTER_NAME_TO_ENTITY_TYPE: Record<FilterName, string> = {
-  agentGroupsFilter: 'agentgroup',
-  agentInstallersFilter: 'agentinstaller',
-  agentsFilter: 'agent',
-  alertsFilter: 'alert',
-  auditReportsFilter: 'auditreport',
-  auditsFilter: 'audit',
-  certBundFilter: 'certbund',
-  configsFilter: 'scanconfig',
-  cpeFilter: 'cpe',
-  credentialsFilter: 'credential',
-  cveFilter: 'cve',
-  dfnCertFilter: 'dfncert',
-  filtersFilter: 'filter',
-  groupsFilter: 'group',
-  hostsFilter: 'host',
-  notesFilter: 'note',
-  nvtFilter: 'nvt',
-  operatingSystemsFilter: 'operatingsystem',
-  overridesFilter: 'override',
-  permissionsFilter: 'permission',
-  policiesFilter: 'policy',
-  portListsFilter: 'portlist',
-  reportConfigsFilter: 'reportconfig',
-  reportFormatsFilter: 'reportformat',
-  reportsFilter: 'report',
-  resultsFilter: 'result',
-  rolesFilter: 'role',
-  scannersFilter: 'scanner',
-  schedulesFilter: 'schedule',
-  tagsFilter: 'tag',
-  targetsFilter: 'target',
-  tasksFilter: 'task',
-  ticketsFilter: 'ticket',
-  tlsCertificatesFilter: 'tlscertificate',
-  usersFilter: 'user',
-  vulnerabilitiesFilter: 'vulnerability',
-};
-
-const getFilterSettingId = (filterName: FilterName): string => {
-  const entityType = FILTER_NAME_TO_ENTITY_TYPE[filterName];
-  if (!entityType) {
-    throw new Error(`Unknown filter name: ${filterName}`);
-  }
-  const settingId =
-    DEFAULT_FILTER_SETTINGS[entityType as keyof typeof DEFAULT_FILTER_SETTINGS];
-  return settingId;
-};
 
 const FILTER_TYPE_MAP: Record<string, string> = {
   agentGroups: 'agent_group',
@@ -230,13 +142,7 @@ export const FilterSettings = ({
     getUserSettingsDefaultFilter,
   );
 
-  const {
-    getErrorMessage,
-    saveSetting,
-
-    setErrorMessage,
-    clearErrorMessage,
-  } = useSettingSave();
+  const {getErrorMessage, saveSetting, clearErrorMessage} = useSettingSave();
 
   const filters =
     useShallowEqualSelector<unknown, Filter[]>(state =>
@@ -269,62 +175,27 @@ export const FilterSettings = ({
   }, [filtersDefaultSelector]);
 
   const saveField = async (key: FilterName) => {
-    try {
-      const settingId = getFilterSettingId(key);
-      const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
+    const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
+    const settingId = DEFAULT_FILTER_SETTINGS[entityType];
+    const filterId = values[key] ?? '';
+    const selectedFilter =
+      filters.find(filter => filter.id === filterId) ??
+      (filterId ? new Filter({id: filterId}) : null);
 
-      if (!settingId) {
-        setErrorMessage(key, _('Cannot save filter: missing setting ID.'));
-        return;
-      }
-
-      if (entityType) {
-        const filterId = values[key];
-
-        const selectedFilter = filters.find(filter => filter.id === filterId);
-
-        if (selectedFilter) {
-          dispatch(
-            defaultFilterLoadingActions.optimisticUpdate(
-              entityType,
-              selectedFilter,
-            ),
-          );
-        } else if (filterId) {
-          const filter = new Filter({id: filterId});
-          dispatch(
-            defaultFilterLoadingActions.optimisticUpdate(entityType, filter),
-          );
-        } else {
-          dispatch(
-            defaultFilterLoadingActions.optimisticUpdate(entityType, null),
-          );
-        }
-      }
-
-      await saveSetting(settingId, key, values[key], value =>
-        setIsEditing(editState => ({...editState, [key]: value})),
-      );
-
-      if (entityType) {
-        setValues(prevValues => ({
-          ...prevValues,
-          [key]: values[key],
-        }));
-      }
-    } catch (error) {
-      console.error(`Failed to save ${key}:`, error);
-      // @ts-expect-error
-      const message = error.message ?? _('Failed to save filter setting');
-      setErrorMessage(key, message);
-
-      const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
-      if (entityType) {
-        // @ts-expect-error
-        dispatch(loadUserSettingsDefaultFilter(gmp)(entityType));
-      }
-    }
+    await saveSetting(
+      settingId,
+      key,
+      filterId,
+      value => setIsEditing(editState => ({...editState, [key]: value})),
+      async value => {
+        await gmp.user.saveSetting(settingId, value);
+        dispatch(
+          defaultFilterLoadingActions.success(entityType, selectedFilter),
+        );
+      },
+    );
   };
+
   const cancelField = (key: FilterName) => {
     const entityType = FILTER_NAME_TO_ENTITY_TYPE[key];
     const filter = filtersDefaultSelector?.getFilter(entityType);
