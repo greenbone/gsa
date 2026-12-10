@@ -19,12 +19,30 @@ import {
   createResponse,
 } from 'gmp/commands/testing';
 import Gmp from 'gmp/gmp';
+import date from 'gmp/models/date';
 import Settings from 'gmp/settings';
 import {createSession, createStorage} from 'gmp/testing';
 
 let origLocation: Location;
 
 describe('Gmp tests', () => {
+  test('logs out an expired JWT session instead of renewing it', async () => {
+    const session = createSession({
+      jwt: 'jwt',
+      token: 'session',
+      sessionTimeout: date().subtract(1, 'second'),
+    });
+    const http = createHttp(createResponse());
+    const settings = new Settings(createStorage(), {apiServer: 'localhost'});
+    const gmp = new Gmp({settings, http, session});
+    await gmp.refreshSession();
+    expect(http.refreshSession).not.toHaveBeenCalled();
+    expect(http.request).toHaveBeenCalledWith('post', {
+      url: 'http://localhost/logout',
+    });
+    expect(session.logout).toHaveBeenCalled();
+  });
+
   test('should expose the Active Directory command', () => {
     const gmp = new Gmp({
       settings: new Settings(createStorage()),
