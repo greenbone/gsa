@@ -4,10 +4,18 @@
  */
 
 import {describe, test, expect, testing} from '@gsa/testing';
-import {screen, within, wait, rendererWith, fireEvent} from 'web/testing';
+import {
+  screen,
+  within,
+  wait,
+  rendererWith,
+  fireEvent,
+  getSelectItemElementsForSelect,
+} from 'web/testing';
 import Capabilities from 'gmp/capabilities/capabilities';
-import Filter from 'gmp/models/filter';
+import Filter, {ALL_FILTER} from 'gmp/models/filter';
 import FilterSettings from 'web/pages/user-settings/FilterSettings';
+import {entitiesLoadingActions} from 'web/store/entities/filters';
 
 const USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS =
   'USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS';
@@ -188,10 +196,7 @@ describe('FilterSettings', () => {
       },
     ];
 
-    store.dispatch({
-      type: 'ENTITIES_FILTERS_LOADING_SUCCESS',
-      data: mockFilters,
-    });
+    store.dispatch(entitiesLoadingActions.success(mockFilters, ALL_FILTER));
 
     store.dispatch({
       type: USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS,
@@ -213,23 +218,16 @@ describe('FilterSettings', () => {
     fireEvent.click(within(alertsRow).getByRole('button', {name: /edit/i}));
     await wait();
 
-    const alertsSelect = within(alertsRow).getByTestId('form-select');
-    (alertsSelect as HTMLInputElement).value = 'alert-filter-uuid-2';
-    fireEvent.change(alertsSelect, {target: {value: 'alert-filter-uuid-2'}});
-    await wait();
+    await getSelectItemElementsForSelect(
+      within(alertsRow).getByRole('combobox') as HTMLSelectElement,
+    );
+    fireEvent.click(screen.getByRole('option', {name: 'Alert Filter 2'}));
 
     fireEvent.click(within(alertsRow).getByRole('button', {name: /save/i}));
     await wait();
 
-    store.dispatch({
-      type: USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS,
-      entityType: 'alert',
-      filter: mockFilters[1],
-    });
-    await wait();
-
     expect(
-      within(alertsRow).getByRole('link', {name: 'alert Filter'}),
+      within(alertsRow).getByRole('link', {name: 'Alert Filter 2'}),
     ).toHaveAttribute('href', '/filter/alert-filter-uuid-2');
 
     const credsHeader = screen.getByText('Credentials Filter');
@@ -238,25 +236,16 @@ describe('FilterSettings', () => {
     fireEvent.click(within(credsRow).getByRole('button', {name: /edit/i}));
     await wait();
 
-    const credsSelect = within(credsRow).getByTestId('form-select');
-    (credsSelect as HTMLInputElement).value = 'credential-filter-uuid-2';
-    fireEvent.change(credsSelect, {
-      target: {value: 'credential-filter-uuid-2'},
-    });
-    await wait();
+    await getSelectItemElementsForSelect(
+      within(credsRow).getByRole('combobox') as HTMLSelectElement,
+    );
+    fireEvent.click(screen.getByRole('option', {name: 'Credential Filter 2'}));
 
     fireEvent.click(within(credsRow).getByRole('button', {name: /save/i}));
     await wait();
 
-    store.dispatch({
-      type: USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS,
-      entityType: 'credential',
-      filter: mockFilters[3],
-    });
-    await wait();
-
     expect(
-      within(credsRow).getByRole('link', {name: 'credential Filter'}),
+      within(credsRow).getByRole('link', {name: 'Credential Filter 2'}),
     ).toHaveAttribute('href', '/filter/credential-filter-uuid-2');
   });
 });
