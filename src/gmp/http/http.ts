@@ -22,6 +22,7 @@ import {
 } from 'gmp/http/utils';
 import _ from 'gmp/locale';
 import logger from 'gmp/log';
+import date from 'gmp/models/date';
 import Login from 'gmp/models/login';
 import type Session from 'gmp/session/session';
 import {isDefined} from 'gmp/utils/identity';
@@ -55,7 +56,7 @@ class Http {
   readonly apiServer: string;
   readonly apiProtocol?: string;
 
-  private refreshPromise?: Promise<void>;
+  private refreshPromise?: Promise<Login | undefined>;
   private tokenRefreshEnabled = true;
   private errorHandlers: Array<ErrorHandler>;
   private readonly session: Session;
@@ -115,13 +116,15 @@ class Http {
       ) {
         throw new CanceledRejection();
       }
-      await this.refreshSession(jwt);
+      // Background retries must not extend the browser inactivity timeout.
+      await this.refreshSession(jwt, false);
       if (
         options.cancelToken?.canceled ||
         !this.tokenRefreshEnabled ||
         !this.session.isLoggedIn() ||
         this.session.token !== token ||
-        this.session.username !== username
+        this.session.username !== username ||
+        this.session.sessionTimeout?.isAfter(date()) === false
       ) {
         throw new CanceledRejection(options.cancelToken?.reason);
       }
@@ -129,54 +132,78 @@ class Http {
     });
   }
 
-  refreshSession(failedJwt = this.session.jwt): Promise<void> {
-    if (this.refreshPromise) {
-      return this.refreshPromise;
-    }
+  async refreshSession(
+    failedJwt = this.session.jwt,
+    renewTimeout = true,
+  ): Promise<void> {
     const token = this.session.token;
     const username = this.session.username;
-    const refresh = async () => {
+    if (!this.refreshPromise) {
+      const refresh = async () => {
+        if (
+          !this.tokenRefreshEnabled ||
+          !isDefined(failedJwt) ||
+          !this.session.isLoggedIn() ||
+          this.session.token !== token ||
+          this.session.username !== username ||
+          this.session.sessionTimeout?.isAfter(date()) === false
+        ) {
+          throw new CanceledRejection();
+        }
+        // Another request or tab may have already rotated this token pair.
+        if (!renewTimeout && this.session.jwt !== failedJwt) {
+          return;
+        }
+        const response = await this.sendRequest('POST', {
+          url: buildServerUrl(
+            this.apiServer,
+            'refresh_token',
+            this.apiProtocol,
+          ),
+        });
+        const login = new Login(xmlTransform.success(response));
+        if (!login.jwt || !login.sessionTimeout?.isValid()) {
+          throw new Error('Invalid token refresh response');
+        }
+        if (
+          !this.session.isLoggedIn() ||
+          this.session.token !== token ||
+          this.session.username !== username
+        ) {
+          throw new CanceledRejection();
+        }
+        this.session.setJwt(login.jwt);
+        return login;
+      };
+      const locks = globalThis.navigator?.locks;
+      const operation = locks
+        ? locks.request(
+            `gsa-refresh:${this.apiProtocol}:${this.apiServer}`,
+            refresh,
+          )
+        : refresh();
+      this.refreshPromise = operation.finally(() => {
+        this.refreshPromise = undefined;
+      });
+    }
+    const login = await this.refreshPromise;
+    if (renewTimeout) {
       if (
         !this.tokenRefreshEnabled ||
-        !isDefined(failedJwt) ||
         !this.session.isLoggedIn() ||
         this.session.token !== token ||
-        this.session.username !== username
+        this.session.username !== username ||
+        this.session.sessionTimeout?.isAfter(date()) === false
       ) {
         throw new CanceledRejection();
       }
-      // Another request or tab may have already rotated this token pair.
-      if (this.session.jwt !== failedJwt) {
-        return;
+      if (login) {
+        this.session.setSessionTimeout(login.sessionTimeout);
+      } else {
+        // An automatic refresh may have reused another tab's token pair.
+        await this.refreshSession(this.session.jwt);
       }
-      const response = await this.sendRequest('POST', {
-        url: buildServerUrl(this.apiServer, 'refresh_token', this.apiProtocol),
-      });
-      const login = new Login(xmlTransform.success(response));
-      if (!login.jwt || !login.sessionTimeout?.isValid()) {
-        throw new Error('Invalid token refresh response');
-      }
-      if (
-        !this.session.isLoggedIn() ||
-        this.session.token !== token ||
-        this.session.username !== username
-      ) {
-        throw new CanceledRejection();
-      }
-      this.session.setJwt(login.jwt);
-      this.session.setSessionTimeout(login.sessionTimeout);
-    };
-    const locks = globalThis.navigator?.locks;
-    const operation = locks
-      ? locks.request(
-          `gsa-refresh:${this.apiProtocol}:${this.apiServer}`,
-          refresh,
-        )
-      : refresh();
-    this.refreshPromise = operation.finally(() => {
-      this.refreshPromise = undefined;
-    });
-    return this.refreshPromise;
+    }
   }
 
   enableTokenRefresh() {

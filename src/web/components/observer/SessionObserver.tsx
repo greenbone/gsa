@@ -25,15 +25,27 @@ const Ping = ({sessionTimeout}: PingProps) => {
   const gmp = useGmp();
   const timerRef = useRef<Timer | undefined>(undefined);
 
-  const handlePing = useCallback(async () => {
-    log.debug('pinging server to check session');
-    timerRef.current = undefined;
-    try {
-      await gmp.user.ping();
-    } catch {
-      // the session might have expired and we will get a 401 here
-    }
-  }, [gmp]);
+  const handlePing = useCallback(
+    async function checkSession() {
+      log.debug('checking session timeout');
+      timerRef.current = undefined;
+      try {
+        if (gmp.session.jwt) {
+          const remaining = gmp.session.sessionTimeout?.diff(date()) ?? 0;
+          if (remaining > 0) {
+            timerRef.current = globalThis.setTimeout(checkSession, remaining);
+            return;
+          }
+          await gmp.doLogout();
+          return;
+        }
+        await gmp.user.ping();
+      } catch {
+        // the session might have expired and we will get a 401 here
+      }
+    },
+    [gmp],
+  );
 
   const clearTimer = useCallback(() => {
     if (isDefined(timerRef.current)) {
@@ -50,10 +62,10 @@ const Ping = ({sessionTimeout}: PingProps) => {
       return;
     }
 
-    const timeout = sessionTimeout.diff(date()) + DELAY;
+    const timeout = sessionTimeout.diff(date()) + (gmp.session.jwt ? 0 : DELAY);
 
-    if (timeout > 0) {
-      const timeoutId = globalThis.setTimeout(handlePing, timeout);
+    if (timeout > 0 || gmp.session.jwt) {
+      const timeoutId = globalThis.setTimeout(handlePing, Math.max(0, timeout));
       timerRef.current = timeoutId;
 
       log.debug(
@@ -64,7 +76,7 @@ const Ping = ({sessionTimeout}: PingProps) => {
         'milliseconds',
       );
     }
-  }, [handlePing, sessionTimeout]);
+  }, [gmp, handlePing, sessionTimeout]);
 
   useEffect(() => {
     startTimer();

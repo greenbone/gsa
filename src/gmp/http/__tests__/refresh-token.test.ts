@@ -45,7 +45,12 @@ const waitForRequests = (count: number) =>
     expect(requests).toHaveLength(count);
   });
 const newSession = () =>
-  createSession({jwt: 'old-jwt', token: 'session', username: 'user'});
+  createSession({
+    jwt: 'old-jwt',
+    token: 'session',
+    username: 'user',
+    sessionTimeout: date.unix(expiration - 300),
+  });
 
 beforeEach(() => {
   requests = [];
@@ -70,6 +75,135 @@ afterEach(() => {
 });
 
 describe('Refresh token requests', () => {
+  test('does not retry a background request after its idle deadline passes during refresh', async () => {
+    const session = newSession();
+    const http = new Http(options, session);
+    const result = http.request('GET', {}).catch(error => error);
+    respond(0, 401);
+    await waitForRequests(2);
+    session.sessionTimeout = date().subtract(1, 'second');
+    respond(1, 200, envelope);
+    expect(await result).toBeInstanceOf(CanceledRejection);
+    expect(requests).toHaveLength(2);
+    expect(session.setSessionTimeout).not.toHaveBeenCalled();
+  });
+
+  test('renews after an automatic refresh reuses another tab token pair', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    const lock = testing.fn(
+      async (_name: string, callback: () => Promise<unknown>) => {
+        await gate;
+        return callback();
+      },
+    );
+    testing.stubGlobal('navigator', {locks: {request: lock}});
+    const session = newSession();
+    const http = new Http(options, session);
+    const background = http.request('GET', {});
+    respond(0, 401);
+    await testing.waitFor(() => expect(lock).toHaveBeenCalledTimes(1));
+    const renewal = http.refreshSession();
+    session.setJwt('other-tab-jwt');
+    release();
+    await waitForRequests(3);
+    const refreshIndex = requests.findIndex(xhr =>
+      xhr.open.mock.calls[0][1].endsWith('/refresh_token'),
+    );
+    const retryIndex = refreshIndex === 1 ? 2 : 1;
+    respond(refreshIndex, 200, envelope);
+    respond(retryIndex, 200, 'result');
+    await Promise.all([background, renewal]);
+    expect(session.sessionTimeout?.unix()).toBe(expiration);
+    expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(3);
+  });
+
+  test.each([200, 500])(
+    'preserves the inactivity deadline when a background request retries with HTTP %s',
+    async status => {
+      const session = newSession();
+      const timeout = session.sessionTimeout;
+      const http = new Http(options, session);
+      const result = http
+        .request('GET', {args: {cmd: 'get_tasks'}})
+        .catch(error => error);
+      respond(0, 401);
+      await waitForRequests(2);
+      respond(1, 200, envelope);
+      await waitForRequests(3);
+      respond(2, status, 'result');
+      await result;
+      expect(session.jwt).toBe('new-jwt');
+      expect(session.sessionTimeout).toBe(timeout);
+      expect(session.setSessionTimeout).not.toHaveBeenCalled();
+    },
+  );
+
+  test('extends the inactivity deadline for explicit renewal', async () => {
+    const session = newSession();
+    const http = new Http(options, session);
+    const result = http.refreshSession();
+    respond(0, 200, envelope);
+    await result;
+    expect(session.sessionTimeout?.unix()).toBe(expiration);
+    expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  test('allows user activity to renew while a background refresh is in flight', async () => {
+    const session = newSession();
+    const http = new Http(options, session);
+    const background = http.request('GET', {});
+    respond(0, 401);
+    await waitForRequests(2);
+    const renewal = http.refreshSession();
+    expect(requests).toHaveLength(2);
+    respond(1, 200, envelope);
+    await waitForRequests(3);
+    respond(2, 200, 'result');
+    await Promise.all([background, renewal]);
+    expect(requests).toHaveLength(3);
+    expect(session.sessionTimeout?.unix()).toBe(expiration);
+    expect(session.setSessionTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([401, 503])(
+    'does not extend the inactivity deadline when refresh fails with HTTP %s',
+    async status => {
+      const session = newSession();
+      const timeout = session.sessionTimeout;
+      const http = new Http(options, session);
+      const result = http.refreshSession().catch(error => error);
+      respond(0, status);
+      expect((await result).status).toBe(status);
+      expect(session.sessionTimeout).toBe(timeout);
+      expect(session.setSessionTimeout).not.toHaveBeenCalled();
+    },
+  );
+
+  test('does not refresh an access token after the inactivity deadline', async () => {
+    const session = newSession();
+    session.sessionTimeout = date().subtract(1, 'second');
+    const http = new Http(options, session);
+    const result = http.request('GET', {}).catch(error => error);
+    respond(0, 401);
+    expect(await result).toBeInstanceOf(CanceledRejection);
+    expect(requests).toHaveLength(1);
+    expect(session.jwt).toBe('old-jwt');
+  });
+
+  test('does not revive an expired deadline when a user renewal finishes late', async () => {
+    const session = newSession();
+    const http = new Http(options, session);
+    const result = http.refreshSession().catch(error => error);
+    session.sessionTimeout = date().subtract(1, 'second');
+    respond(0, 200, envelope);
+    expect(await result).toBeInstanceOf(CanceledRejection);
+    expect(session.setSessionTimeout).not.toHaveBeenCalled();
+  });
+
   test('refreshes once before retrying concurrent and late unauthorized requests', async () => {
     const session = newSession();
     const http = new Http(options, session);
@@ -104,7 +238,7 @@ describe('Refresh token requests', () => {
       ['result', 'result', 'result'],
     );
     expect(session.jwt).toBe('new-jwt');
-    expect(session.sessionTimeout?.unix()).toBe(expiration);
+    expect(session.sessionTimeout?.unix()).toBe(expiration - 300);
   });
 
   test('retries POST data and binary response options without changing the command', async () => {

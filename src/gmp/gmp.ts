@@ -107,6 +107,7 @@ import Http, {type ErrorHandler} from 'gmp/http/http';
 import {buildServerUrl, buildUrlParams, type UrlParams} from 'gmp/http/utils';
 import {setLocale} from 'gmp/locale/lang';
 import logger, {type RootLogger} from 'gmp/log';
+import date from 'gmp/models/date';
 import type Session from 'gmp/session/session';
 import type Settings from 'gmp/settings';
 import {isDefined} from 'gmp/utils/identity';
@@ -396,6 +397,13 @@ class Gmp {
 
   public async refreshSession() {
     if (!this._isLoggingOut && this.session.isLoggedIn()) {
+      if (
+        this.session.jwt &&
+        this.session.sessionTimeout?.isAfter(date()) === false
+      ) {
+        await this.doLogout();
+        return;
+      }
       await this.http.refreshSession();
     }
   }
