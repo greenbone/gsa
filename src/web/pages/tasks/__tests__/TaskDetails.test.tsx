@@ -155,7 +155,7 @@ describe('TaskDetails tests', () => {
     const task = Task.fromElement({
       _id: 'cscan1',
       owner: {name: 'username'},
-      name: 'container scan',
+      name: 'container image scan',
       status: TASK_STATUS.done,
       oci_image_target: {_id: 'oci123', name: 'my-container-image'},
     });

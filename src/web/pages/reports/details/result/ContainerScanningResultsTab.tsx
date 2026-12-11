@@ -83,7 +83,7 @@ const ContainerScanningResultsTab = ({
       <ErrorPanel
         error={error}
         message={_(
-          'Error while loading Container Scanning Results for Report {{reportId}}',
+          'Error while loading Container Image Scan Results for Report {{reportId}}',
           {
             reportId,
           },

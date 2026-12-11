@@ -432,7 +432,7 @@ describe('ContainerScanningResultsTab', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('error-message')).toHaveTextContent(
-        'Error while loading Container Scanning Results for Report report-123',
+        'Error while loading Container Image Scan Results for Report report-123',
       );
     });
   });
