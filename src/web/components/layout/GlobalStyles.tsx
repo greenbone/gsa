@@ -4,9 +4,22 @@
  */
 
 import {createGlobalStyle} from 'styled-components';
-import Theme from 'web/utils/theme';
+import Theme, {darkColorVariables} from 'web/utils/theme';
 
 const GlobalStyles = createGlobalStyle`
+  @media screen {
+    :root[data-mantine-color-scheme='dark'] {
+      ${darkColorVariables}
+    }
+  }
+
+  @media print {
+    :root[data-mantine-color-scheme='dark'] body {
+      background-color: ${Theme.white};
+      color: ${Theme.black} !important;
+    }
+  }
+
   html {
     box-sizing: border-box;
   }
@@ -19,11 +32,11 @@ const GlobalStyles = createGlobalStyle`
     margin: 0;
     font-family: ${Theme.Font.default};
     font-size: ${Theme.Font.defaultSize};
-    color: ${Theme.black};
+    color: ${Theme.text};
   }
 
   a:link {
-    color: ${Theme.blue};
+    color: ${Theme.link};
     text-decoration: none;
   }
 
@@ -31,8 +44,12 @@ const GlobalStyles = createGlobalStyle`
     color: revert;
   }
 
+  :root[data-mantine-color-scheme='dark'] a:visited:not(:hover, :focus) {
+    color: ${Theme.link};
+  }
+
   a:hover, a:focus {
-    color: blue;
+    color: ${Theme.linkHover};
     text-decoration: underline;
   }
 
@@ -71,12 +88,12 @@ const GlobalStyles = createGlobalStyle`
   }
 
   .axis-label {
-    fill: ${Theme.darkGray}
+    fill: ${Theme.textSubtle};
   }
 
   .axis-line, .axis-tick line {
     shape-rendering: 'crispEdges';
-    stroke: ${Theme.mediumGray};
+    stroke: ${Theme.chartAxis};
     stroke-width: 0.99;
   }
 

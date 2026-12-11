@@ -38,7 +38,7 @@ const Section = styled.div`
   padding: 10px 0;
 
   &:not(:last-child) {
-    border-bottom: 1px solid ${Theme.lightGray};
+    border-bottom: 1px solid ${Theme.border};
   }
 `;
 
@@ -47,7 +47,7 @@ const SectionLabel = styled.span`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
 `;
 
 const toTimeString = (d: {hour: () => number; minute: () => number}): string =>

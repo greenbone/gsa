@@ -27,14 +27,16 @@ const StyledDiv = styled.div<{$activeTab?: boolean; disabled?: boolean}>`
   padding-top: 6px;
   border-left: ${props =>
     props.$activeTab
-      ? '1px solid ' + Theme.dialogGray
-      : '1px solid ' + Theme.white};
-  border-right: 1px solid ${Theme.lightGray};
+      ? '1px solid ' + Theme.surfaceSubtle
+      : '1px solid ' + Theme.surface};
+  border-right: 1px solid ${Theme.border};
   border-bottom: ${props =>
-    props.$activeTab ? '1px solid ' + Theme.dialogGray : undefined};
+    props.$activeTab ? '1px solid ' + Theme.surfaceSubtle : undefined};
   margin-bottom: ${props => (props.$activeTab ? '-2px' : undefined)};
   border-top: ${props =>
-    props.$activeTab ? '2px solid ' + Theme.green : '2px solid ' + Theme.white};
+    props.$activeTab
+      ? '2px solid ' + Theme.green
+      : '2px solid ' + Theme.surface};
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   background-color: ${props =>
     props.$activeTab
@@ -49,11 +51,11 @@ const StyledDiv = styled.div<{$activeTab?: boolean; disabled?: boolean}>`
     border-top: ${props =>
       props.$activeTab
         ? '2px solid ' + Theme.green
-        : '2px solid ' + Theme.lightGray};
+        : '2px solid ' + Theme.border};
     background-color: ${props =>
       props.$activeTab
         ? 'var(--app-navigation-link-active-background)'
-        : 'var(--mantine-color-gray-1, Theme.white)'};
+        : Theme.surfaceHover};
     color: ${props =>
       props.$activeTab
         ? 'var(--app-navigation-link-active-color)'
@@ -62,8 +64,8 @@ const StyledDiv = styled.div<{$activeTab?: boolean; disabled?: boolean}>`
   &:first-child {
     border-left: ${props =>
       props.$activeTab
-        ? '1px solid ' + Theme.lightGray
-        : '1px solid ' + Theme.white};
+        ? '1px solid ' + Theme.border
+        : '1px solid ' + Theme.surface};
   }
 `;
 

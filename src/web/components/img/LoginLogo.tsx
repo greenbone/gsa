@@ -13,6 +13,13 @@ const OPENVAS_SCAN_LOGO = 'openvasHorizontal-scan.svg';
 const StyledImage = styled(Image)`
   display: flex;
   width: 300px;
+  max-width: 100%;
+
+  :root[data-mantine-color-scheme='dark'] & {
+    background: var(--mantine-color-white);
+    padding: var(--mantine-spacing-xs);
+    border-radius: var(--mantine-radius-sm);
+  }
 `;
 
 const LoginLogo = () => {
