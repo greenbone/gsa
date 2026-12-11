@@ -7,6 +7,7 @@ import {expect, test} from '@playwright/test';
 
 const originalJwt = 'test-jwt';
 const updatedJwt = 'refreshed-test-jwt';
+const secondUpdatedJwt = 'second-refreshed-test-jwt';
 
 const commandResponses: Record<string, string> = {
   get_capabilities:
@@ -15,7 +16,7 @@ const commandResponses: Record<string, string> = {
     '<get_tasks><get_tasks_response status="200"><tasks start="1" max="-1"/><task_count>0<filtered>0</filtered><page>0</page></task_count></get_tasks_response></get_tasks>',
 };
 
-test('shares one token refresh between tabs without Web Locks', async ({
+test('serializes token renewal across tabs without Web Locks', async ({
   context,
   page,
 }) => {
@@ -44,16 +45,22 @@ test('shares one token refresh between tabs without Web Locks', async ({
   );
 
   const responseGate = Promise.withResolvers<void>();
-  const refreshRequests: string[] = [];
+  const refreshRequests: {authorization: string; renew: string | null}[] = [];
+  const firstRenewal = {authorization: `Bearer ${originalJwt}`, renew: '1'};
+  const secondRenewal = {authorization: `Bearer ${updatedJwt}`, renew: '1'};
   await context.route('**/e2e-api/**', async route => {
     const request = route.request();
     const {pathname, searchParams} = new URL(request.url());
     if (pathname === '/e2e-api/refresh_token') {
-      refreshRequests.push(request.headers().authorization);
+      const jwt = refreshRequests.length === 0 ? updatedJwt : secondUpdatedJwt;
+      refreshRequests.push({
+        authorization: request.headers().authorization,
+        renew: searchParams.get('renew'),
+      });
       await responseGate.promise;
       return route.fulfill({
         contentType: 'application/xml',
-        body: `<envelope><jwt>${updatedJwt}</jwt><refresh_token_expiration_time>${expiration + 60}</refresh_token_expiration_time></envelope>`,
+        body: `<envelope><jwt>${jwt}</jwt><refresh_token_expiration_time>${expiration + 60}</refresh_token_expiration_time></envelope>`,
       });
     }
 
@@ -69,7 +76,7 @@ test('shares one token refresh between tabs without Web Locks', async ({
 
   try {
     await page.goto('/tasks');
-    await expect.poll(() => refreshRequests).toEqual([`Bearer ${originalJwt}`]);
+    await expect.poll(() => refreshRequests).toEqual([firstRenewal]);
     const secondTab = await context.newPage();
     const secondTabTasks = secondTab.waitForResponse(
       response =>
@@ -81,14 +88,15 @@ test('shares one token refresh between tabs without Web Locks', async ({
     expect(await secondTab.evaluate(() => Boolean(navigator.locks))).toBe(
       false,
     );
-    expect(refreshRequests).toEqual([`Bearer ${originalJwt}`]);
+    expect(refreshRequests).toEqual([firstRenewal]);
 
     responseGate.resolve();
     await expect
       .poll(() => secondTab.evaluate(() => localStorage.getItem('jwt')))
-      .toBe(updatedJwt);
+      .toBe(secondUpdatedJwt);
     await expect(page.getByTitle('Renew session timeout')).toBeVisible();
-    expect(refreshRequests).toEqual([`Bearer ${originalJwt}`]);
+    await expect(secondTab.getByTitle('Renew session timeout')).toBeVisible();
+    expect(refreshRequests).toEqual([firstRenewal, secondRenewal]);
   } finally {
     responseGate.resolve();
   }
