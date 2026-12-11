@@ -52,7 +52,7 @@ const MultiValueTextField = ({
           color: 'var(--label-color)',
         },
         input: {
-          backgroundColor: 'white',
+          backgroundColor: Theme.surface,
           border: `1px solid ${Theme.inputBorder}`,
           borderRadius: 4,
         },
