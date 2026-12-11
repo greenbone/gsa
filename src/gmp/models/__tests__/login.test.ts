@@ -30,4 +30,14 @@ describe('Login model tests', () => {
     const login2 = Login.fromElement({} as unknown as Response<LoginData>);
     expect(login2.sessionTimeout).toBeUndefined();
   });
+  test('uses the refresh token expiration for the JWT session countdown', () => {
+    const login = new Login(
+      new Response({
+        jwt: 'access',
+        duration: 60,
+        refresh_token_expiration_time: 1900000000,
+      }),
+    );
+    expect(login.sessionTimeout?.unix()).toBe(1900000000);
+  });
 });

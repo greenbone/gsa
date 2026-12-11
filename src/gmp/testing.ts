@@ -21,6 +21,7 @@ interface MockSessionOptions {
   listener?: (() => void)[];
   isLoggedIn?: () => boolean;
   subscribeToChanges?: (callback: () => void) => () => void;
+  setJwt?: (jwt?: string) => void;
   setTimezone?: (timezone?: string) => void;
   setLocale?: (locale?: string) => void;
   setSessionTimeout?: (sessionTimeout?: Date) => void;
@@ -38,6 +39,7 @@ class MockSession implements Session {
   public token: string | undefined;
   public username: string | undefined;
 
+  public setJwt: (jwt?: string) => void;
   public setTimezone: (timezone?: string) => void;
   public setLocale: (locale?: string) => void;
   public setSessionTimeout: (sessionTimeout?: Date) => void;
@@ -63,6 +65,12 @@ class MockSession implements Session {
         this.listener.push(callback);
         callback();
         return () => {};
+      });
+    this.setJwt =
+      options.setJwt ??
+      testing.fn().mockImplementation(jwt => {
+        this.jwt = jwt;
+        this.listener.forEach(listener => listener());
       });
     this.setTimezone =
       options.setTimezone ??

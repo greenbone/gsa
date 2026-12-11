@@ -12,7 +12,12 @@ import {type FilterResponseElement} from 'gmp/models/filter/query-filter';
 import {type Element} from 'gmp/models/model';
 import {isDefined} from 'gmp/utils/identity';
 
-type MockHttp = Http & {request: Mock};
+type MockHttp = Http & {
+  request: Mock;
+  enableTokenRefresh: Mock;
+  prepareLogout: Mock;
+  refreshSession: Mock;
+};
 
 interface ActionResultResponse {
   action?: string;
@@ -164,6 +169,9 @@ export const createHttp = <TData = Element, TMeta extends Meta = Meta>(
   options: Partial<HttpOptions> = {},
 ) =>
   ({
+    enableTokenRefresh: testing.fn(),
+    prepareLogout: testing.fn().mockResolvedValue(undefined),
+    refreshSession: testing.fn().mockResolvedValue(undefined),
     request: testing.fn().mockResolvedValue(response),
     ...options,
   }) as unknown as MockHttp;
@@ -173,6 +181,9 @@ export const createHttpError = (
   options: Partial<HttpOptions> = {},
 ) =>
   ({
+    enableTokenRefresh: testing.fn(),
+    prepareLogout: testing.fn().mockResolvedValue(undefined),
+    refreshSession: testing.fn().mockResolvedValue(undefined),
     request: testing.fn().mockRejectedValue(error),
     ...options,
   }) as unknown as MockHttp;
@@ -180,6 +191,9 @@ export const createHttpError = (
 export const createHttpMany = (responses: Element[] | Response[]) => {
   let i = 0;
   return {
+    enableTokenRefresh: testing.fn(),
+    prepareLogout: testing.fn().mockResolvedValue(undefined),
+    refreshSession: testing.fn().mockResolvedValue(undefined),
     request: testing
       .fn()
       .mockImplementation(() => Promise.resolve(responses[i++])),

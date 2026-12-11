@@ -19,12 +19,30 @@ import {
   createResponse,
 } from 'gmp/commands/testing';
 import Gmp from 'gmp/gmp';
+import date from 'gmp/models/date';
 import Settings from 'gmp/settings';
 import {createSession, createStorage} from 'gmp/testing';
 
 let origLocation: Location;
 
 describe('Gmp tests', () => {
+  test('logs out an expired JWT session instead of renewing it', async () => {
+    const session = createSession({
+      jwt: 'jwt',
+      token: 'session',
+      sessionTimeout: date().subtract(1, 'second'),
+    });
+    const http = createHttp(createResponse());
+    const settings = new Settings(createStorage(), {apiServer: 'localhost'});
+    const gmp = new Gmp({settings, http, session});
+    await gmp.refreshSession();
+    expect(http.refreshSession).not.toHaveBeenCalled();
+    expect(http.request).toHaveBeenCalledWith('post', {
+      url: 'http://localhost/logout',
+    });
+    expect(session.logout).toHaveBeenCalled();
+  });
+
   test('should expose the Active Directory command', () => {
     const gmp = new Gmp({
       settings: new Settings(createStorage()),
@@ -294,5 +312,38 @@ describe('Gmp tests', () => {
     const gmp = new Gmp({settings, session});
 
     expect(gmp[name]).toBeInstanceOf(HttpCommand);
+  });
+  test('waits for token rotation and sends JWT logout with POST', async () => {
+    const http = createHttp(createResponse());
+    const session = createSession({jwt: 'jwt'});
+    const gmp = new Gmp({
+      settings: new Settings(createStorage(), {apiServer: 'localhost'}),
+      http,
+      session,
+    });
+    await gmp.doLogout();
+    expect(http.prepareLogout).toHaveBeenCalledTimes(1);
+    expect(http.request).toHaveBeenCalledWith('post', {
+      url: 'http://localhost/logout',
+    });
+    expect(session.logout).toHaveBeenCalled();
+  });
+
+  test('enables token refresh after a successful login', async () => {
+    const http = createHttp(createResponse({jwt: 'jwt', duration: 900}), {
+      apiServer: 'localhost',
+      apiProtocol: 'http:',
+    });
+    const session = createSession();
+    const gmp = new Gmp({
+      settings: new Settings(createStorage(), {apiServer: 'localhost'}),
+      http,
+      session,
+    });
+    await gmp.login('user', 'password');
+    expect(http.enableTokenRefresh).toHaveBeenCalledTimes(1);
+    expect(session.login).toHaveBeenCalledWith(
+      expect.objectContaining({jwt: 'jwt', username: 'user'}),
+    );
   });
 });
