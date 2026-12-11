@@ -13,6 +13,7 @@ import {
 } from '@mantine/core';
 import styled from 'styled-components';
 import {isDefined} from 'gmp/utils/identity';
+import tagStyles from 'web/components/form/tag-styles';
 import {type SelectItem} from 'web/components/form/Select';
 import useTranslation from 'web/hooks/useTranslation';
 
@@ -132,7 +133,13 @@ const MultiSelect = ({
       placeholder={placeholder}
       searchable={searchable}
       size={size}
-      styles={{root: {flexGrow: grow}}}
+      styles={{
+        root: {flexGrow: grow},
+        pill: {
+          backgroundColor: tagStyles.green.bg,
+          color: tagStyles.green.color,
+        },
+      }}
       title={toolTipTitle}
       value={value}
       onChange={handleChange}

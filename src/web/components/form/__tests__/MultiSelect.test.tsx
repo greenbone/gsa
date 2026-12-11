@@ -6,6 +6,7 @@
 import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, within, fireEvent, render, userEvent} from 'web/testing';
 import MultiSelect from 'web/components/form/MultiSelect';
+import tagStyles from 'web/components/form/tag-styles';
 
 describe('MultiSelect tests', () => {
   test('should render', () => {
@@ -32,6 +33,23 @@ describe('MultiSelect tests', () => {
     expect(options.length).toEqual(2);
     expect(options[0]).toHaveTextContent('Bar');
     expect(options[1]).toHaveTextContent('Foo');
+  });
+
+  test('should render selected items with the green tag style', () => {
+    render(
+      <MultiSelect
+        items={[{value: 'bar', label: 'Bar'}]}
+        value={['bar']}
+      />,
+    );
+
+    const multiSelect = screen.getByTestId('multi-select');
+    const pill = multiSelect
+      .closest('.mantine-MultiSelect-root')
+      ?.querySelector('.mantine-MultiSelect-pill');
+
+    expect(pill?.getAttribute('style')).toContain(tagStyles.green.bg);
+    expect(pill?.getAttribute('style')).toContain(tagStyles.green.color);
   });
 
   test('should render loading', async () => {
