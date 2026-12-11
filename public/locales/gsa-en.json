@@ -1934,6 +1934,7 @@
   "Save the credential or enter the bind password to test changed settings.": "Save the credential or enter the bind password to test changed settings.",
   "Scan": "Scan",
   "Scan Agent Groups": "Scan Agent Groups",
+  "Scan Cluster Scanner": "Scan Cluster Scanner",
   "Scan config": "Scan config",
   "Scan Config": "Scan Config",
   "Scan Config: {{name}}": "Scan Config: {{name}}",

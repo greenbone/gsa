@@ -1934,6 +1934,7 @@
   "Save the credential or enter the bind password to test changed settings.": "",
   "Scan": "掃描",
   "Scan Agent Groups": "",
+  "Scan Cluster Scanner": "",
   "Scan config": "",
   "Scan Config": "掃描設定",
   "Scan Config: {{name}}": "",

@@ -3,11 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  type default as Scanner,
-  scannerTypeName,
-  CVE_SCANNER_TYPE,
-} from 'gmp/models/scanner';
+import {type default as Scanner, scannerTypeName} from 'gmp/models/scanner';
 import {isDefined} from 'gmp/utils/identity';
 import CertInfo from 'web/components/certinfo/CertInfo';
 import Layout from 'web/components/layout/Layout';
@@ -63,7 +59,7 @@ const ScannerDetails = ({
             <TableRow>
               <TableData>{_('Host')}</TableData>
               <TableData>
-                {scannerType === CVE_SCANNER_TYPE ? (
+                {entity.isBuiltin() ? (
                   <span>{_('N/A (Builtin Scanner)')}</span>
                 ) : (
                   host
@@ -76,7 +72,7 @@ const ScannerDetails = ({
             <TableRow>
               <TableData>{_('Port')}</TableData>
               <TableData>
-                {scannerType === CVE_SCANNER_TYPE ? (
+                {entity.isBuiltin() ? (
                   <span>{_('N/A (Builtin Scanner)')}</span>
                 ) : (
                   port
