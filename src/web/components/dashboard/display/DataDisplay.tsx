@@ -147,20 +147,19 @@ const createSvgUrl = (
   width: number,
   svg: SVGSVGElement | null,
 ) => {
-  const trendColor = svg?.ownerDocument.defaultView
-    ?.getComputedStyle(svg)
-    .getPropertyValue('--gsa-chart-trend')
-    .trim();
-  const trendStyle = trendColor
-    ? `<style>:root { --gsa-chart-trend: ${trendColor}; }</style>`
-    : '';
+  const exportStyles = `<style>:root {
+    --gsa-chart-trend: rgba(7, 67, 32, 0.8);
+    --gsa-text-muted: #666666;
+    --gsa-text-subtle: #4C4C4C;
+    --gsa-chart-critical: #C12C30;
+  }</style>`;
   const svgData = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN"
      "http://www.w3.org/TR/SVG/DTD/svg10.dtd">
       <svg
        xmlns="http://www.w3.org/2000/svg"
        xmlns:xlink="http://www.w3.org/1999/xlink"
        viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
-        ${trendStyle}
+        ${exportStyles}
         ${svg ? svg.innerHTML : ''}
       </svg>`;
 
