@@ -6,6 +6,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import {isString} from 'gmp/utils/identity';
+import Theme from 'web/utils/theme';
 
 interface ResultDiffProps {
   children?: string | null;
@@ -15,26 +16,25 @@ interface ResultDiffChildrenProps {
   children?: React.ReactNode;
 }
 
-export const DIFF_COLOR_REMOVED = '#ffeef0';
-export const DIFF_COLOR_ADDED = '#e6ffedff';
-export const DIFF_COLOR_INFO = 'rgba(0, 0, 0, 0.3)';
-
 const Pre = styled.div`
   white-space: pre-wrap;
   word-wrap: normal;
   font-family: monospace;
+  color: ${Theme.text};
 `;
 
 export const Removed = styled(Pre)`
-  background-color: ${DIFF_COLOR_REMOVED};
+  background-color: ${Theme.errorSurface};
+  color: ${Theme.errorText};
 `;
 
 export const Added = styled(Pre)`
-  background-color: ${DIFF_COLOR_ADDED};
+  background-color: ${Theme.successSurface};
+  color: ${Theme.accent};
 `;
 
 const Info = styled(Pre)`
-  color: ${DIFF_COLOR_INFO};
+  color: ${Theme.textMuted};
 `;
 
 const ResultDiff = ({children: diffString}: ResultDiffProps) => {
