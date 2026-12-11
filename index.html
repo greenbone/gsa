@@ -4,6 +4,42 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const storedScheme = window.localStorage.getItem(
+          'mantine-color-scheme-value',
+        );
+        const scheme =
+          storedScheme === 'light' ||
+          storedScheme === 'dark' ||
+          storedScheme === 'auto'
+            ? storedScheme
+            : 'light';
+        const computedScheme =
+          scheme === 'auto'
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : scheme;
+        document.documentElement.setAttribute(
+          'data-mantine-color-scheme',
+          computedScheme,
+        );
+      } catch {}
+    </script>
+    <style>
+      html[data-mantine-color-scheme='dark'],
+      html[data-mantine-color-scheme='dark'] body {
+        background-color: #171717;
+        color-scheme: dark;
+      }
+
+      html:not([data-mantine-color-scheme='dark']),
+      html:not([data-mantine-color-scheme='dark']) body {
+        background-color: #fff;
+        color-scheme: light;
+      }
+    </style>
     <title>OPENVAS</title>
     <script type="text/javascript" src="/config.js"></script>
   </head>
