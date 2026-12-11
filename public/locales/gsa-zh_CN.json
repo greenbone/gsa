@@ -1942,6 +1942,7 @@
   "Save the credential or enter the bind password to test changed settings.": "",
   "Scan": "扫描",
   "Scan Agent Groups": "扫描代理组",
+  "Scan Cluster Scanner": "",
   "Scan config": "",
   "Scan Config": "扫描配置",
   "Scan Config: {{name}}": "扫描配置: {{name}}",
