@@ -87,11 +87,11 @@ export type DataDisplayProps<
 const log = logger.getLogger('web.components.dashboard.display.DataDisplay');
 
 const Download = styled.a`
-  color: ${Theme.black};
+  color: ${Theme.text};
   text-decoration: none;
   display: none;
   &:link {
-    color: ${Theme.black};
+    color: ${Theme.text};
     text-decoration: none;
   }
   &:hover {
@@ -102,7 +102,7 @@ const Download = styled.a`
 
 const FilterString = styled.div`
   font-size: 10px;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   padding: 5px;
   overflow: hidden;
 `;
@@ -118,7 +118,7 @@ const IconBar = styled.div`
   position: absolute;
   right: 0;
   z-index: ${Theme.Layers.higher};
-  background: ${Theme.lightGray};
+  background: ${Theme.surfaceHover};
   opacity: 0;
   transition: opacity 500ms;
 `;
@@ -147,12 +147,20 @@ const createSvgUrl = (
   width: number,
   svg: SVGSVGElement | null,
 ) => {
+  const trendColor = svg?.ownerDocument.defaultView
+    ?.getComputedStyle(svg)
+    .getPropertyValue('--gsa-chart-trend')
+    .trim();
+  const trendStyle = trendColor
+    ? `<style>:root { --gsa-chart-trend: ${trendColor}; }</style>`
+    : '';
   const svgData = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN"
      "http://www.w3.org/TR/SVG/DTD/svg10.dtd">
       <svg
        xmlns="http://www.w3.org/2000/svg"
        xmlns:xlink="http://www.w3.org/1999/xlink"
        viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+        ${trendStyle}
         ${svg ? svg.innerHTML : ''}
       </svg>`;
 

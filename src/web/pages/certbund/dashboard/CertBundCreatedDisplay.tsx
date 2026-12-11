@@ -28,13 +28,13 @@ export const CertBundCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total CERT-Bund Advisories')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total CERT-Bund Advs'),
         }}
         yAxisLabel={_('# of created CERT-Bund Advisories')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created CERT-Bund Advs'),
         }}
       />

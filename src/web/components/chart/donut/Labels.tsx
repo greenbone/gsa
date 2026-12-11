@@ -120,7 +120,7 @@ const Labels = <TData extends LabelData = LabelData>({
                 />
                 <Label
                   ref={targetRef as React.Ref<SVGElement>}
-                  fill={isDimmed ? Theme.lightGray : Theme.darkGray}
+                  fill={isDimmed ? Theme.textMuted : Theme.textSubtle}
                   fontFamily="Verdana, sans-serif"
                   fontSize="11px"
                   fontWeight="bold"
