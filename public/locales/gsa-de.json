@@ -1942,6 +1942,7 @@
   "Save the credential or enter the bind password to test changed settings.": "Speichern Sie die Anmeldedaten oder geben Sie das Bind-Passwort ein, um die geänderten Einstellungen zu testen.",
   "Scan": "Scan",
   "Scan Agent Groups": "Agent-Gruppen scannen",
+  "Scan Cluster Scanner": "Scan-Cluster-Scanner",
   "Scan config": "Scan-Konfiguration",
   "Scan Config": "Scan-Konfiguration",
   "Scan Config: {{name}}": "Scan-Konfiguration: {{name}}",

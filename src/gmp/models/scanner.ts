@@ -230,6 +230,10 @@ export const SCANNER_TYPE_DEFINITIONS = {
     value: '11',
     name: _l('Web Application Scanner'),
   },
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE: {
+    value: '12',
+    name: _l('Scan Cluster Scanner'),
+  },
 } as const;
 
 // Extract individual constants
@@ -250,6 +254,8 @@ export const CONTAINER_IMAGE_SCANNER_TYPE =
   SCANNER_TYPE_DEFINITIONS.CONTAINER_IMAGE_SCANNER_TYPE.value;
 export const WEB_APPLICATION_SCANNER_TYPE =
   SCANNER_TYPE_DEFINITIONS.WEB_APPLICATION_SCANNER_TYPE.value;
+export const SCAN_CLUSTER_OPENVASD_SCANNER_TYPE =
+  SCANNER_TYPE_DEFINITIONS.SCAN_CLUSTER_OPENVASD_SCANNER_TYPE.value;
 
 // Mapping of scanner types to their display names (automatically generated)
 export const SCANNER_TYPE_NAMES = Object.fromEntries(
@@ -476,9 +482,16 @@ class Scanner extends Model {
     return ret;
   }
 
+  isBuiltin() {
+    return (
+      this.scannerType === CVE_SCANNER_TYPE ||
+      this.scannerType === SCAN_CLUSTER_OPENVASD_SCANNER_TYPE
+    );
+  }
+
   isCloneable() {
     return (
-      this.scannerType !== CVE_SCANNER_TYPE &&
+      !this.isBuiltin() &&
       this.scannerType !== OPENVASD_SCANNER_TYPE &&
       this.scannerType !== AGENT_CONTROLLER_SCANNER_TYPE &&
       this.scannerType !== AGENT_CONTROLLER_SENSOR_SCANNER_TYPE
@@ -488,7 +501,7 @@ class Scanner extends Model {
   isWritable() {
     return (
       super.isWritable() &&
-      this.scannerType !== CVE_SCANNER_TYPE &&
+      !this.isBuiltin() &&
       this.scannerType !== OPENVASD_SCANNER_TYPE
     );
   }
