@@ -109,9 +109,9 @@ const cloneSchedule = (d: ScheduleData, start: GmpDate, _: TranslateFunc) => {
 const StrokeGradient = () => (
   <defs>
     <linearGradient id={STROKE_GRADIENT_ID} x1="0%" x2="100%" y1="0%" y2="0%">
-      <stop offset="0%" stopColor={Theme.darkGreen} stopOpacity="1.0" />
-      <stop offset="25%" stopColor={Theme.darkGreen} stopOpacity="1.0" />
-      <stop offset="100%" stopColor={Theme.darkGreen} stopOpacity="0.1" />
+      <stop offset="0%" stopColor={Theme.accent} stopOpacity="1.0" />
+      <stop offset="25%" stopColor={Theme.accent} stopOpacity="1.0" />
+      <stop offset="100%" stopColor={Theme.accent} stopOpacity="0.1" />
     </linearGradient>
   </defs>
 );
@@ -123,9 +123,9 @@ const FILL_GRADIENT_ID = 'green_fill_gradient';
 const FillGradient = () => (
   <defs>
     <linearGradient id={FILL_GRADIENT_ID} x1="0%" x2="100%" y1="0%" y2="0%">
-      <stop offset="0%" stopColor={Theme.lightGreen} stopOpacity="1.0" />
-      <stop offset="25%" stopColor={Theme.lightGreen} stopOpacity="1.0" />
-      <stop offset="100%" stopColor={Theme.lightGreen} stopOpacity="0.1" />
+      <stop offset="0%" stopColor={Theme.successSurface} stopOpacity="1.0" />
+      <stop offset="25%" stopColor={Theme.successSurface} stopOpacity="1.0" />
+      <stop offset="100%" stopColor={Theme.successSurface} stopOpacity="0.1" />
     </linearGradient>
   </defs>
 );
@@ -153,9 +153,9 @@ const Triangle = ({
           ref={targetRef as React.Ref<SVGPathElement>}
           d={String(d)}
           data-testid="schedule-future-run"
-          fill={Theme.darkGreen}
+          fill={Theme.accent}
           opacity="0.5"
-          stroke={Theme.darkGreen}
+          stroke={Theme.accent}
           onMouseEnter={show}
           onMouseLeave={hide}
         />
@@ -251,7 +251,7 @@ const ScheduleChart = ({
               {yAxisLabel && (
                 <text
                   className="axis-label"
-                  fill={Theme.darkGray}
+                  fill={Theme.textSubtle}
                   fontFamily={Theme.Font.default}
                   fontSize={10}
                   textAnchor="start"
@@ -301,7 +301,9 @@ const ScheduleChart = ({
                       <rect
                         ref={targetRef as React.Ref<SVGRectElement>}
                         data-testid={`schedule-bar-${index}`}
-                        fill={hasDuration ? Theme.lightGreen : fillGradientUrl}
+                        fill={
+                          hasDuration ? Theme.successSurface : fillGradientUrl
+                        }
                         height={bandwidth}
                         opacity={
                           isDefined(hoveredScheduleIndex) &&
@@ -311,9 +313,7 @@ const ScheduleChart = ({
                         }
                         rx="4"
                         ry="4"
-                        stroke={
-                          hasDuration ? Theme.darkGreen : strokeGradientUrl
-                        }
+                        stroke={hasDuration ? Theme.accent : strokeGradientUrl}
                         style={{transition: HOVER_TRANSITION}}
                         width={rwidth}
                         x={startX}

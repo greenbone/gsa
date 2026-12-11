@@ -26,13 +26,13 @@ export const DfnCertsCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total DFN-CERT Advs')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total DFN-CERT Advs'),
         }}
         yAxisLabel={_('# of created DFN-CERT Advs')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created DFN-CERT Advs'),
         }}
       />
