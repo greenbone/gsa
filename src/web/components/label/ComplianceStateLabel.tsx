@@ -10,7 +10,7 @@ import Theme from 'web/utils/theme';
 const YesLabel = createLabel(
   Theme.complianceYes,
   Theme.complianceYes,
-  Theme.white,
+  Theme.black,
   'compliance-state-yes',
   _l('Yes'),
 );
@@ -26,7 +26,7 @@ const NoLabel = createLabel(
 const IncompleteLabel = createLabel(
   Theme.complianceIncomplete,
   Theme.complianceIncomplete,
-  Theme.white,
+  Theme.black,
   'compliance-state-incomplete',
   _l('Incomplete'),
 );
@@ -34,7 +34,7 @@ const IncompleteLabel = createLabel(
 const UndefinedLabel = createLabel(
   Theme.complianceUndefined,
   Theme.complianceUndefined,
-  Theme.white,
+  Theme.black,
   'compliance-state-undefined',
   _l('Undefined'),
 );

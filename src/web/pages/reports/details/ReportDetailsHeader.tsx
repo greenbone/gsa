@@ -46,7 +46,7 @@ const IconTile = styled.div`
   place-items: center;
   border: 0;
   border-radius: 6px;
-  background: ${Theme.dialogGray};
+  background: ${Theme.surfaceSubtle};
 
   svg {
     max-width: 50px;
@@ -60,7 +60,7 @@ const TitleBlock = styled.div`
 
 const Title = styled.h2`
   margin: 0;
-  color: ${Theme.black};
+  color: ${Theme.text};
   font-size: 24px;
   line-height: 24px;
 `;
@@ -72,7 +72,7 @@ const StatusWithDetail = styled.div`
 `;
 
 const ScannerContact = styled.span`
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   font-size: 11px;
 `;
 
@@ -83,10 +83,10 @@ const Timestamp = styled.div`
   height: 24px;
   align-items: center;
   padding: 0 7px;
-  border: 1px solid ${Theme.lightGray};
+  border: 1px solid ${Theme.border};
   border-radius: 5px;
-  color: ${Theme.darkGray};
-  background: ${Theme.white};
+  color: ${Theme.textSubtle};
+  background: ${Theme.surface};
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;

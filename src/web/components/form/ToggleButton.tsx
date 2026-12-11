@@ -34,14 +34,14 @@ const Styled = styled.div<StyledProps>`
     let color;
     let backgroundColor;
     if (disabled) {
-      backgroundColor = Theme.lightGray;
-      color = Theme.mediumGray;
+      backgroundColor = Theme.surfaceHover;
+      color = Theme.textMuted;
     } else if (checked) {
-      backgroundColor = Theme.lightGreen;
-      color = Theme.white;
+      backgroundColor = Theme.successSurface;
+      color = Theme.accent;
     } else {
-      backgroundColor = Theme.lightGray;
-      color = Theme.darkGray;
+      backgroundColor = Theme.surfaceHover;
+      color = Theme.textSubtle;
     }
     return {
       backgroundColor,
