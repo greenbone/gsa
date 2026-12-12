@@ -15,6 +15,8 @@ import CapabilitiesContext from 'web/components/provider/CapabilitiesProvider';
 import FeaturesContext from 'web/components/provider/FeaturesProvider';
 import GmpContext from 'web/components/provider/GmpProvider';
 import {LanguageContext} from 'web/components/provider/LanguageProvider';
+import {DEFAULT_THEME_ID} from 'web/themes/palettes';
+import {ThemeStateProvider} from 'web/themes/ThemeStateContext';
 
 export const Main = ({children}: {children: React.ReactNode}) => {
   return (
@@ -58,10 +60,14 @@ export const Main = ({children}: {children: React.ReactNode}) => {
         },
       }}
     >
-      <Notifications position="top-right" transitionDuration={0} />
-      <StyleSheetManager enableVendorPrefixes>
-        <div data-testid="main-container">{children}</div>
-      </StyleSheetManager>
+      <ThemeStateProvider
+        initialState={{version: 1, activeId: DEFAULT_THEME_ID, custom: []}}
+      >
+        <Notifications position="top-right" transitionDuration={0} />
+        <StyleSheetManager enableVendorPrefixes>
+          <div data-testid="main-container">{children}</div>
+        </StyleSheetManager>
+      </ThemeStateProvider>
     </MantineProvider>
   );
 };

@@ -22,7 +22,11 @@ describe('ComplianceBar tests', () => {
       render(<ComplianceBar compliance={compliance} />);
       const progressBar = screen.getByTestId('progressbar-box');
       expect(progressBar).toBeInTheDocument();
-      expect(progressBar.textContent).toBe(expectedText);
+      expect(
+        screen.getByText(expectedText, {
+          selector: ':not([aria-hidden="true"])',
+        }),
+      ).toBeInTheDocument();
     },
   );
 

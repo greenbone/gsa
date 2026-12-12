@@ -96,7 +96,9 @@ describe('Report Closed CVEs Tab tests', () => {
     // Get severity bars and verify row data (sorted ascending with sort-reverse filter)
     const bars = screen.getAllByTestId('progressbar-box');
     const barTitles = bars.map(bar => bar.getAttribute('title'));
-    const barTexts = bars.map(bar => bar.textContent ?? '');
+    const barTexts = bars.map(
+      bar => bar.querySelector(':scope > div:last-child')?.textContent ?? '',
+    );
     expect(barTitles).toContain('Medium');
     expect(barTitles).toContain('Critical');
     expect(barTexts).toContain('5.0 (Medium)');

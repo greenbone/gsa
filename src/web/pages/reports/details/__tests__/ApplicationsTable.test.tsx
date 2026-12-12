@@ -109,7 +109,7 @@ describe('ApplicationsTable', () => {
     screen.getByText('Apache HTTP Server');
     screen.getByText('10');
     screen.getByText('250');
-    screen.getByText(/9\.8/);
+    screen.getByText(/9\.8/, {selector: ':not([aria-hidden="true"])'});
   });
 
   test('should render application name as DetailsLink pointing to CPE', () => {

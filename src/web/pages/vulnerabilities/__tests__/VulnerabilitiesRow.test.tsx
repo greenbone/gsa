@@ -100,7 +100,7 @@ describe('VulnerabilitiesTableRow tests', () => {
       gmp: createGmp(),
     });
     render(<VulnerabilitiesTableRow entity={vuln} />);
-    screen.getByText(/8\.5/);
+    screen.getByText(/8\.5/, {selector: ':not([aria-hidden="true"])'});
   });
 
   test('should render QoD value', () => {

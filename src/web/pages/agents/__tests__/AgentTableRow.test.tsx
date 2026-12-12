@@ -67,7 +67,7 @@ describe('AgentTableRow tests', () => {
         screen.getByRole('img', {
           name: `Operating system support status: ${status}`,
         }),
-      ).toHaveStyle({backgroundColor: Theme.severityWarnYellow});
+      ).toHaveBackgroundColor(Theme.severityWarnYellow);
     },
   );
 
@@ -131,7 +131,7 @@ describe('AgentTableRow tests', () => {
       'title',
       'No OS CPE was reported.\nOperating system support status is unknown.',
     );
-    expect(status).toHaveStyle({backgroundColor: Theme.severityWarnYellow});
+    expect(status).toHaveBackgroundColor(Theme.severityWarnYellow);
   });
 
   test('should retain the CPE when explaining unknown support status', () => {

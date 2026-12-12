@@ -210,9 +210,9 @@ describe('OperatingSystemsTable', () => {
 
     // Should render compliance bars, not severity bars
 
-    screen.getByText('No');
+    screen.getByText('No', {selector: ':not([aria-hidden="true"])'});
 
-    screen.getByText('Incomplete');
+    screen.getByText('Incomplete', {selector: ':not([aria-hidden="true"])'});
   });
 
   test('should handle sorting by operating system column', async () => {

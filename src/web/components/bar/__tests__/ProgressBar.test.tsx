@@ -9,6 +9,59 @@ import ProgressBar from 'web/components/bar/ProgressBar';
 import Theme from 'web/utils/theme';
 
 describe('ProgressBar tests', () => {
+  test.each([
+    ['warn', Theme.progressTextWarn],
+    ['error', Theme.progressTextError],
+    ['low', Theme.progressTextLow],
+    ['new', Theme.progressTextNew],
+    ['run', Theme.progressTextRun],
+    ['log', Theme.progressTextLog],
+    ['custom', Theme.white],
+  ])('should render clipped text for %s', (background, color) => {
+    render(
+      <ProgressBar background={background} progress="40">
+        Label
+      </ProgressBar>,
+    );
+    const labels = screen.getAllByText('Label');
+    const track = screen.getByText('Label', {selector: '[aria-hidden="true"]'});
+    const fill = screen.getByText('Label', {
+      selector: ':not([aria-hidden="true"])',
+    });
+    expect(labels).toHaveLength(2);
+    expect(track).toHaveColor(Theme.progressTextTrack);
+    track.style.setProperty('--gsa-progressTextTrack', 'blue');
+    expect(track).toHaveColor('blue');
+    expect(track).not.toHaveAttribute('data-testid');
+    expect(fill).toHaveColor(color);
+    expect(fill).toHaveComputedStyle('clip-path', 'inset(0px 60% 0px 0px)');
+    fill.style.setProperty(color.slice(4, color.indexOf(',')), 'red');
+    expect(fill).toHaveColor('red');
+  });
+
+  test('should allow overriding the filled text color', () => {
+    render(
+      <ProgressBar background="warn" progress="50" textColor="red">
+        Label
+      </ProgressBar>,
+    );
+    const fill = screen.getByText('Label', {
+      selector: ':not([aria-hidden="true"])',
+    });
+    expect(fill).toHaveColor('red');
+  });
+
+  test('should expose child test ids only on the fill layer', () => {
+    render(
+      <ProgressBar progress="50">
+        <span data-testid="label">Label</span>
+      </ProgressBar>,
+    );
+    expect(screen.getByTestId('label').parentElement).not.toHaveAttribute(
+      'aria-hidden',
+    );
+  });
+
   test('should render', () => {
     const {element} = render(
       <ProgressBar background="low" progress="10" title="Progress" />,
@@ -113,6 +166,6 @@ describe('ProgressBar tests', () => {
   test('should render gray box background by default', () => {
     render(<ProgressBar background="run" progress="10" title="Progress" />);
     const progressbarBox = screen.getByTestId('progressbar-box');
-    expect(progressbarBox).toHaveBackgroundColor(Theme.darkGray);
+    expect(progressbarBox).toHaveBackgroundColor(Theme.progressTrack);
   });
 });

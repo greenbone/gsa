@@ -57,7 +57,10 @@ export const ReportExportActivity = () => {
           type="button"
           onClick={() => changeActivityOpen(!activityOpen)}
         >
-          <DownloadIcon color={Theme.white} />
+          <DownloadIcon
+            // The app header stays dark in every theme.
+            color="#fff"
+          />
           <ActivityDot $state={indicatorState} />
         </ActivityTrigger>
       </Popover.Target>

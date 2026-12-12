@@ -13,6 +13,7 @@ import {
   _NA,
   LOG,
   MEDIUM,
+  LOW,
   HIGH,
   CRITICAL,
   translateRiskFactor,
@@ -25,6 +26,15 @@ interface SeverityBarProps {
   severity?: number | string;
   toolTip?: string;
 }
+
+// Bars keep white fallbacks; labels use black for Medium.
+const SEVERITY_BAR_TEXT = {
+  critical: 'var(--gsa-severityTextCritical, #fff)',
+  high: 'var(--gsa-severityTextHigh, #fff)',
+  medium: 'var(--gsa-severityTextMedium, #fff)',
+  low: 'var(--gsa-severityTextLow, #fff)',
+  log: 'var(--gsa-severityTextLog, #fff)',
+};
 
 const SeverityBar = ({severity, toolTip}: SeverityBarProps) => {
   const gmp = useGmp();
@@ -54,22 +64,35 @@ const SeverityBar = ({severity, toolTip}: SeverityBarProps) => {
   }
 
   let background: string;
+  let textColor: string | undefined;
   if (threat === LOG) {
     background = Theme.severityClassLog;
+    textColor = SEVERITY_BAR_TEXT.log;
   } else if (threat === MEDIUM) {
     background = Theme.severityClassMedium;
+    textColor = SEVERITY_BAR_TEXT.medium;
   } else if (threat === HIGH) {
     background = Theme.severityClassHigh;
+    textColor = SEVERITY_BAR_TEXT.high;
   } else if (threat === CRITICAL) {
     background = Theme.severityClassCritical;
+    textColor = SEVERITY_BAR_TEXT.critical;
   } else {
     background = Theme.severityClassLow;
+    if (threat === LOW) {
+      textColor = SEVERITY_BAR_TEXT.low;
+    }
   }
 
   const toolTipText = isDefined(toolTip) ? toolTip : title;
 
   return (
-    <ProgressBar background={background} progress={fill} title={toolTipText}>
+    <ProgressBar
+      background={background}
+      progress={fill}
+      textColor={textColor}
+      title={toolTipText}
+    >
       {text}
     </ProgressBar>
   );
