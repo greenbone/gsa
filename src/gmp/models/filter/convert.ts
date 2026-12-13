@@ -116,12 +116,14 @@ const convert = (
   const normalizedValue: ConvertValue =
     typeof value === 'boolean' ? parseYesNo(value) : value;
 
-  let converter = isDefined(keyword) ? KEYWORD_CONVERTERS[keyword] : undefined;
-
-  if (!isDefined(converter)) {
-    converter = isDefined(normalizedValue)
-      ? VALUE_CONVERTERS[normalizedValue]
-      : undefined;
+  let converter: ConvertFunc | undefined;
+  if (isDefined(keyword) && Object.hasOwn(KEYWORD_CONVERTERS, keyword)) {
+    converter = KEYWORD_CONVERTERS[keyword];
+  } else if (
+    isDefined(normalizedValue) &&
+    Object.hasOwn(VALUE_CONVERTERS, normalizedValue)
+  ) {
+    converter = VALUE_CONVERTERS[normalizedValue];
   }
 
   if (isDefined(converter)) {
