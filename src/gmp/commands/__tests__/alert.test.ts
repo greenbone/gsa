@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing, onTestFinished} from '@gsa/testing';
 import AlertCommand from 'gmp/commands/alert';
 import {
   createActionResultResponse,
@@ -11,10 +11,12 @@ import {
   createHttp,
   createResponse,
 } from 'gmp/commands/testing';
+import logger from 'gmp/log';
 import {
   CONDITION_TYPE_ALWAYS,
   EVENT_TYPE_NEW_SECINFO,
   METHOD_TYPE_EMAIL,
+  METHOD_TYPE_SNMP,
 } from 'gmp/models/alert';
 import {YES_VALUE} from 'gmp/parser';
 
@@ -154,6 +156,42 @@ describe('AlertCommand tests', () => {
     const {data} = resp;
     expect(data.id).toEqual('foo');
   });
+
+  test.each([
+    ['create', 'Creating new alert', {method: METHOD_TYPE_SNMP}],
+    ['save', 'Saving alert', {id: 'alert-id', method: METHOD_TYPE_SNMP}],
+  ] as const)(
+    'keeps method settings out of the %s debug log',
+    async (operation, message, metadata) => {
+      const debug = testing.spyOn(
+        logger.getLogger('gmp.commands.alert'),
+        'debug',
+      );
+      onTestFinished(() => {
+        debug.mockRestore();
+      });
+      const fakeHttp = createHttp(createActionResultResponse());
+      const cmd = new AlertCommand(fakeHttp);
+
+      await cmd[operation]({
+        id: 'alert-id',
+        name: 'SNMP alert',
+        active: true,
+        event: EVENT_TYPE_NEW_SECINFO,
+        condition: CONDITION_TYPE_ALWAYS,
+        filter_id: 'filter-id',
+        method: METHOD_TYPE_SNMP,
+        method_data_snmp_community: 'test-community',
+      });
+
+      expect(debug).toHaveBeenCalledWith(message, metadata);
+      expect(fakeHttp.request).toHaveBeenCalledWith('post', {
+        data: expect.objectContaining({
+          'method_data:snmp_community': 'test-community',
+        }),
+      });
+    },
+  );
 
   test('should save alert report format and config selections', async () => {
     const response = createActionResultResponse();
