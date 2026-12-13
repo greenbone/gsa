@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing} from '@gsa/testing';
 import {
   createResponse,
   createHttp,
@@ -16,6 +16,7 @@ import UserCommand, {
   saveDefaultFilterSettingId,
   transformSettingName,
 } from 'gmp/commands/user';
+import logger from 'gmp/log';
 import {
   AUTH_METHOD_LDAP,
   AUTH_METHOD_NEW_PASSWORD,
@@ -251,6 +252,33 @@ describe('UserCommand user lifecycle actions', () => {
           old_login: userData.oldName,
         }),
       });
+    },
+  );
+
+  test.each(['create', 'save'] as const)(
+    'does not log the password when calling %s',
+    async operation => {
+      const fakeHttp = createHttp(createActionResultResponse());
+      const cmd = new UserCommand(fakeHttp);
+      const debug = testing.spyOn(
+        logger.getLogger('gmp.commands.users'),
+        'debug',
+      );
+
+      try {
+        await cmd[operation]({id: 'user-id', ...userData});
+
+        expect(debug).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.objectContaining({login: userData.name}),
+        );
+        expect(debug.mock.calls[0][1]).not.toHaveProperty('password');
+        expect(fakeHttp.request).toHaveBeenCalledWith('post', {
+          data: expect.objectContaining({password: userData.password}),
+        });
+      } finally {
+        debug.mockRestore();
+      }
     },
   );
 
