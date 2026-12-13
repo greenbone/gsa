@@ -5,9 +5,37 @@
 
 import {describe, test, expect} from '@gsa/testing';
 import {isDate} from 'gmp/models/date';
-import ReportFormat from 'gmp/models/report-format';
+import ReportFormat, {Param} from 'gmp/models/report-format';
 import {testModel} from 'gmp/models/testing';
 import {NO_VALUE, YES_VALUE} from 'gmp/parser';
+
+describe('Report format multi-selection parameters', () => {
+  test('parses encoded selections and accepts an array of defaults', () => {
+    const param = new Param({
+      type: 'multi_selection',
+      value: {__text: '["second"]', _using_default: '0'},
+      default: ['first'],
+    });
+
+    expect(param.value).toEqual(['second']);
+    expect(param.default).toEqual(['first']);
+    expect(param.valueUsingDefault).toBe(false);
+  });
+
+  test.each([undefined, '', '["first"', '"first"', '["first", 2]'])(
+    'uses an empty selection for unsupported input %s',
+    input => {
+      const param = new Param({
+        type: 'multi_selection',
+        value: input,
+        default: input,
+      });
+
+      expect(param.value).toEqual([]);
+      expect(param.default).toEqual([]);
+    },
+  );
+});
 
 describe('ReportFormat model tests', () => {
   testModel(ReportFormat, 'reportformat', {testIsActive: false});
