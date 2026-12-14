@@ -4,7 +4,7 @@
  */
 
 import {useEffect} from 'react';
-import {useNavigate, useParams} from 'react-router';
+import {matchPath, useLocation, useNavigate} from 'react-router';
 import {isDefined} from 'gmp/utils/identity';
 import SeverityBar from 'web/components/bar/SeverityBar';
 import DateTime from 'web/components/date/DateTime';
@@ -38,6 +38,7 @@ import useGetCpe from 'web/hooks/use-query/cpe';
 import useTranslation from 'web/hooks/useTranslation';
 import CpeDetailsPageToolBarIcons from 'web/pages/cpes/CpeDetailsPageToolBarIcons';
 import CpeDetails from 'web/pages/cpes/Details';
+import {ROUTES} from 'web/route-paths';
 import PropTypes from 'web/utils/prop-types';
 
 const CpeEntityInfo = ({entity}) => {
@@ -134,10 +135,24 @@ Details.propTypes = {
   links: PropTypes.bool,
 };
 
+const getCpeRouteId = (pathname: string) => {
+  // Read the original segment to preserve percent escapes in the CPE ID.
+  const routeId = matchPath(ROUTES.cpe.path, pathname)?.params.id;
+  if (!routeId) {
+    return undefined;
+  }
+
+  try {
+    return decodeURIComponent(routeId);
+  } catch {
+    return undefined;
+  }
+};
+
 const CpeDetailsPage = () => {
   const [_] = useTranslation();
-  const {id: routeId} = useParams();
-  const id = routeId ? decodeURIComponent(routeId) : undefined;
+  const {pathname} = useLocation();
+  const id = getCpeRouteId(pathname);
   const navigate = useNavigate();
   const {dialogNotification, showError} = useDialogNotification();
   const {downloadComponent, download: handleDownload} = useDownload();
@@ -153,7 +168,7 @@ const CpeDetailsPage = () => {
     }
   }, [candidateFilter, navigate]);
 
-  const entityError = error
+  const queryError = error
     ? {
         status:
           'status' in error && typeof error.status === 'number'
@@ -162,6 +177,7 @@ const CpeDetailsPage = () => {
         message: error.message,
       }
     : undefined;
+  const entityError = id ? queryError : {status: 404, message: ''};
   const onChanged = () => {
     void refetch();
   };
