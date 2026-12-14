@@ -1,8 +1,12 @@
+import {ColorSchemeScript} from '@mantine/core';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {defineConfig} from 'vite';
 import checker from 'vite-plugin-checker';
 import svgrPlugin from 'vite-plugin-svgr';
+import {DEFAULT_COLOR_SCHEME} from './src/web/utils/color-scheme.ts';
 
 const projectRootDir = import.meta.dirname;
 
@@ -15,6 +19,18 @@ export default defineConfig({
     vi: {},
   },
   plugins: [
+    {
+      name: 'gsa-color-scheme-script',
+      transformIndexHtml(html) {
+        return html.replace('<!-- color-scheme-script -->', () =>
+          renderToStaticMarkup(
+            createElement(ColorSchemeScript, {
+              defaultColorScheme: DEFAULT_COLOR_SCHEME,
+            }),
+          ),
+        );
+      },
+    },
     react({include: /\.(mdx|js|jsx|ts|tsx)$/}),
     checker({
       typescript: {
