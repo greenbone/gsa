@@ -34,6 +34,7 @@ import useGmp from 'web/hooks/useGmp';
 import useShallowEqualSelector from 'web/hooks/useShallowEqualSelector';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
+import Theme from 'web/utils/theme';
 import {
   type Duration,
   getDurationInSeconds,
@@ -121,7 +122,7 @@ const Selector = styled(ClickableSelectorBase)<SelectorProps>`
   ${props => {
     if (props.value !== props.$duration) {
       return {
-        color: 'blue',
+        color: Theme.accent,
         textDecoration: 'underline',
         cursor: 'pointer',
       };
