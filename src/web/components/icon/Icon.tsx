@@ -5,7 +5,7 @@
 
 import {useState, useEffect, useRef, useCallback} from 'react';
 import 'whatwg-fetch';
-import styled, {css} from 'styled-components';
+import styled from 'styled-components';
 import {isDefined} from 'gmp/utils/identity';
 import useIconSize from 'web/hooks/useIconSize';
 import {getImageURL} from 'web/utils/image-url';
@@ -51,24 +51,6 @@ const StyledIcon = styled.span<StyledIconProps>`
 `;
 
 const StyledDiv = styled.div<StyledDivProps>`
-  ${props =>
-    props.$active !== false &&
-    css`
-      @media screen {
-        :root[data-mantine-color-scheme='dark']
-          &
-          svg
-          :is(
-            [fill='#000'],
-            [fill='#000000'],
-            [fill='#171717'],
-            [fill='black']
-          ) {
-          fill: currentColor;
-        }
-      }
-    `}
-
   & svg path {
     fill: ${props => {
       const {$active = true} = props;
