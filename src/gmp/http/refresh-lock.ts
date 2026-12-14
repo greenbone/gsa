@@ -10,16 +10,18 @@ const storeName = 'refresh';
  * where Web Locks are unavailable, including remote HTTP installations.
  */
 export const runWithRefreshLock = async (refresh: () => Promise<void>) => {
-  const database = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = globalThis.indexedDB.open('gsa-token-refresh', 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(storeName);
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-
+  let database: IDBDatabase | undefined;
+  let refreshStarted = false;
   try {
+    database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = globalThis.indexedDB.open('gsa-token-refresh', 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(storeName);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
     const transaction = database.transaction(storeName, 'readwrite');
     const store = transaction.objectStore(storeName);
     const transactionDone = new Promise<void>((resolve, reject) => {
@@ -40,13 +42,22 @@ export const runWithRefreshLock = async (refresh: () => Promise<void>) => {
         keepAlive();
       };
     })
-      .then(refresh)
+      .then(() => {
+        refreshStarted = true;
+        return refresh();
+      })
       .finally(() => {
         finished = true;
       });
 
     await Promise.all([operation, transactionDone]);
+  } catch (error) {
+    // A started request may already have consumed the refresh token.
+    if (refreshStarted) {
+      throw error;
+    }
+    return refresh();
   } finally {
-    database.close();
+    database?.close();
   }
 };
