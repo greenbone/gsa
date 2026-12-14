@@ -564,6 +564,7 @@
   "Could not load dashboard settings. Reason: {{error}}": "ダッシュボード設定を読み込めませんでした。理由: {{error}}",
   "Could not load install instructions": "インストール手順を読み込めませんでした",
   "Could not load the agent-control inventory module.": "エージェント制御のインベントリモジュールを読み込めませんでした。",
+  "Could not load the saved filter.": "",
   "Could not load this Active Directory credential. It may have been deleted, be inaccessible, or have a different type.": "このActive Directoryクレデンシャルを読み込めませんでした。削除されたか、アクセスできないか、種類が異なる可能性があります。",
   "Could not load this branch.": "この階層を読み込めませんでした。",
   "Could not resolve the selected OU/group. Your selection has been preserved.": "選択したOU/グループを解決できませんでした。選択内容は保持されています。",
