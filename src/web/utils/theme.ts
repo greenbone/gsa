@@ -224,6 +224,10 @@ export const darkColorVariables = Object.values(colorRoles)
   .map(([name, , dark]) => `--gsa-${name}: ${dark};`)
   .join('\n');
 
+export const lightColorVariables = new Map(
+  Object.values(colorRoles).map(([name, light]) => [`--gsa-${name}`, light]),
+);
+
 const roleColors = Object.fromEntries(
   Object.entries(colorRoles).map(([role, [name, light]]) => [
     role,
