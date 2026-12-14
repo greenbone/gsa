@@ -25,7 +25,7 @@ import DisplayContainer, {
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
 import useTranslation from 'web/hooks/useTranslation';
-import Theme from 'web/utils/theme';
+import Theme, {lightColorVariables} from 'web/utils/theme';
 
 export type DataRowFunc<TData> = (row: TData | undefined) => Array<ToString[]>;
 export type DataTitles = ToString[];
@@ -147,21 +147,30 @@ const createSvgUrl = (
   width: number,
   svg: SVGSVGElement | null,
 ) => {
-  const exportStyles = `<style>:root {
-    --gsa-chart-trend: rgba(7, 67, 32, 0.8);
-    --gsa-text-muted: #666666;
-    --gsa-text-subtle: #4C4C4C;
-    --gsa-chart-critical: #C12C30;
-  }</style>`;
-  const svgData = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN"
-     "http://www.w3.org/TR/SVG/DTD/svg10.dtd">
-      <svg
-       xmlns="http://www.w3.org/2000/svg"
-       xmlns:xlink="http://www.w3.org/1999/xlink"
-       viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
-        ${exportStyles}
-        ${svg ? svg.innerHTML : ''}
-      </svg>`;
+  const exportedSvg = svg
+    ? (svg.cloneNode(true) as SVGSVGElement)
+    : document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  exportedSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  exportedSvg.setAttribute('width', String(width));
+  exportedSvg.setAttribute('height', String(height));
+
+  const paintAttributes = ['fill', 'stroke', 'stop-color', 'color', 'style'];
+  for (const element of [exportedSvg, ...exportedSvg.querySelectorAll('*')]) {
+    for (const attribute of paintAttributes) {
+      const value = element.getAttribute(attribute);
+      if (value?.includes('var(--gsa-')) {
+        element.setAttribute(
+          attribute,
+          value.replace(
+            /var\((--gsa-[\w-]+)(?:,\s*(?:[^()]|\([^()]*\))*)?\)/g,
+            (reference, name: string) =>
+              lightColorVariables.get(name) ?? reference,
+          ),
+        );
+      }
+    }
+  }
+  const svgData = new XMLSerializer().serializeToString(exportedSvg);
 
   const svgBlob = new Blob([svgData], {type: 'image/svg+xml'});
   return URL.createObjectURL(svgBlob);
