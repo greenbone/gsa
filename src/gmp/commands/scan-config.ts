@@ -283,7 +283,7 @@ class ScanConfigCommand extends EntityCommand<ScanConfig, ScanConfigElement> {
       ? timeout
       : '';
 
-    log.debug('Saving scan config nvt', data);
+    log.debug('Saving scan config nvt', {id, oid});
     await this.httpPostWithTransform(data);
   }
 
