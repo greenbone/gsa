@@ -12,11 +12,17 @@ import {
   rendererWith,
   screen,
 } from 'web/testing';
+import {vi} from 'vitest';
 import date from 'gmp/models/date';
 import type Event from 'gmp/models/event';
 import Schedule from 'gmp/models/schedule';
 import {createSession} from 'gmp/testing';
 import ScheduleDialog from 'web/pages/schedules/ScheduleDialog';
+
+vi.mock('gmp/time-zones', () => ({
+  default: ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'],
+  DEFAULT_TIMEZONE: 'UTC',
+}));
 
 const checkElementVisibilityAndContent = (
   labelText,

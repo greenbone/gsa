@@ -8,7 +8,8 @@ import {describe, expect, test, testing} from '@gsa/testing';
 import {
   act,
   fireEvent,
-  rendererWith,
+  rendererWith as createRenderer,
+  type RendererOptions,
   screen,
   userEvent,
   waitFor,
@@ -39,6 +40,9 @@ import {
 import {createSession} from 'gmp/testing';
 import ActiveDirectoryPage from 'web/pages/active-directory/ActiveDirectoryPage';
 import DirectoryBrowser from 'web/pages/active-directory/DirectoryBrowser';
+
+const rendererWith = (options: RendererOptions = {}) =>
+  createRenderer({route: '/?filter=rows%3D5', ...options});
 
 const createCommand = (scenario: DirectoryFixtureScenario = 'base') => {
   const command = new ActiveDirectoryCommand(createDirectoryHttp(scenario));
@@ -240,7 +244,7 @@ describe('Active Directory selection UI', () => {
   test('browses containers only when enabled and keeps selected hosts when hidden', async () => {
     const command = createCommand();
     const onApply = testing.fn();
-    const {render} = rendererWith({
+    const {render} = createRenderer({
       capabilities: true,
       gmp: createGmp(command),
     });
