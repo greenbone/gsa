@@ -56,31 +56,31 @@ const transformHighResultsData = (
 ): TransformedTaskHighResultsData => {
   const {groups = []} = data;
 
-  return groups
-    .filter(group => {
-      const {text = {}} = group;
-      const {high_per_host = 0} = text;
-      return (parseFloat(high_per_host) ?? 0) > 0;
-    })
-    .map(group => {
-      const {text = {}, value: id} = group;
-      const {name} = text;
-      const high_per_host = parseFloat(text.high_per_host);
-      const severity = parseSeverity(text.severity) ?? NA_VALUE;
-      const riskFactor = resultSeverityRiskFactor(severity, severityRating);
-      const displaySeverity = isDefined(severity)
-        ? severityFormat(severity)
-        : String(_NA);
-      const displayHighHost = format(high_per_host);
-      return {
-        value: high_per_host,
+  return groups.flatMap(group => {
+    const {text = {}, value: id} = group;
+    const highPerHost = parseFloat(text.high_per_host);
+    if (!isDefined(highPerHost) || highPerHost <= 0) {
+      return [];
+    }
+
+    const {name} = text;
+    const severity = parseSeverity(text.severity) ?? NA_VALUE;
+    const riskFactor = resultSeverityRiskFactor(severity, severityRating);
+    const displaySeverity = isDefined(severity)
+      ? severityFormat(severity)
+      : String(_NA);
+    const displayHighHost = format(highPerHost);
+    return [
+      {
+        value: highPerHost,
         label: name,
         severity: displaySeverity,
         color: riskFactorColorScale(riskFactor),
         toolTip: `${name}: ${displayHighHost} (Severity ${displaySeverity})`,
         id,
-      } as TransformedTaskHighResultsDataItem;
-    });
+      } as TransformedTaskHighResultsDataItem,
+    ];
+  });
 };
 
 export const TasksHighResultsDisplay = createDisplay({
