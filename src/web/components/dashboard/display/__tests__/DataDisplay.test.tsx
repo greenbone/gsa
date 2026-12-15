@@ -259,7 +259,7 @@ describe('DataDisplay component tests', () => {
     ));
     const props = createProps({
       children: ({svgRef}) => (
-        <svg data-testid="live-chart" ref={svgRef}>
+        <svg ref={svgRef} data-testid="live-chart">
           <circle fill={Theme.chartCritical} stroke={Theme.chartTrend} />
           <path fill="url(#chart-gradient)" stroke="none" />
           <defs>
