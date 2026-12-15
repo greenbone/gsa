@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   getSelectItemElementsForSelect,
   screen,
@@ -13,6 +13,7 @@ import {
   fireEvent,
   wait,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Override from 'gmp/models/override';
@@ -22,6 +23,19 @@ import OverrideListPage from 'web/pages/overrides/OverrideListPage';
 import {entitiesLoadingActions} from 'web/store/entities/overrides';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/overrides/dashboard', async importOriginal => {
+  const dashboardModule =
+    await importOriginal<typeof import('web/pages/overrides/dashboard')>();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: (props: React.ComponentProps<typeof Dashboard>) =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const createOverride = (id: string, text: string) =>
   Override.fromElement({
@@ -130,7 +144,12 @@ const createGmp = ({
 });
 
 describe('OverrideListPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full OverrideListPage', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
 
     const {render, store} = rendererWith({

@@ -4,7 +4,7 @@
  */
 
 import {describe, test, expect, beforeEach} from '@gsa/testing';
-import {screen, fireEvent, rendererWith, wait} from 'web/testing';
+import {screen, fireEvent, rendererWith} from 'web/testing';
 import {Link} from 'react-router';
 import {SEVERITY_RATING_CVSS_3} from 'gmp/utils/severity';
 import CvssV4Calculator from 'web/pages/extras/cvssV4/CvssV4Calculator';
@@ -80,7 +80,7 @@ describe('CvssV4Calculator page tests', () => {
 
     const {element} = render(<CvssV4Calculator />);
 
-    await wait();
+    expect(await screen.findByDisplayValue(baseCVSSVector)).toBeInTheDocument();
 
     const vectorInput = element.querySelector('input[name="cvssVectorInput"]');
     const modifiedVectorInput =
@@ -91,9 +91,7 @@ describe('CvssV4Calculator page tests', () => {
       },
     });
 
-    await wait();
-
-    const spanElement = screen.getByText(modifiedVectorInput);
+    const spanElement = await screen.findByText(modifiedVectorInput);
     expect(spanElement).toBeVisible();
 
     const hiddenInput = element.querySelector(
