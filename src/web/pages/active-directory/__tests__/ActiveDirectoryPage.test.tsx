@@ -75,7 +75,10 @@ describe('Active Directory selection UI', () => {
       gmp: createGmp(command),
     });
     render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={onApply} />);
-    await screen.findByRole('button', {name: 'Expand Clients'});
+    const tree = within(
+      await screen.findByRole('region', {name: 'Directory objects'}),
+    );
+    await tree.findByRole('button', {name: 'Expand Clients'});
     const footer = within(screen.getByRole('group', {name: 'Selected hosts'}));
     const addHosts = footer.getByRole('button', {
       name: 'Add hosts to new target',
@@ -97,16 +100,16 @@ describe('Active Directory selection UI', () => {
     ).not.toBeInTheDocument();
     fireEvent.click(toggle);
     fireEvent.click(
-      await screen.findByRole('button', {name: 'Expand Computers'}),
+      await tree.findByRole('button', {name: 'Expand Computers'}),
     );
     fireEvent.click(
-      await screen.findByRole('button', {name: 'Expand Workstations'}),
+      await tree.findByRole('button', {name: 'Expand Workstations'}),
     );
     fireEvent.click(
-      await screen.findByRole('checkbox', {name: 'container-pc.domain.local'}),
+      await tree.findByRole('checkbox', {name: 'container-pc.domain.local'}),
     );
     fireEvent.click(toggle);
-    await screen.findByRole('button', {name: 'Expand Clients'});
+    await tree.findByRole('button', {name: 'Expand Clients'});
     expect(
       screen.queryByRole('button', {name: 'Expand Computers'}),
     ).not.toBeInTheDocument();
