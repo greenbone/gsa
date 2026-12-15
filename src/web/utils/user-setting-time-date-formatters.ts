@@ -8,6 +8,7 @@ import {
   shortDate,
   dateTimeWithTimeZone,
   dateTimeWithTimeZoneObject,
+  SYSTEM_DEFAULT,
   type DateInput,
   type DateTimeKey,
 } from 'gmp/locale/date';
@@ -24,6 +25,59 @@ const revisions: Record<FormatStorageKey, number> = {
   [TIME_FORMAT_STORAGE_KEY]: 0,
 };
 const preferenceListeners = new Set<() => void>();
+const formatKeys = [DATE_FORMAT_STORAGE_KEY, TIME_FORMAT_STORAGE_KEY] as const;
+const formats: Record<FormatStorageKey, DateTimeKey> = {
+  [DATE_FORMAT_STORAGE_KEY]: SYSTEM_DEFAULT,
+  [TIME_FORMAT_STORAGE_KEY]: SYSTEM_DEFAULT,
+};
+let activeUsername: string | undefined;
+
+const storageKey = (key: FormatStorageKey, username: string) =>
+  `${key}:${username}`;
+
+const updateFormat = (key: FormatStorageKey, value: string) => {
+  formats[key] = value as DateTimeKey;
+  revisions[key] += 1;
+  for (const listener of preferenceListeners) {
+    listener();
+  }
+};
+
+export const initializeDateTimeFormats = (username: string | undefined) => {
+  if (username === activeUsername) return;
+  activeUsername = username;
+  for (const key of formatKeys) {
+    let value: string = SYSTEM_DEFAULT;
+    if (username !== undefined) {
+      try {
+        value =
+          localStorage.getItem(storageKey(key, username)) ?? SYSTEM_DEFAULT;
+      } catch {
+        // The server can still supply preferences when storage is unavailable.
+      }
+    }
+    updateFormat(key, value);
+  }
+};
+
+export const dateTimeFormatsBelongTo = (username: string | undefined) =>
+  activeUsername === username;
+
+export const syncDateTimeFormatsFromStorage = (event: StorageEvent) => {
+  if (activeUsername === undefined) return;
+  const username = activeUsername;
+  const key = formatKeys.find(key => event.key === storageKey(key, username));
+  if (key === undefined) return;
+  let value: string;
+  try {
+    if (event.storageArea !== localStorage) return;
+    // Read the latest value in case another write happened after this event.
+    value = localStorage.getItem(storageKey(key, username)) ?? SYSTEM_DEFAULT;
+  } catch {
+    return;
+  }
+  if (formats[key] !== value) updateFormat(key, value);
+};
 
 export const getDateTimeFormatRevision = (key: FormatStorageKey) =>
   revisions[key];
@@ -32,11 +86,14 @@ export const setDateTimeFormatPreference = (
   key: FormatStorageKey,
   value: string,
 ) => {
-  localStorage.setItem(key, value);
-  revisions[key] += 1;
-  for (const listener of preferenceListeners) {
-    listener();
+  if (activeUsername !== undefined) {
+    try {
+      localStorage.setItem(storageKey(key, activeUsername), value);
+    } catch {
+      // The confirmed preference still applies in this tab.
+    }
   }
+  updateFormat(key, value);
 };
 
 export const subscribeToDateTimeFormats = (listener: () => void) => {
@@ -50,20 +107,15 @@ export const getDateTimeFormatsSnapshot = () =>
   revisions[DATE_FORMAT_STORAGE_KEY] + revisions[TIME_FORMAT_STORAGE_KEY];
 
 export const formattedUserSettingShortDate = (date: DateInput, tz?: string) => {
-  const userInterfaceDateFormat = localStorage.getItem(DATE_FORMAT_STORAGE_KEY);
-
-  return shortDate(date, tz, userInterfaceDateFormat as DateTimeKey);
+  return shortDate(date, tz, formats[DATE_FORMAT_STORAGE_KEY]);
 };
 
 export const formattedUserSettingLongDate = (date: DateInput, tz?: string) => {
-  const userInterfaceDateFormat = localStorage.getItem(DATE_FORMAT_STORAGE_KEY);
-
-  const userInterfaceTimeFormat = localStorage.getItem(TIME_FORMAT_STORAGE_KEY);
   return longDate(
     date,
     tz,
-    userInterfaceTimeFormat as DateTimeKey,
-    userInterfaceDateFormat as DateTimeKey,
+    formats[TIME_FORMAT_STORAGE_KEY],
+    formats[DATE_FORMAT_STORAGE_KEY],
   );
 };
 
@@ -71,13 +123,11 @@ export const formattedUserSettingDateTimeWithTimeZone = (
   date: DateInput,
   tz?: string,
 ) => {
-  const userInterfaceDateFormat = localStorage.getItem(DATE_FORMAT_STORAGE_KEY);
-  const userInterfaceTimeFormat = localStorage.getItem(TIME_FORMAT_STORAGE_KEY);
   return dateTimeWithTimeZone(
     date,
     tz,
-    userInterfaceTimeFormat as DateTimeKey,
-    userInterfaceDateFormat as DateTimeKey,
+    formats[TIME_FORMAT_STORAGE_KEY],
+    formats[DATE_FORMAT_STORAGE_KEY],
   );
 };
 
@@ -94,13 +144,10 @@ export const formattedUserSettingDateTimeObject = (
   date: DateInput,
   tz?: string,
 ) => {
-  const userInterfaceDateFormat = localStorage.getItem(DATE_FORMAT_STORAGE_KEY);
-  const userInterfaceTimeFormat = localStorage.getItem(TIME_FORMAT_STORAGE_KEY);
-
   return dateTimeWithTimeZoneObject(
     date,
     tz,
-    userInterfaceTimeFormat as DateTimeKey,
-    userInterfaceDateFormat as DateTimeKey,
+    formats[TIME_FORMAT_STORAGE_KEY],
+    formats[DATE_FORMAT_STORAGE_KEY],
   );
 };

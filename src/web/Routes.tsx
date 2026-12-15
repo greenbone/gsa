@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useLayoutEffect} from 'react';
+import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -24,20 +24,35 @@ import Page from 'web/pages/Page';
 import {ROUTES} from 'web/route-paths';
 import {
   DATE_FORMAT_STORAGE_KEY,
+  dateTimeFormatsBelongTo,
   getDateTimeFormatRevision,
+  initializeDateTimeFormats,
   setDateTimeFormatPreference,
+  subscribeToDateTimeFormats,
+  syncDateTimeFormatsFromStorage,
   TIME_FORMAT_STORAGE_KEY,
 } from 'web/utils/user-setting-time-date-formatters';
 
 // Layout components
 const LoggedOutLayout = () => <Outlet />;
 
-const LoggedInContent = () => {
+const LoggedInContent = ({username}: {username: string | undefined}) => {
   const gmp = useGmp();
+  const formatsInitialized = useSyncExternalStore(
+    subscribeToDateTimeFormats,
+    () => dateTimeFormatsBelongTo(username),
+  );
   useLayoutEffect(() => {
     let active = true;
-    setDateTimeFormatPreference(TIME_FORMAT_STORAGE_KEY, SYSTEM_DEFAULT);
-    setDateTimeFormatPreference(DATE_FORMAT_STORAGE_KEY, SYSTEM_DEFAULT);
+    const {session} = gmp;
+    const isCurrentAccount = () =>
+      session.isLoggedIn() && session.username === username;
+    initializeDateTimeFormats(username);
+
+    const syncFormats = (event: StorageEvent) => {
+      if (isCurrentAccount()) syncDateTimeFormatsFromStorage(event);
+    };
+    window.addEventListener('storage', syncFormats);
     const timeRevision = getDateTimeFormatRevision(TIME_FORMAT_STORAGE_KEY);
     const dateRevision = getDateTimeFormatRevision(DATE_FORMAT_STORAGE_KEY);
     const loadFormats = async () => {
@@ -45,26 +60,27 @@ const LoggedInContent = () => {
         response => response.data,
         () => undefined,
       );
-      if (!active) return;
+      if (!active || !settings || !isCurrentAccount()) return;
 
       if (getDateTimeFormatRevision(TIME_FORMAT_STORAGE_KEY) === timeRevision) {
         setDateTimeFormatPreference(
           TIME_FORMAT_STORAGE_KEY,
-          String(settings?.userinterfacetimeformat?.value ?? SYSTEM_DEFAULT),
+          String(settings.userinterfacetimeformat?.value ?? SYSTEM_DEFAULT),
         );
       }
       if (getDateTimeFormatRevision(DATE_FORMAT_STORAGE_KEY) === dateRevision) {
         setDateTimeFormatPreference(
           DATE_FORMAT_STORAGE_KEY,
-          String(settings?.userinterfacedateformat?.value ?? SYSTEM_DEFAULT),
+          String(settings.userinterfacedateformat?.value ?? SYSTEM_DEFAULT),
         );
       }
     };
     void loadFormats();
     return () => {
       active = false;
+      window.removeEventListener('storage', syncFormats);
     };
-  }, [gmp]);
+  }, [gmp, username]);
 
   const fillContent = useMatches().some(
     ({handle}) =>
@@ -73,14 +89,19 @@ const LoggedInContent = () => {
       'contentLayout' in handle &&
       handle.contentLayout === 'fill',
   );
-  return (
+  return formatsInitialized ? (
     <Page contentLayout={fillContent ? 'fill' : undefined}>
       <Outlet />
     </Page>
-  );
+  ) : null;
 };
 
 const LoggedInLayout = () => {
+  const {session} = useGmp();
+  const username = useSyncExternalStore(
+    listener => session.subscribeToChanges(listener),
+    () => session.username,
+  );
   const isLoggedIn = useUserIsLoggedIn();
   if (!isLoggedIn) {
     return <Navigate replace to={ROUTES.login.url} />;
@@ -89,7 +110,7 @@ const LoggedInLayout = () => {
     <Authorized>
       <SessionTracker />
       <SessionObserver />
-      <LoggedInContent />
+      <LoggedInContent key={username} username={username} />
     </Authorized>
   );
 };

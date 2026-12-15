@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {type Page} from 'e2e/fixtures';
 import {
   choose,
   commandIs,
@@ -19,6 +20,15 @@ import {
   xml,
 } from 'e2e/user-settings/settings-helpers';
 
+const readCachedFormats = (page: Page) =>
+  page.evaluate(() => {
+    const username = localStorage.getItem('username');
+    return [
+      localStorage.getItem(`userInterfaceTimeFormat:${username}`),
+      localStorage.getItem(`userInterfaceDateFormat:${username}`),
+    ];
+  });
+
 test('saved date and time formats reach entity timestamps', async ({
   settingsPage: page,
 }) => {
@@ -34,36 +44,46 @@ test('saved date and time formats reach entity timestamps', async ({
     supplied.set(id, {'@_id': id, name, value: 'system_default'});
   }
   await page.evaluate(() => localStorage.setItem('timezone', 'UTC'));
-  await page.route(
-    url =>
-      commandIs(url, 'get_port_list') &&
-      url.searchParams.get('port_list_id') === timestampPortList,
-    route =>
-      fulfillXml(
-        route,
-        `<get_port_list><get_port_lists_response status="200"><port_list id="${timestampPortList}"><name>E2E date example</name><creation_time>2026-07-21T17:11:00Z</creation_time><modification_time>2026-11-25T08:56:00Z</modification_time></port_list></get_port_lists_response></get_port_list>`,
-      ),
-  );
+  const mockPortList = (tab: Page) =>
+    tab.route(
+      url =>
+        commandIs(url, 'get_port_list') &&
+        url.searchParams.get('port_list_id') === timestampPortList,
+      route =>
+        fulfillXml(
+          route,
+          `<get_port_list><get_port_lists_response status="200"><port_list id="${timestampPortList}"><name>E2E date example</name><creation_time>2026-07-21T17:11:00Z</creation_time><modification_time>2026-11-25T08:56:00Z</modification_time></port_list></get_port_lists_response></get_port_list>`,
+        ),
+    );
+  await mockPortList(page);
 
-  const assertTimestamps = async (created: string, modified: string) => {
+  const assertTimestamps = async (
+    tab: Page,
+    created: string,
+    modified: string,
+  ) => {
     for (const [label, value] of [
       ['Created:', created],
       ['Modified:', modified],
     ]) {
-      const timestamp = page
+      const timestamp = tab
         .getByTestId('entity-info')
         .getByRole('row')
-        .filter({has: page.getByRole('cell', {name: label, exact: true})})
+        .filter({has: tab.getByRole('cell', {name: label, exact: true})})
         .locator('span');
       const expected = value + ' Coordinated Universal Time';
       await expect(timestamp).toHaveText(expected);
       await expect(timestamp).toHaveAttribute('title', expected);
     }
   };
-  const assertCustom = () =>
-    assertTimestamps('Tue, 21 Jul 2026 17:11', 'Wed, 25 Nov 2026 8:56');
-  const assertDefault = () =>
-    assertTimestamps('Tue, Jul 21, 2026 5:11 PM', 'Wed, Nov 25, 2026 8:56 AM');
+  const assertCustom = (tab = page) =>
+    assertTimestamps(tab, 'Tue, 21 Jul 2026 17:11', 'Wed, 25 Nov 2026 8:56');
+  const assertDefault = (tab = page) =>
+    assertTimestamps(
+      tab,
+      'Tue, Jul 21, 2026 5:11 PM',
+      'Wed, Nov 25, 2026 8:56 AM',
+    );
 
   const pendingInitialSettings = Promise.withResolvers<void>();
   const staleSettings = xml({
@@ -96,7 +116,17 @@ test('saved date and time formats reach entity timestamps', async ({
     response => response.headers()['x-e2e-settings'] === 'stale',
   );
   const row = rowByLabel(page, 'Date & Time Format');
+  const secondTab = await page.context().newPage();
   try {
+    await mockPortList(secondTab);
+    // Keep this tab on the initial settings so only storage events can update it.
+    await secondTab.route(
+      url => commandIs(url, 'get_settings'),
+      route => route.abort(),
+    );
+    await secondTab.goto(detailsPath);
+    await assertDefault(secondTab);
+
     await page.goto('/user-settings');
     await editRow(page, 'Date & Time Format');
     await editor(row, 'isUserInterfaceTimeDateDefault').uncheck();
@@ -107,8 +137,10 @@ test('saved date and time formats reach entity timestamps', async ({
       'Weekday, Day, Month, Year',
     );
     await saveRow(row);
+    await assertCustom(secondTab);
   } finally {
     pendingInitialSettings.resolve();
+    await secondTab.close();
   }
   await (await staleResponse).finished();
   // Let the browser process the completed XHR before checking storage.
@@ -120,19 +152,10 @@ test('saved date and time formats reach entity timestamps', async ({
     {id: timeId, value: '24'},
     {id: dateId, value: 'wdmy'},
   ]);
-  expect(
-    await page.evaluate(() => [
-      localStorage.getItem('userInterfaceTimeFormat'),
-      localStorage.getItem('userInterfaceDateFormat'),
-    ]),
-  ).toEqual(['24', 'wdmy']);
+  expect(await readCachedFormats(page)).toEqual(['24', 'wdmy']);
   await page.goto(detailsPath);
   await assertCustom();
 
-  await page.evaluate(() => {
-    localStorage.setItem('userInterfaceTimeFormat', 'system_default');
-    localStorage.setItem('userInterfaceDateFormat', 'system_default');
-  });
   const pendingSettings = Promise.withResolvers<void>();
   await page.route(
     url => commandIs(url, 'get_settings'),
@@ -143,7 +166,7 @@ test('saved date and time formats reach entity timestamps', async ({
   );
   try {
     await page.reload();
-    await assertDefault();
+    await assertCustom();
   } finally {
     pendingSettings.resolve();
   }
@@ -169,9 +192,7 @@ test('saved date and time formats reach entity timestamps', async ({
     row.getByText(/An error occurred while saving the setting/),
   ).toBeVisible();
   await expect(row.getByTitle('Save', {exact: true})).toBeVisible();
-  expect(
-    await page.evaluate(() => localStorage.getItem('userInterfaceTimeFormat')),
-  ).toBe('24');
+  expect(await readCachedFormats(page)).toEqual(['24', 'wdmy']);
   await page.goto(detailsPath);
   await assertCustom();
 
@@ -191,11 +212,65 @@ test('saved date and time formats reach entity timestamps', async ({
     route => route.abort(),
   );
   await page.evaluate(() => {
-    localStorage.setItem('userInterfaceTimeFormat', '24');
-    localStorage.setItem('userInterfaceDateFormat', 'wdmy');
+    const username = localStorage.getItem('username');
+    localStorage.setItem(`userInterfaceTimeFormat:${username}`, '24');
+    localStorage.setItem(`userInterfaceDateFormat:${username}`, 'wdmy');
   });
   await page.reload();
-  await assertDefault();
+  await assertCustom();
+
+  await test.step('ignore a pending response after the account changes', async () => {
+    const requestStarted = Promise.withResolvers<void>();
+    const releaseResponse = Promise.withResolvers<void>();
+    const isSettingsRequest = (url: URL) => commandIs(url, 'get_settings');
+    await page.route(isSettingsRequest, async route => {
+      requestStarted.resolve();
+      await releaseResponse.promise;
+      await fulfillXml(route, staleSettings);
+    });
+    const response = page.waitForResponse(response =>
+      isSettingsRequest(new URL(response.url())),
+    );
+    const username = await page.evaluate(() =>
+      localStorage.getItem('username'),
+    );
+    try {
+      await page.reload();
+      await requestStarted.promise;
+      await assertCustom();
+      await page.evaluate(() =>
+        localStorage.setItem('username', 'other-format-account'),
+      );
+      releaseResponse.resolve();
+      await (await response).finished();
+      await page.evaluate(
+        () =>
+          new Promise(resolve =>
+            requestAnimationFrame(() => resolve(undefined)),
+          ),
+      );
+      expect(
+        await page.evaluate(
+          previous =>
+            localStorage.getItem(`userInterfaceDateFormat:${previous}`),
+          username,
+        ),
+      ).toBe('wdmy');
+      await page.unroute(isSettingsRequest);
+      await page.route(isSettingsRequest, route => route.abort());
+      await page.reload();
+      await assertDefault();
+      expect(await readCachedFormats(page)).toEqual([null, null]);
+    } finally {
+      releaseResponse.resolve();
+      await page.evaluate(previous => {
+        if (previous === null) localStorage.removeItem('username');
+        else localStorage.setItem('username', previous);
+      }, username);
+    }
+    await page.reload();
+    await assertCustom();
+  });
 });
 
 for (const rejected of ['time', 'date'] as const) {
@@ -309,8 +384,9 @@ test('keeps a pending format save within its original session', async ({
     await expect(row.getByTitle('Save', {exact: true})).toBeEnabled();
     expect(saved).toEqual([{id: timeId, value: 'system_default'}]);
     expect(
-      await page.evaluate(() =>
-        localStorage.getItem('userInterfaceTimeFormat'),
+      await page.evaluate(
+        username => localStorage.getItem(`userInterfaceTimeFormat:${username}`),
+        previousIdentity,
       ),
     ).toBe('24');
     expect(supplied.get(dateId)?.value).toBe('wdmy');
@@ -350,6 +426,10 @@ test('updates task and audit report tooltips when date preferences arrive', asyn
   );
 
   for (const entity of ['Task', 'Audit']) {
+    await page.evaluate(() => {
+      const username = localStorage.getItem('username');
+      localStorage.removeItem(`userInterfaceDateFormat:${username}`);
+    });
     const releaseSettings = Promise.withResolvers<void>();
     const isSettingsRequest = (url: URL) => commandIs(url, 'get_settings');
     await page.route(isSettingsRequest, async route => {
