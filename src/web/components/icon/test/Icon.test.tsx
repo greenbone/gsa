@@ -11,7 +11,7 @@ import {
   beforeEach,
   afterEach,
 } from '@gsa/testing';
-import {fireEvent, render, screen} from 'web/testing';
+import {fireEvent, render, screen, waitFor} from 'web/testing';
 import Icon from 'web/components/icon/Icon';
 import {
   ICON_SIZE_LARGE_PIXELS,
@@ -77,5 +77,26 @@ describe('Icon', () => {
     render(<Icon img="test.svg" />);
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  test('preserves the paint declared by a fetched SVG', async () => {
+    testing.mocked(globalThis.fetch).mockResolvedValue(
+      new Response(`<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+        <path stroke="currentColor" />
+        <path fill="#000000" />
+        <path fill="none" />
+      </svg>`),
+    );
+    const {element} = render(<Icon img="test.svg" />);
+    await waitFor(() => {
+      expect(element.querySelector('svg')).toHaveAttribute(
+        'fill',
+        'currentColor',
+      );
+    });
+    const [themeable, fixed, unfilled] = element.querySelectorAll('path');
+    expect(themeable).toHaveAttribute('stroke', 'currentColor');
+    expect(fixed).toHaveAttribute('fill', '#000000');
+    expect(unfilled).toHaveAttribute('fill', 'none');
   });
 });

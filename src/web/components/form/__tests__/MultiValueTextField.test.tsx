@@ -6,6 +6,7 @@
 import {describe, expect, test, testing} from '@gsa/testing';
 import {render, screen, userEvent} from 'web/testing';
 import MultiValueTextField from 'web/components/form/MultiValueTextField';
+import Theme from 'web/utils/theme';
 
 describe('MultiValueTextField', () => {
   test('should render input and tags', () => {
@@ -21,6 +22,15 @@ describe('MultiValueTextField', () => {
     expect(screen.getByTestId('form-multi-input')).toBeInTheDocument();
     expect(screen.getByText('example.com')).toBeVisible();
     expect(screen.getByText('192.168.1.1')).toBeVisible();
+  });
+
+  test('should use the theme surface for the input background', () => {
+    render(<MultiValueTextField name="hosts" value={[]} />);
+
+    const input = screen.getByTestId('form-multi-input');
+    const inputSurface = input.closest('.mantine-TagsInput-input');
+
+    expect(inputSurface?.getAttribute('style')).toContain(Theme.surface);
   });
 
   test('should call onChange when a value is added', async () => {

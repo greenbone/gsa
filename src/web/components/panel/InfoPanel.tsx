@@ -25,9 +25,9 @@ export interface InfoPanelProps extends Omit<LayoutProps, 'children'> {
 }
 
 const Panel = styled(Layout)<PanelProps>`
-  background-color: ${Theme.white};
+  background-color: ${Theme.surface};
   border: 1px solid
-    ${props => (props.$isWarning ? Theme.darkRed : Theme.lightBlue)};
+    ${props => (props.$isWarning ? Theme.errorText : Theme.infoDivider)};
   margin-top: ${props => (props.$noMargin ? '0px' : '5px')};
 `;
 
@@ -38,16 +38,16 @@ const Heading = styled.div<{$isWarning?: boolean}>`
   padding: 10px 15px;
   min-height: 35px;
   background-color: ${props =>
-    props.$isWarning ? Theme.mediumLightRed : Theme.lightBlue};
-  border-color: ${Theme.mediumBlue};
+    props.$isWarning ? Theme.errorHoverSurface : Theme.infoSurface};
+  border-color: ${Theme.infoBorder};
 `;
 
 const Footer = styled.div`
   display: flex;
   padding: 10px 15px;
-  border-bottom: 1px solid ${Theme.lightBlue};
+  border-bottom: 1px solid ${Theme.infoDivider};
   min-height: 35px;
-  background-color: ${Theme.lightBlue};
+  background-color: ${Theme.infoSurface};
 `;
 
 const Body = styled.div`
@@ -78,7 +78,7 @@ const InfoPanel = ({
           {heading}
           {isDefined(onCloseClick) && (
             <XIcon
-              color={Theme.darkGray}
+              color={Theme.textSubtle}
               data-testid="panel-close-button"
               size="medium"
               variant="filled"

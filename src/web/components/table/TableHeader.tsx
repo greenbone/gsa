@@ -9,12 +9,12 @@ import Theme from 'web/utils/theme';
 const TableHeader = styled.thead`
   & a {
     text-decoration: none;
-    color: ${Theme.black};
+    color: ${Theme.text};
   }
 
   & a:hover {
     text-decoration: underline;
-    color: ${Theme.black};
+    color: ${Theme.text};
   }
 
   @media print {
@@ -23,7 +23,7 @@ const TableHeader = styled.thead`
     & a,
     & a:hover {
       text-decoration: none;
-      color: ${Theme.black};
+      color: ${Theme.text};
     }
   }
 `;

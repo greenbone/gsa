@@ -175,7 +175,7 @@ describe('display utils', () => {
 
   describe('riskFactorColorScale', () => {
     test('should map risk factors to expected colors', () => {
-      expect(riskFactorColorScale(ERROR)).toBe('#800000');
+      expect(riskFactorColorScale(ERROR)).toBe(Theme.chartError);
       expect(riskFactorColorScale(DEBUG)).toBe('#008080');
       expect(riskFactorColorScale(FALSE_POSITIVE)).toBe('#808080');
       expect(riskFactorColorScale(NA)).toBe('silver');
@@ -183,7 +183,7 @@ describe('display utils', () => {
       expect(riskFactorColorScale(LOW)).toBe(Theme.severityClassLow);
       expect(riskFactorColorScale(MEDIUM)).toBe(Theme.severityClassMedium);
       expect(riskFactorColorScale(HIGH)).toBe(Theme.severityClassHigh);
-      expect(riskFactorColorScale(CRITICAL)).toBe(Theme.severityClassCritical);
+      expect(riskFactorColorScale(CRITICAL)).toBe(Theme.chartCritical);
     });
   });
 

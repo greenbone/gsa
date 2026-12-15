@@ -2,6 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light" />
+    <style>
+      @media screen {
+        html[data-mantine-color-scheme='dark'],
+        html[data-mantine-color-scheme='dark'] body {
+          background-color: #171717;
+          color-scheme: dark;
+        }
+
+        html:not([data-mantine-color-scheme='dark']),
+        html:not([data-mantine-color-scheme='dark']) body {
+          background-color: #fff;
+          color-scheme: light;
+        }
+      }
+
+      @media print {
+        html:root {
+          background-color: #fff;
+          color-scheme: light;
+        }
+      }
+    </style>
+    <!-- color-scheme-script -->
+    <script>
+      if (document.documentElement.dataset.mantineColorScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+      }
+    </script>
     <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OPENVAS</title>
@@ -10,6 +39,6 @@
   <body>
     <div id="app"></div>
     <div id="portals"></div>
-    <script type="module" src="/src/index.jsx"></script>
+    <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>

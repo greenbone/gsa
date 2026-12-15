@@ -140,7 +140,7 @@ describe('DynamicIcon', () => {
         selector: 'svg',
       });
 
-      expect(svgElement).toHaveAttribute('color', 'black');
+      expect(svgElement).toHaveAttribute('color', Theme.text);
     });
 
     test('renders Lucide icon with custom size and color', () => {

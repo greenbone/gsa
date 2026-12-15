@@ -8,10 +8,10 @@ import useLanguage from 'web/hooks/useLanguage';
 import Theme from 'web/utils/theme';
 
 const Link = styled.a`
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   font-size: 10px;
   &:link {
-    color: ${Theme.mediumGray};
+    color: ${Theme.textMuted};
   }
 `;
 
@@ -19,7 +19,7 @@ const Footer = styled.footer`
   padding: 2px;
   font-size: 10px;
   text-align: center;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   margin-top: 10px;
 `;
 

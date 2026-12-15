@@ -30,7 +30,7 @@ const StyledRow = styled.div<StyledRowProps>`
   height: ${props => props.$height}px;
   min-height: ${MIN_HEIGHT}px;
   background: ${props =>
-    props.$isDropTarget ? Theme.lightGreen : 'transparent'};
+    props.$isDropTarget ? Theme.successSurface : 'transparent'};
   border: ${props =>
     props.$isDropTarget
       ? `2px dashed ${Theme.green}`

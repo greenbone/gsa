@@ -29,11 +29,11 @@ interface LoginFormProps {
 }
 
 const Paper = styled(Layout)`
-  background: ${Theme.white};
+  background: ${Theme.surface};
   box-shadow: 0px 14px 22px ${Theme.mediumGray};
   border-radius: 3px;
   padding: 4rem;
-  width: 30rem;
+  width: min(30rem, calc(100vw - 2rem));
   z-index: ${Theme.Layers.higher};
 `;
 
@@ -46,7 +46,7 @@ const Panel = styled.div`
 `;
 
 const StyledWarningError = styled.p`
-  color: ${Theme.warningRed};
+  color: ${Theme.errorText};
   font-weight: bold;
   text-align: center;
   margin: 10px;
