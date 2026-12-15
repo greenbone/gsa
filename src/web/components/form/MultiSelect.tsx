@@ -13,8 +13,8 @@ import {
 } from '@mantine/core';
 import styled from 'styled-components';
 import {isDefined} from 'gmp/utils/identity';
-import tagStyles from 'web/components/form/tag-styles';
 import {type SelectItem} from 'web/components/form/Select';
+import tagStyles from 'web/components/form/tag-styles';
 import useTranslation from 'web/hooks/useTranslation';
 
 type Size = MantineSize | undefined;

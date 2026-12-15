@@ -34,7 +34,6 @@ import useGmp from 'web/hooks/useGmp';
 import useShallowEqualSelector from 'web/hooks/useShallowEqualSelector';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
-import Theme from 'web/utils/theme';
 import {
   type Duration,
   getDurationInSeconds,
@@ -46,6 +45,7 @@ import {
   selector as scannerSelector,
 } from 'web/store/entities/scanners';
 import {renderSelectItems} from 'web/utils/Render';
+import Theme from 'web/utils/theme';
 
 interface ToolBarProps {
   onDurationChangeClick: (duration: Duration) => void;

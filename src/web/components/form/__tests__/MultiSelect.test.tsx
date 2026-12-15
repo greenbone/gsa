@@ -37,10 +37,7 @@ describe('MultiSelect tests', () => {
 
   test('should render selected items with the green tag style', () => {
     render(
-      <MultiSelect
-        items={[{value: 'bar', label: 'Bar'}]}
-        value={['bar']}
-      />,
+      <MultiSelect items={[{value: 'bar', label: 'Bar'}]} value={['bar']} />,
     );
 
     const multiSelect = screen.getByTestId('multi-select');
