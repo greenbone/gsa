@@ -128,63 +128,81 @@ const AgentListPage = () => {
   }, [selectionType, selectedEntities, filter, agents, bulkDelete, showError]);
 
   const handleBulkAuthorize = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    let input: Agent[] | FilterType;
+    if (selectionType === SelectionType.SELECTION_USER) {
+      input = selectedEntities;
+    } else if (selectionType === SelectionType.SELECTION_FILTER) {
+      input = filter.all();
+    } else {
+      input = agents ?? [];
+    }
     try {
-      await bulkAuthorize.mutateAsync(selectedAgents);
+      await bulkAuthorize.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
-  }, [selectionType, selectedEntities, agents, showError, bulkAuthorize]);
+  }, [selectionType, selectedEntities, filter, agents, showError, bulkAuthorize]);
 
   const handleBulkRevoke = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    let input: Agent[] | FilterType;
+    if (selectionType === SelectionType.SELECTION_USER) {
+      input = selectedEntities;
+    } else if (selectionType === SelectionType.SELECTION_FILTER) {
+      input = filter.all();
+    } else {
+      input = agents ?? [];
+    }
 
     try {
-      await bulkRevoke.mutateAsync(selectedAgents);
+      await bulkRevoke.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
-  }, [selectionType, selectedEntities, agents, showError, bulkRevoke]);
+  }, [selectionType, selectedEntities, filter, agents, showError, bulkRevoke]);
 
   const handleBulkEnableUpdateToLatest = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    let input: Agent[] | FilterType;
+    if (selectionType === SelectionType.SELECTION_USER) {
+      input = selectedEntities;
+    } else if (selectionType === SelectionType.SELECTION_FILTER) {
+      input = filter.all();
+    } else {
+      input = agents ?? [];
+    }
 
     try {
-      await bulkEnableUpdateToLatest.mutateAsync(selectedAgents);
+      await bulkEnableUpdateToLatest.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
   }, [
     selectionType,
     selectedEntities,
+    filter,
     agents,
     showError,
     bulkEnableUpdateToLatest,
   ]);
 
   const handleBulkDisableUpdateToLatest = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    let input: Agent[] | FilterType;
+    if (selectionType === SelectionType.SELECTION_USER) {
+      input = selectedEntities;
+    } else if (selectionType === SelectionType.SELECTION_FILTER) {
+      input = filter.all();
+    } else {
+      input = agents ?? [];
+    }
 
     try {
-      await bulkDisableUpdateToLatest.mutateAsync(selectedAgents);
+      await bulkDisableUpdateToLatest.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
   }, [
     selectionType,
     selectedEntities,
+    filter,
     agents,
     showError,
     bulkDisableUpdateToLatest,
