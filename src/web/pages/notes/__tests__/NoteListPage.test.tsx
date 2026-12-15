@@ -19,6 +19,7 @@ import QueryFilter from 'gmp/models/filter/query-filter';
 import Note from 'gmp/models/note';
 import {createSession} from 'gmp/testing';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
+import type * as NotesDashboardModule from 'web/pages/notes/dashboard';
 import NotePage from 'web/pages/notes/NoteListPage';
 import {entitiesLoadingActions} from 'web/store/entities/notes';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
@@ -27,8 +28,7 @@ import {loadingActions} from 'web/store/usersettings/defaults/actions';
 const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
 
 vi.mock('web/pages/notes/dashboard', async importOriginal => {
-  const dashboardModule =
-    await importOriginal<typeof import('web/pages/notes/dashboard')>();
+  const dashboardModule = await importOriginal<typeof NotesDashboardModule>();
   const Dashboard = dashboardModule.default;
   return {
     ...dashboardModule,

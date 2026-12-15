@@ -42,9 +42,12 @@ const respond = (index: number, status: number, response = '') => {
   xhr.onload?.call(xhr, {} as ProgressEvent<XMLHttpRequestEventTarget>);
 };
 const waitForRequests = (count: number) =>
-  testing.waitFor(() => {
-    expect(requests).toHaveLength(count);
-  });
+  testing.waitFor(
+    () => {
+      expect(requests).toHaveLength(count);
+    },
+    {interval: 1},
+  );
 const newSession = () =>
   createSession({
     jwt: 'old-jwt',

@@ -5,6 +5,7 @@
 
 import {useState} from 'react';
 import {showInfoNotification, showSuccessNotification} from '@greenbone/ui-lib';
+import {createPortal} from 'react-dom';
 import type Model from 'gmp/models/model';
 import {isDefined} from 'gmp/utils/identity';
 import ConfirmationDialog from 'web/components/dialog/ConfirmationDialog';
@@ -161,92 +162,96 @@ const EntitiesFooter = <TEntity = Model,>({
     },
   ];
 
+  const dialog = dialogConfig.useCustomDialog ? (
+    dialogConfig.customDialogElement
+  ) : isDialogVisible && configDialog ? (
+    <ConfirmationDialog
+      content={configDialog.dialogText}
+      footer={DialogDangerFooter}
+      rightButtonTitle={configDialog.dialogButtonTitle}
+      title={configDialog.dialogTitle}
+      width="500px"
+      onClose={closeDialog}
+      onResumeClick={() => {
+        void configDialog.confirmFunction();
+        closeDialog();
+      }}
+    />
+  ) : null;
+
   return (
-    <TableFooter data-testid={dataTestId}>
-      <TableRow>
-        <td colSpan={span}>
-          {actions ? (
-            <Layout align={['end', 'center']}>
-              <Divider>
-                {selection && (
-                  <Select
-                    data-testid={`${dataTestId}-select`}
-                    items={selectItems}
-                    value={selectionType}
-                    onChange={
-                      onSelectionTypeChange as (
-                        value: string,
-                        name?: string,
-                      ) => void
-                    }
-                  />
-                )}
-                <IconDivider>
-                  {tags && (
-                    <TagsIcon
-                      selectionType={selectionType}
-                      onClick={onTagsClick}
-                    />
-                  )}
-                  {trash && (
-                    <TrashIcon
-                      loading={isInProgress || dialogConfig.dialogProcessing}
-                      selectionType={selectionType}
-                      onClick={
-                        onTrashClick &&
-                        (() => onIconClick(DIALOG_TYPES.TRASH, onTrashClick))
-                      }
-                    />
-                  )}
-                  {deleteEntities && (
-                    <DeleteIcon
-                      loading={isInProgress || dialogConfig.dialogProcessing}
-                      selectionType={selectionType}
-                      onClick={
-                        onDeleteClick &&
-                        (() => onIconClick(DIALOG_TYPES.DELETE, onDeleteClick))
-                      }
-                    />
-                  )}
-                  {download && (
-                    <ExportIcon
-                      selectionType={selectionType}
-                      value={download}
-                      onClick={
-                        onDownloadClick as (
-                          value?: string,
+    <>
+      <TableFooter data-testid={dataTestId}>
+        <TableRow>
+          <td colSpan={span}>
+            {actions ? (
+              <Layout align={['end', 'center']}>
+                <Divider>
+                  {selection && (
+                    <Select
+                      data-testid={`${dataTestId}-select`}
+                      items={selectItems}
+                      value={selectionType}
+                      onChange={
+                        onSelectionTypeChange as (
+                          value: string,
                           name?: string,
                         ) => void
                       }
                     />
                   )}
-                  {children}
-                </IconDivider>
-              </Divider>
-            </Layout>
-          ) : (
-            children
-          )}
-        </td>
-      </TableRow>
-      {dialogConfig.useCustomDialog
-        ? dialogConfig.customDialogElement
-        : isDialogVisible &&
-          configDialog && (
-            <ConfirmationDialog
-              content={configDialog.dialogText}
-              footer={DialogDangerFooter}
-              rightButtonTitle={configDialog.dialogButtonTitle}
-              title={configDialog.dialogTitle}
-              width="500px"
-              onClose={closeDialog}
-              onResumeClick={() => {
-                void configDialog.confirmFunction();
-                closeDialog();
-              }}
-            />
-          )}
-    </TableFooter>
+                  <IconDivider>
+                    {tags && (
+                      <TagsIcon
+                        selectionType={selectionType}
+                        onClick={onTagsClick}
+                      />
+                    )}
+                    {trash && (
+                      <TrashIcon
+                        loading={isInProgress || dialogConfig.dialogProcessing}
+                        selectionType={selectionType}
+                        onClick={
+                          onTrashClick &&
+                          (() => onIconClick(DIALOG_TYPES.TRASH, onTrashClick))
+                        }
+                      />
+                    )}
+                    {deleteEntities && (
+                      <DeleteIcon
+                        loading={isInProgress || dialogConfig.dialogProcessing}
+                        selectionType={selectionType}
+                        onClick={
+                          onDeleteClick &&
+                          (() =>
+                            onIconClick(DIALOG_TYPES.DELETE, onDeleteClick))
+                        }
+                      />
+                    )}
+                    {download && (
+                      <ExportIcon
+                        selectionType={selectionType}
+                        value={download}
+                        onClick={
+                          onDownloadClick as (
+                            value?: string,
+                            name?: string,
+                          ) => void
+                        }
+                      />
+                    )}
+                    {children}
+                  </IconDivider>
+                </Divider>
+              </Layout>
+            ) : (
+              children
+            )}
+          </td>
+        </TableRow>
+      </TableFooter>
+      {dialog && createPortal(dialog, document.body)}
+    </>
   );
 };
 

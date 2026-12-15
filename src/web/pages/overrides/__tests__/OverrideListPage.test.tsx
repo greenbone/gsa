@@ -19,6 +19,7 @@ import QueryFilter from 'gmp/models/filter/query-filter';
 import Override from 'gmp/models/override';
 import {createSession} from 'gmp/testing';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
+import type * as OverridesDashboardModule from 'web/pages/overrides/dashboard';
 import OverrideListPage from 'web/pages/overrides/OverrideListPage';
 import {entitiesLoadingActions} from 'web/store/entities/overrides';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
@@ -28,7 +29,7 @@ const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
 
 vi.mock('web/pages/overrides/dashboard', async importOriginal => {
   const dashboardModule =
-    await importOriginal<typeof import('web/pages/overrides/dashboard')>();
+    await importOriginal<typeof OverridesDashboardModule>();
   const Dashboard = dashboardModule.default;
   return {
     ...dashboardModule,
