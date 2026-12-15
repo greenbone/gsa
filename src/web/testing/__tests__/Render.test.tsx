@@ -6,11 +6,39 @@
 import {Transition} from '@mantine/core';
 import {notifications, notificationsStore} from '@mantine/notifications';
 import {afterEach, describe, expect, test, testing} from '@gsa/testing';
-import {act, cleanupRender, render, screen} from 'web/testing';
+import {
+  act,
+  cleanupRender,
+  render,
+  rendererWith,
+  rendererWithTable,
+  screen,
+  userEvent,
+} from 'web/testing';
 
 afterEach(() => {
   testing.useRealTimers();
   testing.restoreAllMocks();
+});
+
+describe('shared renderer user events', () => {
+  test.each([
+    ['basic renderer', () => render(<div />)],
+    ['provider renderer', () => rendererWith().render(<div />)],
+    ['table renderer', () => rendererWithTable().render(<tbody />)],
+  ] as const)(
+    'should initialize user events on first access with the %s',
+    (_, run) => {
+      const setup = testing.spyOn(userEvent, 'setup');
+      const result = run();
+
+      expect(setup).not.toHaveBeenCalled();
+
+      const user = result.userEvent;
+      expect(result.userEvent).toBe(user);
+      expect(setup).toHaveBeenCalledOnce();
+    },
+  );
 });
 
 describe('shared renderer teardown', () => {
@@ -18,7 +46,15 @@ describe('shared renderer teardown', () => {
     'should finish explicit transitions synchronously with fake timers enabled %s',
     async fakeTimers => {
       if (fakeTimers) {
-        testing.useFakeTimers();
+        // Keep jsdom's stylesheet tasks on real timers.
+        testing.useFakeTimers({
+          toFake: [
+            'setTimeout',
+            'clearTimeout',
+            'requestAnimationFrame',
+            'cancelAnimationFrame',
+          ],
+        });
       }
       const onEntered = testing.fn();
       const onExited = testing.fn();
@@ -87,4 +123,30 @@ describe('shared renderer teardown', () => {
       ).not.toBeInTheDocument();
     },
   );
+
+  test('should flush the notification timer after the notification is dismissed', async () => {
+    testing.useFakeTimers({
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+      ],
+    });
+    render(<div />);
+
+    act(() => {
+      notifications.show({id: 'dismissed', message: 'Dismissed notification'});
+    });
+    act(() => {
+      notifications.hide('dismissed');
+    });
+
+    expect(notificationsStore.getState().notifications).toEqual([]);
+    expect(testing.getTimerCount()).toBeGreaterThan(0);
+
+    await cleanupRender();
+
+    expect(testing.getTimerCount()).toBe(0);
+  });
 });

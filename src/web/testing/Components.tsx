@@ -8,7 +8,6 @@ import {Notifications} from '@mantine/notifications';
 import {theme} from '@greenbone/ui-lib';
 import {Provider as StoreProvider} from 'react-redux';
 import {useLocation} from 'react-router';
-import {StyleSheetManager} from 'styled-components';
 import {DEFAULT_LANGUAGE, getLocale} from 'gmp/locale/lang';
 import {isDefined} from 'gmp/utils/identity';
 import CapabilitiesContext from 'web/components/provider/CapabilitiesProvider';
@@ -16,52 +15,48 @@ import FeaturesContext from 'web/components/provider/FeaturesProvider';
 import GmpContext from 'web/components/provider/GmpProvider';
 import {LanguageContext} from 'web/components/provider/LanguageProvider';
 
+const testTheme = {
+  ...theme,
+  // Test mode still runs Mantine's transition hook; disable its timers too.
+  respectReducedMotion: true,
+  components: {
+    ...theme.components,
+    Modal: {
+      ...theme.components?.Modal,
+      defaultProps: {
+        ...theme.components?.Modal?.defaultProps,
+        transitionProps: {duration: 0, exitDuration: 0},
+      },
+    },
+    ModalOverlay: {
+      ...theme.components?.ModalOverlay,
+      defaultProps: {
+        ...theme.components?.ModalOverlay?.defaultProps,
+        transitionProps: {duration: 0, exitDuration: 0},
+      },
+    },
+    Popover: {
+      ...theme.components?.Popover,
+      defaultProps: {
+        ...theme.components?.Popover?.defaultProps,
+        transitionProps: {duration: 0, exitDuration: 0},
+      },
+    },
+    Tooltip: {
+      ...theme.components?.Tooltip,
+      defaultProps: {
+        ...theme.components?.Tooltip?.defaultProps,
+        transitionProps: {duration: 0, exitDuration: 0},
+      },
+    },
+  },
+};
+
 export const Main = ({children}: {children: React.ReactNode}) => {
   return (
-    <MantineProvider
-      defaultColorScheme="light"
-      env="test"
-      theme={{
-        ...theme,
-        // Test mode still runs Mantine's transition hook; disable its timers too.
-        respectReducedMotion: true,
-        components: {
-          ...theme.components,
-          Modal: {
-            ...theme.components?.Modal,
-            defaultProps: {
-              ...theme.components?.Modal?.defaultProps,
-              transitionProps: {duration: 0, exitDuration: 0},
-            },
-          },
-          ModalOverlay: {
-            ...theme.components?.ModalOverlay,
-            defaultProps: {
-              ...theme.components?.ModalOverlay?.defaultProps,
-              transitionProps: {duration: 0, exitDuration: 0},
-            },
-          },
-          Popover: {
-            ...theme.components?.Popover,
-            defaultProps: {
-              ...theme.components?.Popover?.defaultProps,
-              transitionProps: {duration: 0, exitDuration: 0},
-            },
-          },
-          Tooltip: {
-            ...theme.components?.Tooltip,
-            defaultProps: {
-              ...theme.components?.Tooltip?.defaultProps,
-              transitionProps: {duration: 0, exitDuration: 0},
-            },
-          },
-        },
-      }}
-    >
+    <MantineProvider defaultColorScheme="light" env="test" theme={testTheme}>
       <Notifications position="top-right" transitionDuration={0} />
-      <StyleSheetManager enableVendorPrefixes>
-        <div data-testid="main-container">{children}</div>
-      </StyleSheetManager>
+      <div data-testid="main-container">{children}</div>
     </MantineProvider>
   );
 };
