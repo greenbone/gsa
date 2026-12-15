@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {notifications} from '@mantine/notifications';
+import {notifications, notificationsStore} from '@mantine/notifications';
 import {afterEach, testing} from '@gsa/testing';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {
@@ -55,8 +55,18 @@ const createTestQueryClient = () =>
 
 export {renderHook} from '@testing-library/react/pure';
 
+let hasEnqueuedNotifications = false;
+notificationsStore.subscribe(({notifications, queue}) => {
+  hasEnqueuedNotifications ||= notifications.length > 0 || queue.length > 0;
+});
+
 export const cleanupRender = async () => {
   cleanup();
+  // A notification can be dismissed while its forceUpdate is still pending.
+  if (!hasEnqueuedNotifications) {
+    return;
+  }
+  hasEnqueuedNotifications = false;
   // Unmount before clearing the shared store to avoid starting exit transitions.
   notifications.clean();
   // Notifications schedules an untracked zero-delay forceUpdate on additions.
@@ -84,10 +94,13 @@ export const render = (ui: React.ReactNode) => {
     '[data-testid="main-container"]',
   ) as HTMLElement;
 
+  let user: ReturnType<typeof userEvent.setup> | undefined;
   return {
-    userEvent: userEvent.setup({
-      pointerEventsCheck: PointerEventsCheckLevel.Never,
-    }),
+    get userEvent() {
+      return (user ??= userEvent.setup({
+        pointerEventsCheck: PointerEventsCheckLevel.Never,
+      }));
+    },
     baseElement,
     baseContainer: rtlContainer,
     container,
@@ -158,12 +171,11 @@ export const rendererWith = ({
 
   return {
     render: (ui: React.ReactNode) => {
-      const {rerender, ...other} = render(<Providers>{ui}</Providers>);
-      return {
-        ...other,
-        rerender: (updatedUi: React.ReactNode) =>
-          rerender(<Providers>{updatedUi}</Providers>),
-      };
+      const result = render(<Providers>{ui}</Providers>);
+      const {rerender} = result;
+      result.rerender = updatedUi =>
+        rerender(<Providers>{updatedUi}</Providers>);
+      return result;
     },
     gmp,
     store: (store ?? {}) as Store,
@@ -179,12 +191,11 @@ export const rendererWithComponent =
     return {
       ...other,
       render: (element: React.ReactNode) => {
-        const {rerender, ...rest} = render(<Component>{element}</Component>);
-        return {
-          rerender: (updatedElement: React.ReactNode) =>
-            rerender(<Component>{updatedElement}</Component>),
-          ...rest,
-        };
+        const result = render(<Component>{element}</Component>);
+        const {rerender} = result;
+        result.rerender = updatedElement =>
+          rerender(<Component>{updatedElement}</Component>);
+        return result;
       },
     };
   };

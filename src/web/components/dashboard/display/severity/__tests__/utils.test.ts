@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, test, expect} from '@gsa/testing';
 import FilterTerm from 'gmp/models/filter/filter-term';
 import {filterValueToFilterTerms} from 'web/components/dashboard/display/severity/utils';

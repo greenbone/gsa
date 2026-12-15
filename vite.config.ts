@@ -32,11 +32,12 @@ export default defineConfig({
       },
     },
     react({include: /\.(mdx|js|jsx|ts|tsx)$/}),
-    checker({
-      typescript: {
-        tsconfigPath: './tsconfig.json',
-      },
-    }),
+    !process.env.VITEST &&
+      checker({
+        typescript: {
+          tsconfigPath: './tsconfig.json',
+        },
+      }),
     svgrPlugin({
       svgrOptions: {
         // https://react-svgr.com/docs/options/
