@@ -141,7 +141,14 @@ const AgentListPage = () => {
     } catch (error) {
       showError(error as Error);
     }
-  }, [selectionType, selectedEntities, filter, agents, showError, bulkAuthorize]);
+  }, [
+    selectionType,
+    selectedEntities,
+    filter,
+    agents,
+    showError,
+    bulkAuthorize,
+  ]);
 
   const handleBulkRevoke = useCallback(async () => {
     let input: Agent[] | FilterType;

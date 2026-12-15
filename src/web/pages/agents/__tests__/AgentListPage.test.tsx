@@ -6,6 +6,7 @@
 import {beforeEach, describe, expect, test, testing} from '@gsa/testing';
 import {
   fireEvent,
+  getSelectItemElementsForSelect,
   rendererWith,
   screen,
   wait,
@@ -15,6 +16,7 @@ import {
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Agent from 'gmp/models/agent';
 import Date, {type Date as GmpDate} from 'gmp/models/date';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import {createSession} from 'gmp/testing';
 import AgentListPage from 'web/pages/agents/AgentListPage';
 
@@ -40,6 +42,14 @@ const revokeMock = testing.fn().mockResolvedValue(undefined);
 const syncMock = testing.fn().mockResolvedValue(undefined);
 const enableUpdateToLatestMock = testing.fn().mockResolvedValue(undefined);
 const disableUpdateToLatestMock = testing.fn().mockResolvedValue(undefined);
+const authorizeByFilterMock = testing.fn().mockResolvedValue(undefined);
+const revokeByFilterMock = testing.fn().mockResolvedValue(undefined);
+const enableUpdateToLatestByFilterMock = testing
+  .fn()
+  .mockResolvedValue(undefined);
+const disableUpdateToLatestByFilterMock = testing
+  .fn()
+  .mockResolvedValue(undefined);
 const downloadSupportBundleMock = testing.fn().mockResolvedValue({
   data: new ArrayBuffer(8),
 });
@@ -67,10 +77,14 @@ const createGmp = ({
   agents: {
     get: getAgents,
     authorize,
+    authorizeByFilter: authorizeByFilterMock,
     revoke,
+    revokeByFilter: revokeByFilterMock,
     sync,
     enableUpdateToLatest,
+    enableUpdateToLatestByFilter: enableUpdateToLatestByFilterMock,
     disableUpdateToLatest,
+    disableUpdateToLatestByFilter: disableUpdateToLatestByFilterMock,
   },
   agent: {
     delete: testing.fn().mockResolvedValue(undefined),
@@ -104,6 +118,10 @@ describe('AgentListPage tests', () => {
     syncMock.mockClear();
     enableUpdateToLatestMock.mockClear();
     disableUpdateToLatestMock.mockClear();
+    authorizeByFilterMock.mockClear();
+    revokeByFilterMock.mockClear();
+    enableUpdateToLatestByFilterMock.mockClear();
+    disableUpdateToLatestByFilterMock.mockClear();
     downloadSupportBundleMock.mockClear();
   });
 
@@ -186,6 +204,63 @@ describe('AgentListPage tests', () => {
     await wait();
     expect(revokeMock).toHaveBeenCalled();
   });
+
+  test.each([
+    {
+      action: 'authorize',
+      title: 'Authorize all filtered items',
+      confirm: 'Authorize',
+      byFilter: authorizeByFilterMock,
+      byPage: authorizeMock,
+    },
+    {
+      action: 'revoke',
+      title: 'Revoke all filtered items',
+      confirm: 'Revoke',
+      byFilter: revokeByFilterMock,
+      byPage: revokeMock,
+    },
+    {
+      action: 'enable automatic updates',
+      title: 'Enable automatic update to latest for all filtered items',
+      confirm: 'Enable automatic Update to Latest',
+      byFilter: enableUpdateToLatestByFilterMock,
+      byPage: enableUpdateToLatestMock,
+    },
+    {
+      action: 'disable automatic updates',
+      title: 'Disable automatic update to latest for all filtered items',
+      confirm: 'Disable automatic Update to Latest',
+      byFilter: disableUpdateToLatestByFilterMock,
+      byPage: disableUpdateToLatestMock,
+    },
+  ])(
+    'should $action for all filtered agents',
+    async ({title, confirm, byFilter, byPage}) => {
+      const {render} = rendererWith({
+        gmp: createGmp(),
+        capabilities: true,
+        route: '/?filter=name~bulk-scope-check-+rows=2+first=1+sort=name',
+      });
+      render(<AgentListPage />);
+      await screen.findByText(/Agent 1/i);
+
+      const footer = within(screen.getByTestId('agents-footer'));
+      const select = footer.getSelectElement();
+      const options = await getSelectItemElementsForSelect(select);
+      fireEvent.click(options[2]);
+      fireEvent.click(screen.getByTitle(title));
+      fireEvent.click(await screen.findByRole('button', {name: confirm}));
+
+      await waitFor(() => expect(byFilter).toHaveBeenCalledOnce());
+      expect(byPage).not.toHaveBeenCalled();
+      expect(byFilter).toHaveBeenCalledWith(
+        QueryFilter.fromString(
+          'name~bulk-scope-check- rows=2 first=1 sort=name',
+        ).all(),
+      );
+    },
+  );
 
   test('shows error notification when bulk authorize fails', async () => {
     authorizeMock.mockRejectedValueOnce(new Error('Authorize failed'));
