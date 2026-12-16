@@ -181,6 +181,22 @@ export const DirectoryBrowser = ({
       previous => new Map([...previous].filter(([id]) => !shouldRemove(id))),
     );
   };
+  const selectUnmatchedComputers = (
+    computers: DirectoryComputer[],
+    checked: boolean,
+  ) => {
+    if (checked) {
+      const parents = new Map(
+        computers.map(({id, parentDn}) => [id, parentDn ? [parentDn] : []]),
+      );
+      addSelected(computers, [], parents);
+    } else {
+      const ids = new Set(
+        mergeSelection([], computers, showDisabled).map(({id}) => id),
+      );
+      removeSelected(id => ids.has(id));
+    }
+  };
   const [selectionError, setSelectionError] = useState<{
     node: DirectoryNode;
     error?: Error;
@@ -484,11 +500,12 @@ export const DirectoryBrowser = ({
               selectedIds={selectedComputerIds}
               sourceId={sourceId}
               truncated={unmatchedListing.truncated}
-              onSelect={(node, checked) => {
-                if (checked)
-                  addSelected([node], node.parentDn ? [node.parentDn] : []);
-                else removeSelected(id => id === node.id);
-              }}
+              onSelect={(node, checked) =>
+                selectUnmatchedComputers([node], checked)
+              }
+              onSelectAll={checked =>
+                selectUnmatchedComputers(unmatchedComputers.computers, checked)
+              }
             />
           )}
           {!showUnmatched && overview && (

@@ -65,6 +65,7 @@ const createGmp = (activedirectory: ReturnType<typeof createCommand>) => {
 
 describe('Active Directory selection UI', () => {
   const unmatchedFilter = 'Show only computers without an AD scan target';
+  const selectAllLoaded = 'Select all loaded computers';
 
   test('finds computers across the directory and preserves selection in both views', async () => {
     const command = createCommand('relationships');
@@ -236,8 +237,48 @@ describe('Active Directory selection UI', () => {
     ).toBeVisible();
     expect(screen.getByText('Partial')).toBeVisible();
     expect(
+      screen.getByRole('checkbox', {name: selectAllLoaded}),
+    ).toBeDisabled();
+    expect(
       screen.queryByRole('button', {name: 'Load more'}),
     ).not.toBeInTheDocument();
+  });
+
+  test('selects only the loaded matches in a partial search', async () => {
+    const command = createCommand();
+    const limitedSearch = new ActiveDirectoryCommand(
+      createDirectoryHttp('base', 3),
+    );
+    command.getObjects.mockImplementation(
+      limitedSearch.getObjects.bind(limitedSearch),
+    );
+    const onApply = testing.fn();
+    const {render} = rendererWith({
+      capabilities: true,
+      gmp: createGmp(command),
+    });
+    render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={onApply} />);
+
+    expect(
+      screen.queryByRole('checkbox', {name: selectAllLoaded}),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', {name: unmatchedFilter}));
+    const bulk = await screen.findByRole('checkbox', {name: selectAllLoaded});
+    expect(screen.getByText('Partial')).toBeVisible();
+    expect(bulk).not.toBeChecked();
+    fireEvent.click(bulk);
+    expect(bulk).toBeChecked();
+    expect(screen.getByText('2 hosts selected')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Add hosts to new target'}),
+    );
+    expect(onApply).toHaveBeenCalledWith([
+      'pc-042.domain.local',
+      'pc-legacy.domain.local',
+    ]);
+    fireEvent.click(bulk);
+    expect(bulk).not.toBeChecked();
+    expect(screen.getByText('0 hosts selected')).toBeVisible();
   });
 
   test('browses containers only when enabled and keeps selected hosts when hidden', async () => {
