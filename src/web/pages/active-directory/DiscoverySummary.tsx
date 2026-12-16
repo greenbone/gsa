@@ -24,13 +24,38 @@ interface DiscoverySummaryProps {
   showDisabled: boolean;
   isPartial?: boolean;
   rootTruncated?: boolean;
+  unmatched?: {
+    count?: number;
+    selectableCount?: number;
+    partial: boolean;
+    loading: boolean;
+  };
 }
 
-const Summary = styled.div`
+interface DiscoverySummaryMetric {
+  id: string;
+  label: string;
+  count?: number;
+  color: SummaryColor;
+  icon: typeof SearchIcon;
+  description?: string;
+  partial?: boolean;
+  loading?: boolean;
+  detail?: string;
+}
+
+const Summary = styled.div<{$columns: number}>`
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(${props => props.$columns}, minmax(0, 1fr));
   flex-shrink: 0;
   gap: var(--mantine-spacing-xs);
+
+  @container ad-discovery (max-width: 55rem) {
+    grid-template-columns: repeat(
+      ${props => (props.$columns === 6 ? 3 : props.$columns)},
+      minmax(0, 1fr)
+    );
+  }
 
   @container ad-discovery (max-width: 43rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -88,6 +113,13 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
     font-weight: 600;
   }
 
+  dd small {
+    display: block;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+    line-height: var(--mantine-line-height-xs);
+  }
+
   @container ad-discovery (max-width: 17rem) {
     > div {
       padding-inline: var(--mantine-spacing-xs);
@@ -111,6 +143,7 @@ const DiscoverySummary = ({
   showDisabled,
   isPartial = false,
   rootTruncated = false,
+  unmatched,
 }: DiscoverySummaryProps) => {
   const [_] = useTranslation();
   const countsHelp = _(
@@ -121,13 +154,15 @@ const DiscoverySummary = ({
         'Directory root: some objects were not returned. You can select the loaded computers.',
       )
     : countsHelp;
-  const metrics = [
+  const metrics: DiscoverySummaryMetric[] = [
     {
       id: 'found',
       label: _('Loaded computers'),
       count: counts.found,
       color: 'blue',
       icon: SearchIcon,
+      description: isPartial ? partialDetails : countsHelp,
+      partial: isPartial,
     },
     {
       id: 'unresolvable',
@@ -157,42 +192,69 @@ const DiscoverySummary = ({
       color: 'green',
       icon: CheckIcon,
     },
-  ] as const;
+  ];
+  if (unmatched) {
+    metrics.push({
+      id: 'unmatched',
+      label: _('Computers without an AD scan target'),
+      count: unmatched.count,
+      color: 'blue',
+      icon: SearchIcon,
+      description: _('Matches use Active Directory scan targets you can see.'),
+      partial: unmatched.partial,
+      loading: unmatched.loading,
+      detail: isDefined(unmatched.selectableCount)
+        ? _('Selectable computers: {{count}}', {
+            count: unmatched.selectableCount,
+          })
+        : undefined,
+    });
+  }
   return (
     <Summary
+      $columns={metrics.length}
       aria-atomic="true"
       aria-label={_('Discovery summary')}
       aria-live="polite"
       role="group"
     >
-      {metrics.map(({id, label, count, color, icon: MetricIcon}) => (
-        <SummaryCard key={id} $color={color} data-metric={id}>
-          <HighlightBox>
-            <MetricIconTile $color={color} aria-hidden="true">
-              <MetricIcon forceStatic color="currentColor" size="small" />
-            </MetricIconTile>
-            <dl>
-              <dt>
-                <span
-                  title={id === 'found' && !isPartial ? countsHelp : undefined}
-                >
-                  {label}
-                </span>
-                {id === 'found' && isPartial && (
-                  <output aria-label={_('Partial')} title={partialDetails}>
-                    <Badge color={EThemeColors.Orange} size="sm">
-                      {_('Partial')}
-                    </Badge>
-                  </output>
-                )}
-              </dt>
-              <dd data-unavailable={!isDefined(count) ? '' : undefined}>
-                {count ?? _('Unavailable')}
-              </dd>
-            </dl>
-          </HighlightBox>
-        </SummaryCard>
-      ))}
+      {metrics.map(
+        ({
+          id,
+          label,
+          count,
+          color,
+          icon: MetricIcon,
+          description,
+          partial,
+          loading,
+          detail,
+        }) => (
+          <SummaryCard key={id} $color={color} data-metric={id}>
+            <HighlightBox>
+              <MetricIconTile $color={color} aria-hidden="true">
+                <MetricIcon forceStatic color="currentColor" size="small" />
+              </MetricIconTile>
+              <dl>
+                <dt>
+                  <span title={partial ? undefined : description}>{label}</span>
+                  {partial && (
+                    <output aria-label={_('Partial')} title={description}>
+                      <Badge color={EThemeColors.Orange} size="sm">
+                        {_('Partial')}
+                      </Badge>
+                    </output>
+                  )}
+                </dt>
+                <dd data-unavailable={!isDefined(count) ? '' : undefined}>
+                  {count ?? (loading ? _('Loading...') : _('Unavailable'))}
+                  {detail && <small>{detail}</small>}
+                </dd>
+              </dl>
+            </HighlightBox>
+          </SummaryCard>
+        ),
+      )}
     </Summary>
   );
 };
