@@ -41,18 +41,13 @@ import usePagination from 'web/hooks/usePagination';
 import useTranslation from 'web/hooks/useTranslation';
 import UserComponent from 'web/pages/users/UserComponent';
 import UserFilterDialog from 'web/pages/users/UserFilterDialog';
-import UsersConfirmDeleteDialog from 'web/pages/users/UsersConfirmDeleteDialog';
+import UsersConfirmDeleteDialog, {
+  NO_INHERITOR,
+} from 'web/pages/users/UsersConfirmDeleteDialog';
 import UsersListPageToolBarIcons from 'web/pages/users/UsersListPageToolBarIcons';
 import UsersTable from 'web/pages/users/UsersTable';
 import SelectionType, {type SelectionTypeType} from 'web/utils/selection-type';
 import {type SortDirectionType} from 'web/utils/sort-direction';
-
-interface ConfirmDeleteDialogProps {
-  deleteUsers: User[];
-  error?: string;
-  inheritorUsers: User[];
-  onErrorClose: () => void;
-}
 
 interface UsersTableElementProps {
   dialogConfig: {
@@ -84,8 +79,6 @@ interface UsersTableElementProps {
   onUserEditClick: (user: User) => void | Promise<void>;
 }
 
-const TypedConfirmDeleteDialog =
-  UsersConfirmDeleteDialog as unknown as ComponentType<ConfirmDeleteDialogProps>;
 const TypedUsersTable =
   UsersTable as unknown as ComponentType<UsersTableElementProps>;
 
@@ -188,6 +181,7 @@ const UsersListPage = () => {
     useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [deleteUsers, setDeleteUsers] = useState<User[]>([]);
+  const [inheritorId, setInheritorId] = useState<string>(NO_INHERITOR);
   const [title, setTitle] = useState<string>();
   const [deleteDialogError, setDeleteDialogError] = useState<string>();
   const [isTagsDialogVisible, setIsTagsDialogVisible] = useState(false);
@@ -208,7 +202,7 @@ const UsersListPage = () => {
     inheritorId?: string;
   }) => {
     let inheritor = inheritorId;
-    if (inheritor === '--') {
+    if (inheritor === NO_INHERITOR) {
       inheritor = undefined;
     }
     const deleteOptions = isDefined(inheritor) ? {inheritor_id: inheritor} : {};
@@ -220,6 +214,7 @@ const UsersListPage = () => {
 
   const openConfirmDeleteDialog = async (user?: User) => {
     setDeleteDialogError(undefined);
+    setInheritorId(NO_INHERITOR);
 
     if (isDefined(user)) {
       setConfirmDeleteDialogVisible(true);
@@ -247,7 +242,7 @@ const UsersListPage = () => {
   const inheritorUsers = allUsers.filter(user => !deleteUserIds.has(user.id));
 
   const handleSaveClick = async () => {
-    const data = {deleteUsers, inheritorId: '--'};
+    const data = {deleteUsers, inheritorId};
     setDeleteDialogError(undefined);
     setIsLoading(true);
     const promise = handleDeleteUser(data);
@@ -285,6 +280,7 @@ const UsersListPage = () => {
     closeConfirmDeleteDialog();
     setDeleteUsers([]);
     setDeleteDialogError(undefined);
+    setInheritorId(NO_INHERITOR);
   };
 
   const handleErrorClose = () => {
@@ -356,11 +352,13 @@ const UsersListPage = () => {
                   customDialogElement: confirmDeleteDialogVisible ? (
                     <ConfirmationDialog
                       content={
-                        <TypedConfirmDeleteDialog
+                        <UsersConfirmDeleteDialog
                           deleteUsers={deleteUsers}
                           error={deleteDialogError}
+                          inheritorId={inheritorId}
                           inheritorUsers={inheritorUsers}
                           onErrorClose={handleErrorClose}
+                          onInheritorChange={setInheritorId}
                         />
                       }
                       footer={DialogDangerFooter}
