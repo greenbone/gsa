@@ -17,6 +17,7 @@ import {
   mergeDirectoryGraph,
 } from 'gmp/models/directory-graph';
 import {IncompleteDirectoryResultsError} from 'gmp/models/directory-resolution';
+import {isDefined} from 'gmp/utils/identity';
 import ErrorPanel from 'web/components/error/ErrorPanel';
 import Button from 'web/components/form/Button';
 import Checkbox from 'web/components/form/Checkbox';
@@ -26,6 +27,7 @@ import Row from 'web/components/layout/Row';
 import Loading from 'web/components/loading/Loading';
 import {
   useGetActiveDirectoryOverview,
+  useGetUnmatchedActiveDirectoryComputers,
   useResolveActiveDirectorySubtree,
 } from 'web/hooks/use-query/active-directory';
 import useCapabilities from 'web/hooks/useCapabilities';
@@ -46,6 +48,7 @@ import {
 } from 'web/pages/active-directory/DirectoryLayout';
 import DirectoryTree from 'web/pages/active-directory/DirectoryTree';
 import DiscoverySummary from 'web/pages/active-directory/DiscoverySummary';
+import UnmatchedComputerList from 'web/pages/active-directory/UnmatchedComputerList';
 import useDirectoryStickyHeader from 'web/pages/active-directory/useDirectoryStickyHeader';
 
 interface DirectoryBrowserProps {
@@ -59,17 +62,39 @@ export const DirectoryBrowser = ({
 }: DirectoryBrowserProps) => {
   const [_] = useTranslation();
   const capabilities = useCapabilities();
+  const mayReadTargets = capabilities.mayOp('get_targets');
+  const [unmatchedOnly, setUnmatchedOnly] = useState(false);
+  const [showDisabled, setShowDisabled] = useState(false);
   const [showContainers, setShowContainers] = useState(false);
+  const showUnmatched = mayReadTargets && unmatchedOnly;
+  const unmatchedQuery = useGetUnmatchedActiveDirectoryComputers(
+    sourceId,
+    showUnmatched,
+    showDisabled,
+  );
+  const unmatchedListing = !unmatchedQuery?.isError
+    ? unmatchedQuery?.data
+    : undefined;
+  const unmatchedComputers = useMemo(() => {
+    const computers = new Map<string, DirectoryComputer>();
+    let matchingUnavailable = false;
+    for (const node of unmatchedListing?.roots ?? []) {
+      if (node.kind !== 'computer' || (!showDisabled && node.disabled))
+        continue;
+      if (!isDefined(node.matchedTargets)) matchingUnavailable = true;
+      else if (node.matchedTargets.length === 0) computers.set(node.id, node);
+    }
+    return {computers: [...computers.values()], matchingUnavailable};
+  }, [showDisabled, unmatchedListing]);
   const [listingVersion, setListingVersion] = useState(0);
   const directoryScrollAreaRef = useDirectoryStickyHeader(listingVersion);
   const listingVersionRef = useRef(0);
-  const {
-    data: overview,
-    error: overviewError,
-    isFetching: loading,
-    isError: loadError,
-    refetch: reloadOverview,
-  } = useGetActiveDirectoryOverview(sourceId, showContainers, listingVersion);
+  const overviewQuery = useGetActiveDirectoryOverview(
+    sourceId,
+    showContainers,
+    listingVersion,
+  );
+  const {data: overview} = overviewQuery;
   const [graph, setGraph] = useState(emptyDirectoryGraph);
   // Closed listings remain in the membership graph but cannot own a visible row.
   const [expandedListings, setExpandedListings] = useState(
@@ -103,25 +128,24 @@ export const DirectoryBrowser = ({
         : graph,
     [graph, overview],
   );
-  const [selectedPaths, setSelectedPaths] = useState(
-    () => new Map<string, readonly string[]>(),
+  const [selection, setSelection] = useState(
+    () => new Map<string, {computer: DirectoryComputer; path: string[]}>(),
   );
-  const [showDisabled, setShowDisabled] = useState(false);
+  const readSelectedComputer = (computer: DirectoryComputer) => {
+    const node = currentGraph.nodes[computer.id];
+    return node?.kind === 'computer' ? node : computer;
+  };
   if (!showDisabled) {
-    const remaining = [...selectedPaths].filter(([id]) => {
-      const node = currentGraph.nodes[id];
-      return node?.kind !== 'computer' || !node.disabled;
-    });
-    if (remaining.length !== selectedPaths.size) {
-      setSelectedPaths(new Map(remaining));
+    const remaining = [...selection].filter(
+      ([, {computer}]) => !readSelectedComputer(computer).disabled,
+    );
+    if (remaining.length !== selection.size) {
+      setSelection(new Map(remaining));
     }
   }
-  const selected = [...selectedPaths.keys()].flatMap(id => {
-    const node = currentGraph.nodes[id];
-    return node?.kind === 'computer' && (showDisabled || !node.disabled)
-      ? [node]
-      : [];
-  });
+  const selected = [...selection.values()]
+    .map(({computer}) => readSelectedComputer(computer))
+    .filter(computer => showDisabled || !computer.disabled);
   const selectedComputerIds = new Set(selected.map(computer => computer.id));
   const computerPaths = useMemo(
     () =>
@@ -138,21 +162,22 @@ export const DirectoryBrowser = ({
     resolvedBranches?: ReadonlyMap<string, string[]>,
   ) => {
     const eligible = mergeSelection([], computers, showDisabled);
-    setSelectedPaths(previous => {
+    setSelection(previous => {
       const next = new Map(previous);
-      for (const {id} of eligible) {
+      for (const computer of eligible) {
+        const {id} = computer;
         const branches = [
-          ...(previous.get(id) ?? []),
+          ...(previous.get(id)?.path ?? []),
           ...path,
           ...(resolvedBranches?.get(id) ?? []),
         ];
-        next.set(id, [...new Set(branches)]);
+        next.set(id, {computer, path: [...new Set(branches)]});
       }
       return next;
     });
   };
   const removeSelected = (shouldRemove: (id: string) => boolean) => {
-    setSelectedPaths(
+    setSelection(
       previous => new Map([...previous].filter(([id]) => !shouldRemove(id))),
     );
   };
@@ -214,11 +239,11 @@ export const DirectoryBrowser = ({
   const selectedIncompleteMembers = useMemo(
     () =>
       getSelectedMembersOfIncompleteBranches(
-        selectedPaths,
+        new Map([...selection].map(([id, {path}]) => [id, path])),
         summary.knownMembers,
         summary.completeMemberships,
       ),
-    [selectedPaths, summary],
+    [selection, summary],
   );
 
   const select = async (
@@ -314,6 +339,7 @@ export const DirectoryBrowser = ({
         },
       }
     : undefined;
+  const activeQuery = showUnmatched ? unmatchedQuery : overviewQuery;
 
   return (
     <Column flex={1} gap="md" mih={0} miw={0}>
@@ -327,6 +353,23 @@ export const DirectoryBrowser = ({
           isPartial={isPartial}
           rootTruncated={overview.truncated}
           showDisabled={showDisabled}
+          unmatched={
+            showUnmatched
+              ? {
+                  count:
+                    unmatchedListing && unmatchedComputers.computers.length,
+                  selectableCount:
+                    unmatchedListing &&
+                    unmatchedComputers.computers.filter(
+                      computer => computer.hostname,
+                    ).length,
+                  partial:
+                    Boolean(unmatchedListing?.truncated) ||
+                    unmatchedComputers.matchingUnavailable,
+                  loading: Boolean(unmatchedQuery?.isFetching),
+                }
+              : undefined
+          }
         />
       )}
       <DirectoryWorkspace flex={1} gap={0} mih={0}>
@@ -340,34 +383,64 @@ export const DirectoryBrowser = ({
           wrap="wrap"
         >
           <DirectoryHeading>{_('Directory objects')}</DirectoryHeading>
-          <Row align="center" flex="0 1 auto" gap="xs" miw={0} wrap="wrap">
-            <Checkbox
-              checked={showDisabled}
-              title={_('Show disabled Active Directory objects')}
-              onChange={value => {
-                version.current += 1;
-                setShowDisabled(value);
-                setSelectionError(undefined);
-              }}
-            />
-            <Checkbox
-              checked={showContainers}
-              title={_('Show containers')}
-              onChange={value => {
-                version.current += 1;
-                listingVersionRef.current += 1;
-                setListingVersion(listingVersionRef.current);
-                setShowContainers(value);
-                setGraph({nodes: currentGraph.nodes, branches: {}});
-                setSelectionError(undefined);
-                resetResolution();
-              }}
-            />
-            <InfoTip ariaLabel={_('About Active Directory discovery')}>
-              {_(
-                'A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.',
-              )}
-            </InfoTip>
+          <Row align="start" flex="0 1 auto" gap="sm" miw={0} wrap="wrap">
+            <Row align="start" gap="xxs" miw={0} wrap="nowrap">
+              <Checkbox
+                checked={showUnmatched}
+                description={
+                  mayReadTargets
+                    ? undefined
+                    : _(
+                        'You need permission to read scan targets to use this filter.',
+                      )
+                }
+                disabled={!mayReadTargets}
+                title={_('Show only computers without an AD scan target')}
+                onChange={value => {
+                  version.current += 1;
+                  setUnmatchedOnly(value);
+                  setSelectionError(undefined);
+                  resetResolution();
+                }}
+              />
+              <InfoTip
+                ariaLabel={_('About computers without an AD scan target')}
+              >
+                {_('Matches use Active Directory scan targets you can see.')}
+              </InfoTip>
+            </Row>
+            <Row align="center" gap="xxs" miw={0} wrap="nowrap">
+              <Checkbox
+                checked={showDisabled}
+                title={_('Show disabled Active Directory objects')}
+                onChange={value => {
+                  version.current += 1;
+                  setShowDisabled(value);
+                  setSelectionError(undefined);
+                  resetResolution();
+                }}
+              />
+              <InfoTip ariaLabel={_('About disabled Active Directory objects')}>
+                {_(
+                  'A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.',
+                )}
+              </InfoTip>
+            </Row>
+            {!showUnmatched && (
+              <Checkbox
+                checked={showContainers}
+                title={_('Show containers')}
+                onChange={value => {
+                  version.current += 1;
+                  listingVersionRef.current += 1;
+                  setListingVersion(listingVersionRef.current);
+                  setShowContainers(value);
+                  setGraph({nodes: currentGraph.nodes, branches: {}});
+                  setSelectionError(undefined);
+                  resetResolution();
+                }}
+              />
+            )}
           </Row>
         </DirectoryToolbar>
         <DirectoryScrollArea
@@ -381,24 +454,44 @@ export const DirectoryBrowser = ({
           px="xxs"
           role="region"
         >
-          {loadError ? (
+          {activeQuery?.isError ? (
             <ErrorPanel
               action={{
                 label: _('Retry'),
-                onClick: () => void reloadOverview(),
-                isLoading: loading,
+                onClick: () => void activeQuery.refetch(),
+                isLoading: activeQuery.isFetching,
               }}
               details={
-                overviewError instanceof Error
-                  ? overviewError.message
+                activeQuery.error instanceof Error
+                  ? activeQuery.error.message
                   : undefined
               }
-              message={_('Could not load Active Directory.')}
+              message={
+                showUnmatched
+                  ? _('Could not load computers without an AD scan target.')
+                  : _('Could not load Active Directory.')
+              }
             />
           ) : (
-            loading && <Loading label={_('Loading Active Directory...')} />
+            activeQuery?.isFetching && (
+              <Loading label={_('Loading Active Directory...')} />
+            )
           )}
-          {overview && (
+          {unmatchedListing && (
+            <UnmatchedComputerList
+              computers={unmatchedComputers.computers}
+              matchingUnavailable={unmatchedComputers.matchingUnavailable}
+              selectedIds={selectedComputerIds}
+              sourceId={sourceId}
+              truncated={unmatchedListing.truncated}
+              onSelect={(node, checked) => {
+                if (checked)
+                  addSelected([node], node.parentDn ? [node.parentDn] : []);
+                else removeSelected(id => id === node.id);
+              }}
+            />
+          )}
+          {!showUnmatched && overview && (
             <DirectoryTree
               key={listingVersion}
               computerPaths={computerPaths}

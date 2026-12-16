@@ -11,6 +11,58 @@ import {expect, loginWithDirectoryFixtures, test} from './directory-fixtures';
 
 test.use({viewport: {width: 1280, height: 900}});
 
+test('transfers computers selected in both discovery views to New Target', async ({
+  page,
+}) => {
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  const treeComputer = page.getByRole('checkbox', {name: 'fs-01.domain.local'});
+  await treeComputer.check();
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  const summary = page.getByRole('group', {name: 'Discovery summary'});
+  await expect(summary.getByRole('term')).toHaveCount(6);
+  await expect(
+    page.getByText('Parent directory', {exact: true}).filter({visible: true}),
+  ).toBeVisible();
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width: 600, height: 900});
+  for (const [label, helpLabel] of [
+    [
+      'Show only computers without an AD scan target',
+      'About computers without an AD scan target',
+    ],
+    [
+      'Show disabled Active Directory objects',
+      'About disabled Active Directory objects',
+    ],
+  ]) {
+    const tip = page.getByRole('region', {name: helpLabel});
+    await expect(tip).toBeVisible();
+    await expect(
+      tip.locator('..').getByRole('checkbox', {name: label}),
+    ).toBeVisible();
+  }
+  await expect(summary.getByRole('term')).toHaveCount(6);
+  if (viewport) await page.setViewportSize(viewport);
+  await expect(
+    page.getByRole('checkbox', {name: 'pc-043.domain.local'}),
+  ).toHaveCount(0);
+  await page.getByRole('checkbox', {name: 'container-pc.domain.local'}).check();
+  await filter.uncheck();
+  await expect(summary.getByRole('term')).toHaveCount(5);
+  await expect(treeComputer).toBeChecked();
+  await expect(page.getByText('2 hosts selected')).toBeVisible();
+  await page.getByRole('button', {name: 'Add hosts to new target'}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('New Target');
+  await expect(dialog.locator('[name="hosts"]')).toHaveValue(
+    'fs-01.domain.local,container-pc.domain.local',
+  );
+});
+
 test('selects AD computers and transfers them to a new target without saving', async ({
   page,
 }, testInfo) => {

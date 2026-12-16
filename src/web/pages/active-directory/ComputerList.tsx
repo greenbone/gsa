@@ -16,6 +16,7 @@ interface ComputerListProps {
   depth: number;
   selectedIds: ReadonlySet<string>;
   selectionPending: boolean;
+  showParentDirectory?: boolean;
   sourceId: string;
   onSelect: (node: DirectoryComputer, checked: boolean) => void;
 }
@@ -33,6 +34,7 @@ const ComputerList = ({
   depth,
   selectedIds,
   selectionPending,
+  showParentDirectory,
   sourceId,
   onSelect,
 }: ComputerListProps) => {
@@ -194,6 +196,7 @@ const ComputerList = ({
             measure={virtual ? virtualizer.measureElement : undefined}
             node={node}
             selectionPending={selectionPending}
+            showParentDirectory={showParentDirectory}
             sourceId={sourceId}
             spaceBefore={spaceBefore}
             virtualIndex={virtualIndex}
