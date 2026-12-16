@@ -16,6 +16,9 @@ test('transfers computers selected in both discovery views to New Target', async
 }) => {
   await loginWithDirectoryFixtures(page);
   await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  await page.getByRole('button', {name: 'Expand Clients'}).click();
+  await page.getByRole('button', {name: 'Expand Accounting'}).click();
+  await page.getByRole('checkbox', {name: 'pc-043.domain.local'}).check();
   const treeComputer = page.getByRole('checkbox', {name: 'fs-01.domain.local'});
   await treeComputer.check();
   const filter = page.getByRole('checkbox', {
@@ -27,6 +30,17 @@ test('transfers computers selected in both discovery views to New Target', async
   await expect(
     page.getByText('Parent directory', {exact: true}).filter({visible: true}),
   ).toBeVisible();
+  const bulkLabel = 'Select all loaded computers';
+  const bulk = page.getByRole('checkbox', {name: bulkLabel});
+  const visibleLabel = page.locator('label').filter({hasText: bulkLabel});
+  await expect(bulk).toBeVisible();
+  await expect(visibleLabel).toHaveCount(1);
+  await expect(visibleLabel).toBeHidden();
+  const headerCheckbox = await bulk.boundingBox();
+  const rowCheckbox = await treeComputer.boundingBox();
+  expect(
+    Math.abs((headerCheckbox?.x ?? -100) - (rowCheckbox?.x ?? 100)),
+  ).toBeLessThan(2);
   const viewport = page.viewportSize();
   await page.setViewportSize({width: 600, height: 900});
   for (const [label, helpLabel] of [
@@ -46,20 +60,32 @@ test('transfers computers selected in both discovery views to New Target', async
     ).toBeVisible();
   }
   await expect(summary.getByRole('term')).toHaveCount(6);
-  if (viewport) await page.setViewportSize(viewport);
+  await expect(bulk).toBeVisible();
+  await expect(visibleLabel).toBeVisible();
   await expect(
     page.getByRole('checkbox', {name: 'pc-043.domain.local'}),
   ).toHaveCount(0);
+  await expect(bulk).toBeChecked({indeterminate: true});
+  await bulk.press('Space');
+  await expect(bulk).toBeChecked();
+  if (viewport) await page.setViewportSize(viewport);
+  await expect(
+    page.getByRole('checkbox', {name: 'no-hostname.domain.local'}),
+  ).toBeDisabled();
+  await expect(page.getByText('6 hosts selected')).toBeVisible();
+  await bulk.uncheck();
+  await expect(page.getByText('1 hosts selected')).toBeVisible();
+  await treeComputer.check();
   await page.getByRole('checkbox', {name: 'container-pc.domain.local'}).check();
   await filter.uncheck();
   await expect(summary.getByRole('term')).toHaveCount(5);
   await expect(treeComputer).toBeChecked();
-  await expect(page.getByText('2 hosts selected')).toBeVisible();
+  await expect(page.getByText('3 hosts selected')).toBeVisible();
   await page.getByRole('button', {name: 'Add hosts to new target'}).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('New Target');
   await expect(dialog.locator('[name="hosts"]')).toHaveValue(
-    'fs-01.domain.local,container-pc.domain.local',
+    'pc-043.domain.local,fs-01.domain.local,container-pc.domain.local',
   );
 });
 
