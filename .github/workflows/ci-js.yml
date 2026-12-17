@@ -20,6 +20,7 @@ jobs:
       matrix:
         node-version:
           - 22
+          - 24
           - 26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
@@ -31,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run JavaScript tests
-        run: npm run test
+        run: npm run test -- --pool=forks
 
   coverage:
     env:
@@ -52,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run JavaScript tests
-        run: npm run test:coverage -- --maxWorkers=2 --reporter=default --reporter=junit --outputFile=${{ env.REPORT_DIR }}/test-report.xml
+        run: npm run test:coverage -- --pool=forks --maxWorkers=2 --reporter=default --reporter=junit --outputFile=${{ env.REPORT_DIR }}/test-report.xml
       - name: Submit test coverage to codecov.io
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
