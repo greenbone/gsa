@@ -18,11 +18,12 @@ import type Event from 'gmp/models/event';
 import Schedule from 'gmp/models/schedule';
 import {createSession} from 'gmp/testing';
 import ScheduleDialog from 'web/pages/schedules/ScheduleDialog';
+import {shortTimezones} from 'web/testing/timezone-fixture';
 
-vi.mock('gmp/time-zones', () => ({
-  default: ['UTC', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'],
-  DEFAULT_TIMEZONE: 'UTC',
-}));
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const checkElementVisibilityAndContent = (
   labelText,
@@ -84,17 +85,10 @@ const {
   weekdays: scheduleWeekDays,
 } = recurrence;
 
-const mockedTimezones = [
-  'UTC',
-  'Europe/Berlin',
-  'America/New_York',
-  'Asia/Tokyo',
-];
-
 const createGmp = () => ({
   session: createSession({token: 'token'}),
   timezones: {
-    get: testing.fn().mockResolvedValue({data: mockedTimezones}),
+    get: testing.fn().mockResolvedValue({data: shortTimezones}),
   },
 });
 
@@ -236,9 +230,9 @@ describe('ScheduleDialog component tests', () => {
     expect(recurrenceSelect).toHaveValue('Weekly');
 
     selectItems = await getSelectItemElementsForSelect(timezoneSelect);
-    expect(selectItems.length).toBe(mockedTimezones.length);
+    expect(selectItems.length).toBe(shortTimezones.length);
     fireEvent.click(selectItems[1]);
-    expect(timezoneSelect).toHaveValue(mockedTimezones[1]);
+    expect(timezoneSelect).toHaveValue(shortTimezones[1]);
 
     selectItems = await getSelectItemElementsForSelect(recurrenceSelect);
     expect(selectItems.length).toBe(8);
