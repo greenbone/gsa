@@ -1,0 +1,46 @@
+/* SPDX-FileCopyrightText: 2026 Greenbone AG
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+export const filters = [
+  ['Agent Groups', 'agent_group', '391fc4f4-9f6c-4f0e-a689-37dd7d70d144'],
+  ['Agents', 'agent', 'c544a310-dc13-49c6-858e-f3160d75e221'],
+  ['Alerts', 'alert', 'b833a6f2-dcdc-4535-bfb0-a5154b5b5092'],
+  ['Audits', 'task', 'aaf1b63b-55a6-40ee-ae06-e8e50726f55a'],
+  ['Audit Reports', 'audit_report', '45414da7-55f0-44c1-abbb-6b7d1126fbdf'],
+  ['CERT-Bund Advisories', 'info', 'e4cf514a-17e2-4ab9-9c90-336f15e24750'],
+  ['Configs', 'config', '1a9fbd91-0182-44cd-bc88-a13a9b3b1bef'],
+  ['CPE', 'info', '3414a107-ae46-4dea-872d-5c4479a48e8f'],
+  ['Credentials', 'credential', '186a5ac8-fe5a-4fb1-aa22-44031fb339f3'],
+  ['CVE', 'info', 'def63b5a-41ef-43f4-b9ef-03ef1665db5d'],
+  ['DFN-CERT Advisories', 'info', '312350ed-bc06-44f3-8b3f-ab9eb828b80b'],
+  ['Filters', 'filter', 'f9691163-976c-47e7-ad9a-38f2d5c81649'],
+  ['Groups', 'group', 'f722e5a4-88d8-475f-95b9-e4dcafbc075b'],
+  ['Hosts', 'host', '37562dfe-1f7e-4cae-a7c0-fa95e6f194c5'],
+  ['Notes', 'note', '96abcd5a-9b6d-456c-80b8-c3221bfa499d'],
+  ['NVT', 'info', 'bef08b33-075c-4f8c-84f5-51f6137e40a3'],
+  ['Operating Systems', 'os', 'f608c3ec-ce73-4ff6-8e04-7532749783af'],
+  ['Overrides', 'override', 'eaaaebf1-01ef-4c49-b7bb-955461c78e0a'],
+  ['Permissions', 'permission', 'ffb16b28-538c-11e3-b8f9-406186ea4fc5'],
+  ['Policies', 'config', 'a17e1497-b27d-4389-9860-2f3b01dff9b2'],
+  ['Port Lists', 'port_list', '7d52d575-baeb-4d98-bb68-e1730dbc6236'],
+  ['Report Configs', 'report_config', 'eca9738b-4339-4a3d-bd13-3c61173236ab'],
+  ['Report Formats', 'report_format', '249c7a55-065c-47fb-b453-78e11a665565'],
+  ['Reports', 'report', '48ae588e-9085-41bc-abcb-3d6389cf7237'],
+  ['Results', 'result', '739ab810-163d-11e3-9af6-406186ea4fc5'],
+  ['Roles', 'role', 'f38e673a-bcd1-11e2-a19a-406186ea4fc5'],
+  ['Scanners', 'scanner', 'ba00fe91-bdce-483c-b8df-2372e9774ad6'],
+  ['Schedules', 'schedule', 'a83e321b-d994-4ae8-beec-bfb5fe3e7336'],
+  ['Tags', 'tag', '108eea3b-fc61-483c-9da9-046762f137a8'],
+  ['Targets', 'target', '236e2e41-9771-4e7a-8124-c432045985e0'],
+  ['Tasks', 'task', '1c981851-8244-466c-92c4-865ffe05e721'],
+  ['Tickets', 'ticket', '801544de-f06d-4377-bb77-bbb23369bad4'],
+  [
+    'TLS Certificates',
+    'tls_certificate',
+    '34a176c1-0278-4c29-b84d-3d72117b2169',
+  ],
+  ['Users', 'user', 'a33635be-7263-4549-bd80-c04d2dba89b4'],
+  ['Vulnerabilities', 'vuln', '17c9d269-95e7-4bfa-b1b2-bc106a2175c7'],
+] as const;

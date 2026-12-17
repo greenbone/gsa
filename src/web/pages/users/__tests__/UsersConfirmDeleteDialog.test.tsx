@@ -4,7 +4,12 @@
  */
 
 import {describe, expect, test, testing} from '@gsa/testing';
-import {rendererWith, screen} from 'web/testing';
+import {
+  fireEvent,
+  getSelectItemElementsForSelect,
+  rendererWith,
+  screen,
+} from 'web/testing';
 import User from 'gmp/models/user';
 import UsersConfirmDeleteDialog from 'web/pages/users/UsersConfirmDeleteDialog';
 
@@ -19,6 +24,43 @@ const inheritor = User.fromElement({
 });
 
 describe('ConfirmDeleteDialog', () => {
+  test('should default to no inheritor and reflect changes to inheritorId', () => {
+    const {render} = rendererWith();
+    const {rerender} = render(
+      <UsersConfirmDeleteDialog inheritorUsers={[inheritor]} />,
+    );
+
+    expect(screen.getSelectElement()).toHaveValue('--');
+
+    rerender(
+      <UsersConfirmDeleteDialog
+        inheritorId="5678"
+        inheritorUsers={[inheritor]}
+      />,
+    );
+
+    expect(screen.getSelectElement()).toHaveValue('user 2');
+  });
+
+  test.each([
+    {label: 'user 2', id: '5678'},
+    {label: 'Current User', id: 'self'},
+  ])('should report $id when selecting $label', async ({label, id}) => {
+    const {render} = rendererWith();
+    const onInheritorChange = testing.fn();
+    render(
+      <UsersConfirmDeleteDialog
+        inheritorUsers={[inheritor]}
+        onInheritorChange={onInheritorChange}
+      />,
+    );
+
+    await getSelectItemElementsForSelect(screen.getSelectElement());
+    fireEvent.click(screen.getByRole('option', {name: label}));
+
+    expect(onInheritorChange).toHaveBeenCalledWith(id, 'inheritorId');
+  });
+
   test('should render single-user delete warning', () => {
     const {render} = rendererWith();
     render(

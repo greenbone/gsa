@@ -66,21 +66,6 @@ const LoginPage = () => {
       log.error(error);
       setError(error as Error);
     }
-
-    try {
-      const {data: userSettings} = await gmp.user.currentSettings();
-
-      localStorage.setItem(
-        'userInterfaceTimeFormat',
-        userSettings.userinterfacetimeformat?.value as string,
-      );
-      localStorage.setItem(
-        'userInterfaceDateFormat',
-        userSettings.userinterfacedateformat?.value as string,
-      );
-    } catch (error) {
-      log.error(error);
-    }
   };
 
   const handleSubmit = async (username: string, password: string) => {

@@ -89,6 +89,11 @@ export const TARGET_RESOURCE_PROPERTIES_NAMES = [
   'krb5Credential',
 ] as const;
 
+const getDefaultResourceId = (value?: string | number) =>
+  typeof value === 'string' && value !== '' && value !== UNSET_VALUE
+    ? value
+    : undefined;
+
 const TargetComponent = ({
   children,
   onCloned,
@@ -105,6 +110,7 @@ const TargetComponent = ({
   const gmp = useGmp();
   const [_] = useTranslation();
   const idFieldRef = useRef<ReferenceCredentialId | undefined>(undefined);
+  const targetDialogRequest = useRef(0);
   const [credentialsDialogVisible, setCredentialsDialogVisible] =
     useState(false);
   const [credentialsTitle, setCredentialsTitle] = useState('');
@@ -112,6 +118,10 @@ const TargetComponent = ({
   const [portListDialogVisible, setPortListDialogVisible] = useState(false);
   const [targetDialogVisible, setTargetDialogVisible] = useState(false);
   const [targetTitle, setTargetTitle] = useState('');
+  const [targetDefaults, setTargetDefaults] = useState<{
+    portListId?: string;
+    snmpCredentialId?: string;
+  }>();
   const [portListId, setPortListId] = useState<string | undefined>(
     DEFAULT_PORT_LIST_ID,
   );
@@ -208,7 +218,9 @@ const TargetComponent = ({
       name,
     }: OpenTargetDialogData = {},
   ) => {
+    const request = ++targetDialogRequest.current;
     if (isDefined(entity)) {
+      setTargetDefaults(undefined);
       setPort(entity?.sshCredential?.port);
       setAliveTests(entity.aliveTests);
       setAllowSimultaneousIPs(entity.allowSimultaneousIPs);
@@ -245,7 +257,8 @@ const TargetComponent = ({
       setSnmpCredentialId(undefined);
       setSshCredentialId(undefined);
       setSshElevateCredentialId(undefined);
-      setPortListId(DEFAULT_PORT_LIST_ID);
+      setPortListId(undefined);
+      setTargetDefaults(undefined);
       setInUse(false);
       setExcludeHosts([]);
       setHosts(initialHosts ?? []);
@@ -259,6 +272,22 @@ const TargetComponent = ({
     setHostsFilter(hostsFilter);
     setTargetOrigin(isDefined(entity) ? undefined : source);
     setTargetDialogVisible(true);
+
+    if (!isDefined(entity)) {
+      try {
+        const {data: settings} = await gmp.user.currentSettings();
+        if (request === targetDialogRequest.current) {
+          setTargetDefaults({
+            portListId: getDefaultResourceId(settings.defaultportlist?.value),
+            snmpCredentialId: getDefaultResourceId(
+              settings.defaultsnmpcredential?.value,
+            ),
+          });
+        }
+      } catch {
+        // Keep the dialog's fallbacks when preferences cannot be loaded.
+      }
+    }
   };
 
   const openCreateTargetDialog = (data?: OpenTargetDialogData) => {
@@ -266,6 +295,7 @@ const TargetComponent = ({
   };
 
   const closeTargetDialog = () => {
+    targetDialogRequest.current += 1;
     setTargetDialogVisible(false);
   };
 
@@ -371,6 +401,7 @@ const TargetComponent = ({
   };
 
   const handleSaveClick = async (data: TargetDialogData) => {
+    const request = ++targetDialogRequest.current;
     const promise = isDefined(data.id)
       ? saveTarget(
           data.inUse
@@ -392,7 +423,7 @@ const TargetComponent = ({
             : {}),
         });
     await promise;
-    closeTargetDialog();
+    if (request === targetDialogRequest.current) closeTargetDialog();
   };
 
   const handleEntityDownload = useEntityDownload<Target>(
@@ -405,6 +436,7 @@ const TargetComponent = ({
 
   return (
     <>
+      {/* oxlint-disable-next-line react/refs -- The dialog callbacks use the request ref only when invoked by an event. */}
       {children({
         clone: cloneTarget,
         create: openCreateTargetDialog,
@@ -434,6 +466,7 @@ const TargetComponent = ({
           snmpCredentialId={snmpCredentialId}
           sshCredentialId={sshCredentialId}
           sshElevateCredentialId={sshElevateCredentialId}
+          targetDefaults={targetDefaults}
           targetExcludeSource={targetExcludeSource}
           targetSource={targetSource}
           title={targetTitle}
