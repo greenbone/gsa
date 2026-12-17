@@ -10,6 +10,7 @@ import {
   GREENBONE_SENSOR_SCANNER_TYPE,
   OPENVAS_SCANNER_TYPE,
   OPENVASD_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
   WEB_APPLICATION_SCANNER_TYPE,
   type ScannerType,
   scannerTypeName,
@@ -70,6 +71,9 @@ const ScannerTypeGroup = ({
   }
   if (features.featureEnabled('ENABLE_WEB_APPLICATION_SCANNING')) {
     scannerTypes.push(WEB_APPLICATION_SCANNER_TYPE);
+  }
+  if (features.featureEnabled('ENABLE_SCAN_CLUSTER')) {
+    scannerTypes.push(SCAN_CLUSTER_OPENVASD_SCANNER_TYPE);
   }
 
   const scannerTypesOptions = scannerTypes.map(scannerType => ({

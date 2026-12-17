@@ -1933,6 +1933,7 @@
   "Save the credential or enter the bind password to test changed settings.": "Per verificare le impostazioni modificate, salva la credenziale oppure inserisci la bind password.",
   "Scan": "Scansione",
   "Scan Agent Groups": "Gruppi di agenti",
+  "Scan Cluster Scanner": "Scanner del cluster di scansione",
   "Scan config": "Configurazione di scansione",
   "Scan Config": "Configurazione di Scansione",
   "Scan Config: {{name}}": "Configurazione di Scansione: {{name}}",

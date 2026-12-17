@@ -7,7 +7,10 @@ import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, rendererWithTableBody, fireEvent} from 'web/testing';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Credential from 'gmp/models/credential';
-import Scanner, {OPENVASD_SCANNER_TYPE} from 'gmp/models/scanner';
+import Scanner, {
+  OPENVASD_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import {createSession} from 'gmp/testing';
 import ScannerRow from 'web/pages/scanners/ScannerRow';
 
@@ -16,6 +19,32 @@ const createGmp = () => ({
 });
 
 describe('ScannerRow tests', () => {
+  test('should hide the scan cluster endpoint and disable scanner mutations', () => {
+    const scanner = new Scanner({
+      id: 'cluster',
+      name: 'Cluster',
+      host: 'http://cluster-host',
+      port: 443,
+      scannerType: SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+      userCapabilities: new EverythingCapabilities(),
+    });
+    const {render} = rendererWithTableBody({
+      capabilities: true,
+      gmp: createGmp(),
+    });
+    render(<ScannerRow entity={scanner} />);
+
+    expect(screen.getByText('Scan Cluster Scanner')).toBeInTheDocument();
+    expect(screen.queryByText('http://cluster-host')).not.toBeInTheDocument();
+    expect(screen.queryByText('443')).not.toBeInTheDocument();
+    const writeActions = screen.getAllByTitle('Scanner is not writable');
+    expect(writeActions).toHaveLength(2);
+    for (const action of writeActions) {
+      expect(action).toBeDisabled();
+    }
+    expect(screen.getByTitle('Scanner may not be cloned')).toBeDisabled();
+  });
+
   test('should render scanner row', () => {
     const scanner = new Scanner({
       id: '1234',
