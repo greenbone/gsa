@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type {FilterType} from 'gmp/models/filter';
+import {type FilterType} from 'gmp/models/filter';
 import SelectionType, {type SelectionTypeType} from 'web/utils/selection-type';
 
 /** Resolves the bulk input for the current page selection mode. */
