@@ -123,9 +123,9 @@ describe('UserDetailsPage', () => {
 
     const tablist = screen.getByRole('tablist');
     const tabs = within(tablist);
-    tabs.getByRole('tab', {name: 'Information'});
-    tabs.getByRole('tab', {name: 'User Tags (0)'});
-    tabs.getByRole('tab', {name: 'Permissions (1)'});
+    screen.getTab('Information');
+    screen.getTab('User Tags (0)');
+    screen.getTab('Permissions (1)');
     screen.getByText('test comment');
   });
 

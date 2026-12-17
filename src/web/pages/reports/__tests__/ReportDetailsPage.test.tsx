@@ -190,14 +190,6 @@ const renderPage = (render: ReturnType<typeof setupRenderer>['render']) =>
     </ReportExportManager>,
   );
 
-const findTab = async (name: RegExp) => {
-  const tablist = await screen.findByRole('tablist');
-  return within(tablist).findByRole('tab', {name});
-};
-
-const getTab = (name: RegExp) =>
-  within(screen.getByRole('tablist')).getByRole('tab', {name});
-
 describe('ReportDetailsPage tests', () => {
   describe('Loading state', () => {
     test('should render Loading spinner while report is being fetched', () => {
@@ -409,8 +401,8 @@ describe('ReportDetailsPage tests', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await findTab(/^Hosts/);
-      fireEvent.click(getTab(/^Hosts/));
+      await screen.findTab(/^Hosts/);
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -421,8 +413,8 @@ describe('ReportDetailsPage tests', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await findTab(/^Error Messages/);
-      fireEvent.click(getTab(/^Error Messages/));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -703,8 +695,8 @@ describe('ReportDetailsPage tests', () => {
       renderPage(render);
 
       // Navigate to Error Messages tab
-      await findTab(/^Error Messages/);
-      fireEvent.click(getTab(/^Error Messages/));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       // Click on the sort button for the "Error Message" column
       const sortButton = await screen.findByTestId(
@@ -722,8 +714,8 @@ describe('ReportDetailsPage tests', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await findTab(/^Error Messages/);
-      fireEvent.click(getTab(/^Error Messages/));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       const sortButton = await screen.findByTestId(
         'table-header-sort-by-error',
@@ -745,11 +737,11 @@ describe('ReportDetailsPage tests', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await findTab(/^TLS Certificates/);
-      fireEvent.click(getTab(/^TLS Certificates/));
+      await screen.findTab(/^TLS Certificates/);
+      fireEvent.click(screen.getTab(/^TLS Certificates/));
 
       // Tab should be selected
-      expect(getTab(/^TLS Certificates/)).toBeInTheDocument();
+      expect(screen.getTab(/^TLS Certificates/)).toBeInTheDocument();
     });
   });
 });

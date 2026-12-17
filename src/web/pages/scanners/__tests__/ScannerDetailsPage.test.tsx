@@ -142,7 +142,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    expect(screen.getByRole('tab', {name: 'Information'})).toBeInTheDocument();
+    expect(screen.getTab('Information')).toBeInTheDocument();
   });
 
   test('should render user tags tab', () => {
@@ -160,7 +160,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
   });
 
   test('should render permissions tab', () => {
@@ -178,9 +178,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    expect(
-      screen.getByRole('tab', {name: /^permissions/i}),
-    ).toBeInTheDocument();
+    expect(screen.getTab(/^permissions/i)).toBeInTheDocument();
   });
 
   test('should not render agent default configuration tab for regular scanner', () => {
@@ -224,9 +222,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    expect(
-      screen.getByRole('tab', {name: 'Agent Default Configuration'}),
-    ).toBeInTheDocument();
+    expect(screen.getTab('Agent Default Configuration')).toBeInTheDocument();
   });
 
   test('should render agent default configuration tab for agent controller sensor scanner', () => {
@@ -250,9 +246,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    expect(
-      screen.getByRole('tab', {name: 'Agent Default Configuration'}),
-    ).toBeInTheDocument();
+    expect(screen.getTab('Agent Default Configuration')).toBeInTheDocument();
   });
 
   test('should not render agent default configuration tab when ENABLE_AGENTS is disabled', () => {
@@ -296,9 +290,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    const agentConfigTab = screen.getByRole('tab', {
-      name: 'Agent Default Configuration',
-    });
+    const agentConfigTab = screen.getTab('Agent Default Configuration');
     fireEvent.click(agentConfigTab);
 
     expect(
@@ -324,7 +316,7 @@ describe('ScannerDetailsPage tests', () => {
 
     const {container} = render(<ScannerDetailsPage id="scanner-123" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
 
     expect(container).toHaveTextContent('No user tags available');
@@ -345,7 +337,7 @@ describe('ScannerDetailsPage tests', () => {
 
     const {container} = render(<ScannerDetailsPage id="scanner-123" />);
 
-    const permissionsTab = screen.getByRole('tab', {name: /^permissions/i});
+    const permissionsTab = screen.getTab(/^permissions/i);
     fireEvent.click(permissionsTab);
 
     expect(container).toHaveTextContent('No permissions available');
@@ -388,9 +380,7 @@ describe('ScannerDetailsPage tests', () => {
 
     render(<ScannerDetailsPage id="scanner-123" />);
 
-    const agentConfigTab = screen.getByRole('tab', {
-      name: 'Agent Default Configuration',
-    });
+    const agentConfigTab = screen.getTab('Agent Default Configuration');
     fireEvent.click(agentConfigTab);
 
     // Get the scanner again after clicking the tab to verify onChanged would work

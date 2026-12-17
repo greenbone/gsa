@@ -231,7 +231,7 @@ describe('CpeDetailsPage tests', () => {
 
     const {container} = renderCpeRoute(render);
 
-    const userTagsTab = await screen.findByRole('tab', {name: /^user tags/i});
+    const userTagsTab = await screen.findTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });

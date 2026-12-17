@@ -164,11 +164,9 @@ describe('DeltaReportDetailsContent tests', () => {
     );
 
     // Tabs
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^results/i})).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^results/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
 
     // Summary tab (Information) is active by default
     const taskName = screen.getByRole('row', {name: /^Task Name/});
@@ -255,7 +253,7 @@ describe('DeltaReportDetailsContent tests', () => {
       />,
     );
 
-    const resultsTab = screen.getByRole('tab', {name: /Results/});
+    const resultsTab = screen.getTab(/Results/);
     fireEvent.click(resultsTab);
 
     // Summary content should not be visible after switching tabs
@@ -335,7 +333,7 @@ describe('DeltaReportDetailsContent tests', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('tab', {name: /Results/}));
+    fireEvent.click(screen.getTab(/Results/));
 
     const footer = within(screen.getByTestId('entities-table-footer'));
     const firstButton = footer.getByRole('button', {name: 'First Icon'});
