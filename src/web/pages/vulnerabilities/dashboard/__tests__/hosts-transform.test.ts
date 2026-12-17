@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, expect, test} from '@gsa/testing';
 import transformHostsData from 'web/pages/vulnerabilities/dashboard/hosts-transform';
 

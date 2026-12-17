@@ -139,13 +139,9 @@ describe('OverrideDetailsPage tests', () => {
       'Owner:admin',
     );
 
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^permissions/i}),
-    ).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
+    expect(screen.getTab(/^permissions/i)).toBeInTheDocument();
 
     expect(screen.getByRole('row', {name: /^NVT Name/i})).toHaveTextContent(
       'foo nvt',
@@ -207,7 +203,7 @@ describe('OverrideDetailsPage tests', () => {
 
     render(<OverrideDetailsPage id="6d00d22f-551b-4fbe-8215-d8615eff73ea" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(screen.getByText('No user tags available')).toBeInTheDocument();
   });
@@ -230,7 +226,7 @@ describe('OverrideDetailsPage tests', () => {
 
     render(<OverrideDetailsPage id="6d00d22f-551b-4fbe-8215-d8615eff73ea" />);
 
-    const permissionsTab = screen.getByRole('tab', {name: /^permissions/i});
+    const permissionsTab = screen.getTab(/^permissions/i);
     fireEvent.click(permissionsTab);
     expect(screen.getByText('No permissions available')).toBeInTheDocument();
   });

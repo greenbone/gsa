@@ -261,27 +261,13 @@ describe('AuditReportDetailsContent tests', () => {
 
       const tablist = screen.getByRole('tablist');
       expect(within(tablist).getAllByRole('tab')).toHaveLength(7);
-      expect(
-        within(tablist).getByRole('tab', {name: /^information/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^results/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^hosts/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^operating systems/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^tls certificates/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^error messages/i}),
-      ).toBeInTheDocument();
-      expect(
-        within(tablist).getByRole('tab', {name: /^user tags/i}),
-      ).toBeInTheDocument();
+      expect(screen.getTab(/^information/i)).toBeInTheDocument();
+      expect(screen.getTab(/^results/i)).toBeInTheDocument();
+      expect(screen.getTab(/^hosts/i)).toBeInTheDocument();
+      expect(screen.getTab(/^operating systems/i)).toBeInTheDocument();
+      expect(screen.getTab(/^tls certificates/i)).toBeInTheDocument();
+      expect(screen.getTab(/^error messages/i)).toBeInTheDocument();
+      expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
 
       // Summary tab active by default
       expect(screen.getByRole('row', {name: /^Task Name/})).toHaveTextContent(
@@ -348,8 +334,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to Results tab', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(within(tablist).getByRole('tab', {name: /^results/i}));
+      fireEvent.click(screen.getTab(/^results/i));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -359,8 +344,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to Hosts tab and render host data', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(within(tablist).getByRole('tab', {name: /^hosts/i}));
+      fireEvent.click(screen.getTab(/^hosts/i));
 
       // Summary content should not be visible after switching tabs
       expect(
@@ -371,10 +355,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to Operating Systems tab', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(
-        within(tablist).getByRole('tab', {name: /^operating systems/i}),
-      );
+      fireEvent.click(screen.getTab(/^operating systems/i));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -384,10 +365,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to TLS Certificates tab', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(
-        within(tablist).getByRole('tab', {name: /^tls certificates/i}),
-      );
+      fireEvent.click(screen.getTab(/^tls certificates/i));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -397,10 +375,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to Error Messages tab', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(
-        within(tablist).getByRole('tab', {name: /^error messages/i}),
-      );
+      fireEvent.click(screen.getTab(/^error messages/i));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -410,8 +385,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should switch to User Tags tab', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(within(tablist).getByRole('tab', {name: /^user tags/i}));
+      fireEvent.click(screen.getTab(/^user tags/i));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -423,8 +397,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should show threshold panel in Hosts tab when results exceed threshold', () => {
       renderContent({}, {reportResultsThreshold: 1});
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(within(tablist).getByRole('tab', {name: /^hosts/i}));
+      fireEvent.click(screen.getTab(/^hosts/i));
 
       expect(
         screen.getByText(/The Hosts cannot be displayed in order to maintain/),
@@ -434,10 +407,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should show threshold panel in Operating Systems tab when results exceed threshold', () => {
       renderContent({}, {reportResultsThreshold: 1});
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(
-        within(tablist).getByRole('tab', {name: /^operating systems/i}),
-      );
+      fireEvent.click(screen.getTab(/^operating systems/i));
 
       expect(
         screen.getByText(
@@ -449,10 +419,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should show threshold panel in TLS Certificates tab when results exceed threshold', () => {
       renderContent({}, {reportResultsThreshold: 1});
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(
-        within(tablist).getByRole('tab', {name: /^tls certificates/i}),
-      );
+      fireEvent.click(screen.getTab(/^tls certificates/i));
 
       expect(
         screen.getByText(
@@ -466,8 +433,7 @@ describe('AuditReportDetailsContent tests', () => {
     test('should render Hosts tab with sorting support', () => {
       renderContent();
 
-      const tablist = screen.getByRole('tablist');
-      fireEvent.click(within(tablist).getByRole('tab', {name: /^hosts/i}));
+      fireEvent.click(screen.getTab(/^hosts/i));
 
       // Hosts tab is rendered (Summary is gone)
       expect(

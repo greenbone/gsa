@@ -391,7 +391,7 @@ describe('TaskDetailsPage tests', () => {
 
     const {container} = render(<TaskDetailsPage id="12345" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });
@@ -417,7 +417,7 @@ describe('TaskDetailsPage tests', () => {
 
     const {container} = render(<TaskDetailsPage id="12345" />);
 
-    const permissionsTab = screen.getByRole('tab', {name: /^permissions/i});
+    const permissionsTab = screen.getTab(/^permissions/i);
     fireEvent.click(permissionsTab);
     expect(container).toHaveTextContent('No permissions available');
   });

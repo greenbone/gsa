@@ -244,10 +244,10 @@ describe('Audit DetailsPage tests', () => {
       'admin',
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    tablist.getByRole('tab', {name: /^information/i});
-    tablist.getByRole('tab', {name: /^user tags/i});
-    tablist.getByRole('tab', {name: /^permissions/i});
+    await screen.findByRole('tablist');
+    screen.getTab(/^information/i);
+    screen.getTab(/^user tags/i);
+    screen.getTab(/^permissions/i);
 
     screen.getByRole('row', {name: /^comment some comment/i});
     const progressBars = screen.getByTestId('progressbar-box');
@@ -313,10 +313,7 @@ describe('Audit DetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const userTagsTab = await tablist.findByRole('tab', {
-      name: /^user tags/i,
-    });
+    const userTagsTab = await screen.findTab(/^user tags/i);
     fireEvent.click(userTagsTab);
   });
 
@@ -335,10 +332,7 @@ describe('Audit DetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const permissionsTab = await tablist.findByRole('tab', {
-      name: /^permissions/i,
-    });
+    const permissionsTab = await screen.findTab(/^permissions/i);
     fireEvent.click(permissionsTab);
     expect(container).toHaveTextContent('No permissions available');
   });

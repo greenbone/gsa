@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, test, expect, testing} from '@gsa/testing';
 import {goToDetails, goToList} from 'web/entity/navigation';
 

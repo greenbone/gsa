@@ -233,22 +233,12 @@ describe('ScanConfigDetailsPage tests', () => {
       'admin',
     );
 
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^scanner preferences/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^nvt families/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^nvt preferences/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^permissions/i}),
-    ).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^scanner preferences/i)).toBeInTheDocument();
+    expect(screen.getTab(/^nvt families/i)).toBeInTheDocument();
+    expect(screen.getTab(/^nvt preferences/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
+    expect(screen.getTab(/^permissions/i)).toBeInTheDocument();
 
     expect(
       screen.getByRole('row', {name: /^comment some comment/i}),
@@ -277,7 +267,7 @@ describe('ScanConfigDetailsPage tests', () => {
 
     render(<DetailsPage id="12345" />);
 
-    fireEvent.click(screen.getByRole('tab', {name: /nvt families/i}));
+    fireEvent.click(screen.getTab(/nvt families/i));
 
     expect(screen.getByRole('row', {name: /family1/i})).toHaveTextContent(
       '1 of 1',
@@ -344,7 +334,7 @@ describe('ScanConfigDetailsPage tests', () => {
 
     render(<DetailsPage id="12345" />);
 
-    const preferencesTab = screen.getByRole('tab', {name: /^nvt preferences/i});
+    const preferencesTab = screen.getTab(/^nvt preferences/i);
     fireEvent.click(preferencesTab);
 
     const preferencesRow1 = screen.getByRole('row', {name: /preference0/i});
@@ -382,7 +372,7 @@ describe('ScanConfigDetailsPage tests', () => {
 
     const {container} = render(<DetailsPage id="12345" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
 
     expect(container).toHaveTextContent('No user tags available');
@@ -401,7 +391,7 @@ describe('ScanConfigDetailsPage tests', () => {
 
     const {container} = render(<DetailsPage id="12345" />);
 
-    const permissionsTab = screen.getByRole('tab', {name: /^permissions/i});
+    const permissionsTab = screen.getTab(/^permissions/i);
     fireEvent.click(permissionsTab);
 
     expect(container).toHaveTextContent('No permissions available');

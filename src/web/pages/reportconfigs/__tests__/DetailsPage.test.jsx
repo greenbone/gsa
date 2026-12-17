@@ -91,16 +91,10 @@ describe('ReportConfigDetailsPage tests', () => {
       screen.getByRole('heading', {name: /Report Config: foo$/}),
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^parameter details/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^permissions/i}),
-    ).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^parameter details/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
+    expect(screen.getTab(/^permissions/i)).toBeInTheDocument();
 
     expect(screen.getByRole('row', {name: /^Report Format/})).toHaveTextContent(
       'example-configurable-1',
@@ -154,9 +148,7 @@ describe('ReportConfigDetailsPage tests', () => {
 
     render(<DetailsPage id="12345" />);
 
-    const parameterDetailsTab = screen.getByRole('tab', {
-      name: /^parameter details/i,
-    });
+    const parameterDetailsTab = screen.getTab(/^parameter details/i);
     fireEvent.click(parameterDetailsTab);
 
     // table heading

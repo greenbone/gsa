@@ -8,7 +8,8 @@ import {describe, expect, test, testing} from '@gsa/testing';
 import {
   act,
   fireEvent,
-  rendererWith,
+  rendererWith as createRenderer,
+  type RendererOptions,
   screen,
   userEvent,
   waitFor,
@@ -40,6 +41,9 @@ import {createSession} from 'gmp/testing';
 import ActiveDirectoryPage from 'web/pages/active-directory/ActiveDirectoryPage';
 import DirectoryBrowser from 'web/pages/active-directory/DirectoryBrowser';
 
+const rendererWith = (options: RendererOptions = {}) =>
+  createRenderer({route: '/?filter=rows%3D5', ...options});
+
 const createCommand = (scenario: DirectoryFixtureScenario = 'base') => {
   const command = new ActiveDirectoryCommand(createDirectoryHttp(scenario));
   return {
@@ -66,12 +70,15 @@ describe('Active Directory selection UI', () => {
   test('browses containers only when enabled and keeps selected hosts when hidden', async () => {
     const command = createCommand();
     const onApply = testing.fn();
-    const {render} = rendererWith({
+    const {render} = createRenderer({
       capabilities: true,
       gmp: createGmp(command),
     });
     render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={onApply} />);
-    await screen.findByRole('button', {name: 'Expand Clients'});
+    const tree = within(
+      await screen.findByRole('region', {name: 'Directory objects'}),
+    );
+    await tree.findByRole('button', {name: 'Expand Clients'});
     const footer = within(screen.getByRole('group', {name: 'Selected hosts'}));
     const addHosts = footer.getByRole('button', {
       name: 'Add hosts to new target',
@@ -93,16 +100,16 @@ describe('Active Directory selection UI', () => {
     ).not.toBeInTheDocument();
     fireEvent.click(toggle);
     fireEvent.click(
-      await screen.findByRole('button', {name: 'Expand Computers'}),
+      await tree.findByRole('button', {name: 'Expand Computers'}),
     );
     fireEvent.click(
-      await screen.findByRole('button', {name: 'Expand Workstations'}),
+      await tree.findByRole('button', {name: 'Expand Workstations'}),
     );
     fireEvent.click(
-      await screen.findByRole('checkbox', {name: 'container-pc.domain.local'}),
+      await tree.findByRole('checkbox', {name: 'container-pc.domain.local'}),
     );
     fireEvent.click(toggle);
-    await screen.findByRole('button', {name: 'Expand Clients'});
+    await tree.findByRole('button', {name: 'Expand Clients'});
     expect(
       screen.queryByRole('button', {name: 'Expand Computers'}),
     ).not.toBeInTheDocument();

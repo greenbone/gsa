@@ -18,7 +18,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest",
-    "test:web-fast": "vitest --pool=vmForks --project web --project store",
+    "test:web-fast": "vitest --project web --project store",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ad": "playwright test --config playwright.active-directory.config.ts",

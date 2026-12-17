@@ -5,6 +5,7 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, within, rendererWith, wait} from 'web/testing';
+import {vi} from 'vitest';
 import Capabilities from 'gmp/capabilities/capabilities';
 import Features from 'gmp/capabilities/features';
 import {DEFAULT_FILTER_SETTINGS} from 'gmp/commands/user';
@@ -15,6 +16,11 @@ import UserSettingsPage, {
   ToolBarIcons,
 } from 'web/pages/user-settings/UserSettingsPage';
 import {USER_SETTINGS_DEFAULTS_LOADING_SUCCESS} from 'web/store/usersettings/defaults/actions';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const manualUrl = 'test/';
 
