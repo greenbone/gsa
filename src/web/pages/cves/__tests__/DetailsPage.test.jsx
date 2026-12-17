@@ -182,10 +182,8 @@ describe('CveDetailsPage tests', () => {
       entityInfo.getByRole('row', {name: /^Last updated:/}),
     ).toHaveTextContent('Mon, Oct 26, 2020 8:27 PM Coordinated Universal Time');
 
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', {name: /^Description/}),
@@ -275,7 +273,7 @@ describe('CveDetailsPage tests', () => {
 
     const {container} = render(<CvePage id="CVE-2020-9997" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });
