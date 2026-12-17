@@ -36,7 +36,6 @@ import AgentListPageToolBarIcons from 'web/pages/agents/AgentListPageToolBarIcon
 import AgentSupportBundleDialog from 'web/pages/agents/AgentSupportBundleDialog';
 import AgentTable from 'web/pages/agents/AgentTable';
 import resolveBulkInput from 'web/utils/resolve-bulk-input';
-import SelectionType from 'web/utils/selection-type';
 
 const AgentListPage = () => {
   const [_] = useTranslation();

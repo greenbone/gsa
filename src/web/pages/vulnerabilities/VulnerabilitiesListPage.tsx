@@ -6,7 +6,7 @@
 import {useCallback, useMemo} from 'react';
 import {showSuccessNotification} from '@greenbone/ui-lib';
 import type CollectionCounts from 'gmp/collection/collection-counts';
-import {type FilterType, VULNS_FILTER_FILTER} from 'gmp/models/filter';
+import {VULNS_FILTER_FILTER} from 'gmp/models/filter';
 import type Vulnerability from 'gmp/models/vulnerability';
 import {getEntityType, pluralizeType} from 'gmp/utils/entity-type';
 import DashboardControlsContainer from 'web/components/dashboard/DashboardControlsContainer';
@@ -37,7 +37,6 @@ import VulnerabilitiesTable from 'web/pages/vulnerabilities/VulnerabilitiesTable
 import {getUserSettingsDefaults} from 'web/store/usersettings/defaults/selectors';
 import {generateFilename} from 'web/utils/Render';
 import resolveBulkInput from 'web/utils/resolve-bulk-input';
-import SelectionType from 'web/utils/selection-type';
 
 const ToolBarIcons = () => {
   const [_] = useTranslation();
