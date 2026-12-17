@@ -11,8 +11,14 @@ import {
   wait,
   within,
 } from 'web/testing';
+import {vi} from 'vitest';
 import {createSession} from 'gmp/testing';
 import MaintenanceWindowSettingRow from 'web/pages/user-settings/MaintenanceWindowSettingRow';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const ICAL_DAILY =
   'BEGIN:VCALENDAR\r\n' +

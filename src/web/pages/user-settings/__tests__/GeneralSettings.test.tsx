@@ -5,9 +5,15 @@
 
 import {describe, test, expect} from '@gsa/testing';
 import {screen, rendererWith, within, fireEvent} from 'web/testing';
+import {vi} from 'vitest';
 import Features from 'gmp/capabilities/features';
 import {createSession} from 'gmp/testing';
 import GeneralSettings from 'web/pages/user-settings/GeneralSettings';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const createGmp = () => ({
   settings: {
