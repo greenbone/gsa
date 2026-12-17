@@ -36,24 +36,8 @@ import VulnerabilityFilterDialog from 'web/pages/vulnerabilities/Vulnerabilities
 import VulnerabilitiesTable from 'web/pages/vulnerabilities/VulnerabilitiesTable';
 import {getUserSettingsDefaults} from 'web/store/usersettings/defaults/selectors';
 import {generateFilename} from 'web/utils/Render';
-import SelectionType, {type SelectionTypeType} from 'web/utils/selection-type';
-
-type BulkInput = Vulnerability[] | FilterType;
-
-function resolveBulkInput(
-  selectionType: SelectionTypeType,
-  selectedEntities: Vulnerability[],
-  filter: FilterType,
-  allEntities: Vulnerability[],
-): BulkInput {
-  if (selectionType === SelectionType.SELECTION_USER) {
-    return selectedEntities;
-  }
-  if (selectionType === SelectionType.SELECTION_FILTER) {
-    return filter.all();
-  }
-  return allEntities;
-}
+import resolveBulkInput from 'web/utils/resolve-bulk-input';
+import SelectionType from 'web/utils/selection-type';
 
 const ToolBarIcons = () => {
   const [_] = useTranslation();
