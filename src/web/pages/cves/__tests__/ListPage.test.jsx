@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   getSelectItemElementsForSelect,
   screen,
@@ -12,6 +12,7 @@ import {
   rendererWith,
   wait,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import Cve from 'gmp/models/cve';
 import QueryFilter from 'gmp/models/filter/query-filter';
@@ -22,6 +23,18 @@ import CvesPage, {ToolBarIcons} from 'web/pages/cves/ListPage';
 import {entitiesLoadingActions} from 'web/store/entities/cves';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/cves/dashboard', async importOriginal => {
+  const dashboardModule = await importOriginal();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: props =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const cve = Cve.fromElement({
   _id: 'CVE-2020-9992',
@@ -116,7 +129,12 @@ const createGmp = ({
 });
 
 describe('CvesPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full CvesPage', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
     const {render, store} = rendererWith({
       gmp,
