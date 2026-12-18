@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   getSelectItemElementsForSelect,
   rendererWith,
@@ -12,6 +12,7 @@ import {
   wait,
   within,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import NVT from 'gmp/models/nvt';
@@ -21,6 +22,18 @@ import NvtsPage, {ToolBarIcons} from 'web/pages/nvts/ListPage';
 import {entitiesLoadingActions} from 'web/store/entities/nvts';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/nvts/dashboard', async importOriginal => {
+  const dashboardModule = await importOriginal();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: props =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const nvt = NVT.fromElement({
   _oid: '1.3.6.1.4.1.25623.1.0',
@@ -139,7 +152,12 @@ const createGmp = ({
 });
 
 describe('NvtsPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full NvtsPage', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
 
     const {render, store} = rendererWith({
