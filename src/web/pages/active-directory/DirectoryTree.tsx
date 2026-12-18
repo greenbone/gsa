@@ -31,7 +31,11 @@ import EntitySelection from 'web/entities/EntitySelection';
 import {useGetActiveDirectoryChildren} from 'web/hooks/use-query/active-directory';
 import useTranslation from 'web/hooks/useTranslation';
 import ComputerList from 'web/pages/active-directory/ComputerList';
-import {getBranchSelectionSummary} from 'web/pages/active-directory/directory-selection';
+import {
+  getBranchSelectionSummary,
+  type DirectoryComputerDetails,
+  applyDirectoryComputerDetails,
+} from 'web/pages/active-directory/directory-selection';
 import DirectoryAccordion from 'web/pages/active-directory/DirectoryAccordion';
 import {
   BranchRow,
@@ -60,6 +64,7 @@ interface DirectoryTreeProps {
   selectedIncompleteMembers: ReadonlyMap<string, ReadonlySet<string>>;
   redundantBranchSummaries?: string[];
   computerPaths?: Record<string, string>;
+  computerDetails?: DirectoryComputerDetails;
   registerVisibleListing: (
     pathKey: string,
     nodes: DirectoryNode[],
@@ -95,6 +100,7 @@ const ExpandedBranch = ({
   selectedIncompleteMembers,
   redundantBranchSummaries,
   computerPaths,
+  computerDetails,
   registerVisibleListing,
   onLoaded,
   onListingApplied,
@@ -160,6 +166,7 @@ const ExpandedBranch = ({
       )}
       {listing && (
         <DirectoryTree
+          computerDetails={computerDetails}
           computerPaths={computerPaths}
           memberships={memberships}
           nodes={listing.roots}
@@ -193,6 +200,7 @@ const DirectoryTreeNode = ({
   selectedIncompleteMembers,
   redundantBranchSummaries,
   computerPaths,
+  computerDetails,
   registerVisibleListing,
   onLoaded,
   path,
@@ -375,6 +383,7 @@ const DirectoryTreeNode = ({
         ) : (
           <Accordion.Panel>
             <ExpandedBranch
+              computerDetails={computerDetails}
               computerPaths={computerPaths}
               memberships={memberships}
               node={node}
@@ -415,6 +424,7 @@ const DirectoryTree = ({
   selectedIncompleteMembers,
   redundantBranchSummaries,
   computerPaths,
+  computerDetails,
   registerVisibleListing,
   onLoaded,
   path,
@@ -422,24 +432,32 @@ const DirectoryTree = ({
 }: DirectoryTreeProps) => {
   const [_] = useTranslation();
   const pathKey = JSON.stringify(path ?? []);
+  const eligibleRows = useMemo(
+    () =>
+      nodes
+        .filter((node): node is DirectoryComputer => node.kind === 'computer')
+        .map(node =>
+          computerDetails
+            ? applyDirectoryComputerDetails(node, computerDetails)
+            : node,
+        )
+        .filter(node => showDisabled || !node.disabled),
+    [computerDetails, nodes, showDisabled],
+  );
   const computers = useMemo(
     () =>
-      nodes.filter(
-        (node): node is DirectoryComputer =>
-          node.kind === 'computer' &&
-          (showDisabled || !node.disabled) &&
-          (!computerPaths || computerPaths[node.id] === pathKey),
+      eligibleRows.filter(
+        node => !computerPaths || computerPaths[node.id] === pathKey,
       ),
-    [computerPaths, nodes, pathKey, showDisabled],
+    [computerPaths, eligibleRows, pathKey],
   );
   const branches = nodes.filter(node => node.kind !== 'computer');
   return branches.length === 0 && computers.length === 0 ? (
     <DirectoryEmptyNotice
       $ownerDepth={path?.length ? path.length - 1 : undefined}
     >
-      {nodes.some(
+      {eligibleRows.some(
         node =>
-          node.kind === 'computer' &&
           isDefined(computerPaths?.[node.id]) &&
           computerPaths[node.id] !== pathKey,
       )
@@ -453,6 +471,7 @@ const DirectoryTree = ({
           {branches.map(node => (
             <DirectoryTreeNode
               key={node.id}
+              computerDetails={computerDetails}
               computerPaths={computerPaths}
               memberships={memberships}
               node={node}

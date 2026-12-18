@@ -10,6 +10,7 @@ import {
   type DirectoryOverview,
 } from 'gmp/models/active-directory';
 import {
+  type DirectoryGraph,
   emptyDirectoryGraph,
   beginDirectorySnapshot,
   getDirectoryComputerPaths,
@@ -35,8 +36,14 @@ import useTranslation from 'web/hooks/useTranslation';
 import {
   getSelectedMembersOfIncompleteBranches,
   getBranchesByComputer,
+  getDirectoryAncestorDns,
   mergeSelection,
+  reconcileDirectorySelection,
+  rememberDirectoryComputerDetails,
   selectedHostnames,
+  applyDirectoryComputerDetails,
+  type DirectoryComputerDetails,
+  type DirectorySelection,
 } from 'web/pages/active-directory/directory-selection';
 import {summarizeDirectory} from 'web/pages/active-directory/directory-summary';
 import {
@@ -53,17 +60,20 @@ import useDirectoryStickyHeader from 'web/pages/active-directory/useDirectorySti
 
 interface DirectoryBrowserProps {
   sourceId: string;
+  targetRevision?: number;
   onApply: (hosts: string[]) => void;
 }
 
 export const DirectoryBrowser = ({
   sourceId,
+  targetRevision = 0,
   onApply,
 }: DirectoryBrowserProps) => {
   const [_] = useTranslation();
   const capabilities = useCapabilities();
   const mayReadTargets = capabilities.mayOp('get_targets');
   const [unmatchedOnly, setUnmatchedOnly] = useState(false);
+  const [unmatchedActivation, setUnmatchedActivation] = useState(0);
   const [showDisabled, setShowDisabled] = useState(false);
   const [showContainers, setShowContainers] = useState(false);
   const showUnmatched = mayReadTargets && unmatchedOnly;
@@ -71,21 +81,12 @@ export const DirectoryBrowser = ({
     sourceId,
     showUnmatched,
     showDisabled,
+    unmatchedActivation,
+    targetRevision,
   );
   const unmatchedListing = !unmatchedQuery?.isError
     ? unmatchedQuery?.data
     : undefined;
-  const unmatchedComputers = useMemo(() => {
-    const computers = new Map<string, DirectoryComputer>();
-    let matchingUnavailable = false;
-    for (const node of unmatchedListing?.roots ?? []) {
-      if (node.kind !== 'computer' || (!showDisabled && node.disabled))
-        continue;
-      if (!isDefined(node.matchedTargets)) matchingUnavailable = true;
-      else if (node.matchedTargets.length === 0) computers.set(node.id, node);
-    }
-    return {computers: [...computers.values()], matchingUnavailable};
-  }, [showDisabled, unmatchedListing]);
   const [listingVersion, setListingVersion] = useState(0);
   const directoryScrollAreaRef = useDirectoryStickyHeader(listingVersion);
   const listingVersionRef = useRef(0);
@@ -95,7 +96,35 @@ export const DirectoryBrowser = ({
     listingVersion,
   );
   const {data: overview} = overviewQuery;
-  const [graph, setGraph] = useState(emptyDirectoryGraph);
+  const [directoryState, setDirectoryState] = useState<{
+    graph: DirectoryGraph;
+    computerDetails: DirectoryComputerDetails;
+    selection: DirectorySelection;
+    observedOverview?: DirectoryOverview;
+    observedUnmatched?: DirectoryOverview;
+  }>(() => ({
+    graph: emptyDirectoryGraph(),
+    computerDetails: new Map(),
+    selection: new Map(),
+  }));
+  const {
+    graph,
+    computerDetails,
+    selection,
+    observedOverview,
+    observedUnmatched,
+  } = directoryState;
+  const updateSelection = useCallback(
+    (update: (previous: DirectorySelection) => DirectorySelection) => {
+      setDirectoryState(previous => {
+        const next = update(previous.selection);
+        return next === previous.selection
+          ? previous
+          : {...previous, selection: next};
+      });
+    },
+    [],
+  );
   // Closed listings remain in the membership graph but cannot own a visible row.
   const [expandedListings, setExpandedListings] = useState(
     () => new Map<string, DirectoryNode[]>(),
@@ -115,69 +144,127 @@ export const DirectoryBrowser = ({
     [],
   );
   const listingRevisions = useRef(new Map<string, number>());
-  const currentGraph = useMemo(
-    () =>
-      overview
-        ? replaceDirectorySnapshot(
-            graph,
-            'directory-root',
-            'overview',
-            overview.roots,
-            !overview.truncated,
-          )
-        : graph,
-    [graph, overview],
-  );
-  const [selection, setSelection] = useState(
-    () => new Map<string, {computer: DirectoryComputer; path: string[]}>(),
-  );
-  const readSelectedComputer = (computer: DirectoryComputer) => {
-    const node = currentGraph.nodes[computer.id];
-    return node?.kind === 'computer' ? node : computer;
-  };
-  if (!showDisabled) {
-    const remaining = [...selection].filter(
-      ([, {computer}]) => !readSelectedComputer(computer).disabled,
+  // Apply newly observed query results before the selection is rendered.
+  let refreshedSelection = selection;
+  let latestDetails = computerDetails;
+  if (overview && overview !== observedOverview) {
+    latestDetails = rememberDirectoryComputerDetails(
+      latestDetails,
+      overview.roots,
     );
-    if (remaining.length !== selection.size) {
-      setSelection(new Map(remaining));
-    }
+    refreshedSelection = reconcileDirectorySelection(
+      refreshedSelection,
+      overview.roots,
+    );
   }
-  const selected = [...selection.values()]
-    .map(({computer}) => readSelectedComputer(computer))
-    .filter(computer => showDisabled || !computer.disabled);
+  if (unmatchedListing && unmatchedListing !== observedUnmatched) {
+    latestDetails = rememberDirectoryComputerDetails(
+      latestDetails,
+      unmatchedListing.roots,
+    );
+    refreshedSelection = reconcileDirectorySelection(
+      refreshedSelection,
+      unmatchedListing.roots,
+    );
+  }
+  if (
+    !showDisabled &&
+    [...refreshedSelection.values()].some(({computer}) => computer.disabled)
+  ) {
+    refreshedSelection = new Map(
+      [...refreshedSelection].filter(([, {computer}]) => !computer.disabled),
+    );
+  }
+  if (
+    refreshedSelection !== selection ||
+    overview !== observedOverview ||
+    unmatchedListing !== observedUnmatched
+  ) {
+    setDirectoryState({
+      graph,
+      computerDetails: latestDetails,
+      selection: refreshedSelection,
+      observedOverview: overview,
+      observedUnmatched: unmatchedListing,
+    });
+  }
+  const currentGraph = useMemo(() => {
+    const snapshot = overview
+      ? replaceDirectorySnapshot(
+          graph,
+          'directory-root',
+          'overview',
+          overview.roots,
+          !overview.truncated,
+        )
+      : graph;
+    const refreshedNodes = Object.values(snapshot.nodes).flatMap(node => {
+      if (node.kind !== 'computer') return [];
+      const computer = applyDirectoryComputerDetails(node, computerDetails);
+      return computer === node ? [] : [[computer.id, computer] as const];
+    });
+    return refreshedNodes.length
+      ? {
+          ...snapshot,
+          nodes: {...snapshot.nodes, ...Object.fromEntries(refreshedNodes)},
+        }
+      : snapshot;
+  }, [computerDetails, graph, overview]);
+  const unmatchedComputers = useMemo(() => {
+    const computers = new Map<string, DirectoryComputer>();
+    let matchingUnavailable = false;
+    for (const node of unmatchedListing?.roots ?? []) {
+      if (node.kind !== 'computer') continue;
+      const computer = applyDirectoryComputerDetails(node, computerDetails);
+      if (!showDisabled && computer.disabled) continue;
+      if (!isDefined(computer.matchedTargets)) matchingUnavailable = true;
+      else if (computer.matchedTargets.length === 0)
+        computers.set(computer.id, computer);
+    }
+    return {computers: [...computers.values()], matchingUnavailable};
+  }, [computerDetails, showDisabled, unmatchedListing]);
+  const selected = [...refreshedSelection.values()].map(
+    ({computer}) => computer,
+  );
   const selectedComputerIds = new Set(selected.map(computer => computer.id));
   const computerPaths = useMemo(
     () =>
       getDirectoryComputerPaths(
         overview?.roots ?? [],
         expandedListings,
-        showDisabled,
+        true, // Rows apply the latest disabled status after choosing a display location.
       ),
-    [overview, expandedListings, showDisabled],
+    [overview, expandedListings],
   );
   const addSelected = (
     computers: DirectoryComputer[],
     path: string[],
     resolvedBranches?: ReadonlyMap<string, string[]>,
   ) => {
-    const eligible = mergeSelection([], computers, showDisabled);
-    setSelection(previous => {
-      const next = new Map(previous);
+    setDirectoryState(previous => {
+      const eligible = mergeSelection(
+        [],
+        computers.map(computer =>
+          applyDirectoryComputerDetails(computer, previous.computerDetails),
+        ),
+        showDisabled,
+      );
+      if (eligible.length === 0) return previous;
+      const next = new Map(previous.selection);
       for (const computer of eligible) {
         const {id} = computer;
         const branches = [
-          ...(previous.get(id)?.path ?? []),
+          ...(previous.selection.get(id)?.path ?? []),
           ...path,
           ...(resolvedBranches?.get(id) ?? []),
         ];
         next.set(id, {computer, path: [...new Set(branches)]});
       }
-      return next;
+      return {...previous, selection: next};
     });
   };
   const removeSelected = (shouldRemove: (id: string) => boolean) => {
-    setSelection(
+    updateSelection(
       previous => new Map([...previous].filter(([id]) => !shouldRemove(id))),
     );
   };
@@ -186,10 +273,7 @@ export const DirectoryBrowser = ({
     checked: boolean,
   ) => {
     if (checked) {
-      const parents = new Map(
-        computers.map(({id, parentDn}) => [id, parentDn ? [parentDn] : []]),
-      );
-      addSelected(computers, [], parents);
+      addSelected(computers, []);
     } else {
       const ids = new Set(
         mergeSelection([], computers, showDisabled).map(({id}) => id),
@@ -212,16 +296,32 @@ export const DirectoryBrowser = ({
       ]) {
         revisions.set(id, (revisions.get(id) ?? 0) + 1);
       }
-      setGraph(previous => {
-        if (!listing) return beginDirectorySnapshot(previous, branchId, owner);
-        if (previous.branches[branchId]?.owner !== owner) return previous;
-        return replaceDirectorySnapshot(
-          previous,
-          branchId,
-          owner,
-          listing.roots,
-          !listing.truncated,
-        );
+      setDirectoryState(previous => {
+        if (!listing) {
+          return {
+            ...previous,
+            graph: beginDirectorySnapshot(previous.graph, branchId, owner),
+          };
+        }
+        if (previous.graph.branches[branchId]?.owner !== owner) return previous;
+        return {
+          ...previous,
+          computerDetails: rememberDirectoryComputerDetails(
+            previous.computerDetails,
+            listing.roots,
+          ),
+          graph: replaceDirectorySnapshot(
+            previous.graph,
+            branchId,
+            owner,
+            listing.roots,
+            !listing.truncated,
+          ),
+          selection: reconcileDirectorySelection(
+            previous.selection,
+            listing.roots,
+          ),
+        };
       });
     },
     [listingVersion],
@@ -255,11 +355,21 @@ export const DirectoryBrowser = ({
   const selectedIncompleteMembers = useMemo(
     () =>
       getSelectedMembersOfIncompleteBranches(
-        new Map([...selection].map(([id, {path}]) => [id, path])),
+        new Map(
+          [...selection].map(([id, {computer, path}]) => {
+            const ancestors = getDirectoryAncestorDns(computer.parentDn).filter(
+              dn => {
+                const kind = currentGraph.nodes[dn]?.kind;
+                return kind === 'ou' || kind === 'container';
+              },
+            );
+            return [id, [...path, ...ancestors]];
+          }),
+        ),
         summary.knownMembers,
         summary.completeMemberships,
       ),
-    [selection, summary],
+    [currentGraph, selection, summary],
   );
 
   const select = async (
@@ -305,7 +415,18 @@ export const DirectoryBrowser = ({
           throw new Error(
             'Directory results changed. Your selection has been preserved. Retry selection.',
           );
-        setGraph(previous => mergeDirectoryGraph(previous, result.graph));
+        setDirectoryState(previous => ({
+          ...previous,
+          computerDetails: rememberDirectoryComputerDetails(
+            previous.computerDetails,
+            Object.values(result.graph.nodes),
+          ),
+          graph: mergeDirectoryGraph(previous.graph, result.graph),
+          selection: reconcileDirectorySelection(
+            previous.selection,
+            Object.values(result.graph.nodes),
+          ),
+        }));
         addSelected(
           result.computers,
           branchPath,
@@ -414,6 +535,7 @@ export const DirectoryBrowser = ({
                 title={_('Show only computers without an AD scan target')}
                 onChange={value => {
                   version.current += 1;
+                  if (value) setUnmatchedActivation(previous => previous + 1);
                   setUnmatchedOnly(value);
                   setSelectionError(undefined);
                   resetResolution();
@@ -431,6 +553,8 @@ export const DirectoryBrowser = ({
                 title={_('Show disabled Active Directory objects')}
                 onChange={value => {
                   version.current += 1;
+                  if (showUnmatched)
+                    setUnmatchedActivation(previous => previous + 1);
                   setShowDisabled(value);
                   setSelectionError(undefined);
                   resetResolution();
@@ -451,7 +575,10 @@ export const DirectoryBrowser = ({
                   listingVersionRef.current += 1;
                   setListingVersion(listingVersionRef.current);
                   setShowContainers(value);
-                  setGraph({nodes: currentGraph.nodes, branches: {}});
+                  setDirectoryState(previous => ({
+                    ...previous,
+                    graph: {nodes: currentGraph.nodes, branches: {}},
+                  }));
                   setSelectionError(undefined);
                   resetResolution();
                 }}
@@ -511,6 +638,7 @@ export const DirectoryBrowser = ({
           {!showUnmatched && overview && (
             <DirectoryTree
               key={listingVersion}
+              computerDetails={computerDetails}
               computerPaths={computerPaths}
               memberships={completeMemberships}
               nodes={overview.roots}

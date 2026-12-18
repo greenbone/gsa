@@ -33,6 +33,7 @@ import {
 import {createDirectoryHttp} from 'gmp/commands/fixtures/active-directory-http';
 import Response from 'gmp/http/response';
 import {
+  type DirectoryNode,
   type DirectoryResolution,
   type DirectoryOverview,
 } from 'gmp/models/active-directory';
@@ -66,6 +67,144 @@ const createGmp = (activedirectory: ReturnType<typeof createCommand>) => {
 describe('Active Directory selection UI', () => {
   const unmatchedFilter = 'Show only computers without an AD scan target';
   const selectAllLoaded = 'Select all loaded computers';
+
+  test('uses fresh hostnames and drops computers that become ineligible', async () => {
+    const command = createCommand();
+    const refreshed = new ActiveDirectoryCommand(createDirectoryHttp());
+    command.getObjects.mockImplementation(async options => {
+      const response = await refreshed.getObjects(options);
+      return response.setData({
+        ...response.data,
+        roots: response.data.roots.flatMap<DirectoryNode>(node => {
+          if (node.kind !== 'computer') return [node];
+          if (node.name === 'fs-01.domain.local') {
+            return [{...node, hostname: 'fs-new.domain.local'}];
+          }
+          if (node.name === 'fs-02.domain.local') {
+            return [{...node, hostname: undefined}];
+          }
+          if (node.name === 'pc-042.domain.local') {
+            return options.includeDisabledComputers
+              ? [{...node, disabled: true}]
+              : [];
+          }
+          return [node];
+        }),
+      });
+    });
+    const onApply = testing.fn();
+    const {render} = rendererWith({
+      capabilities: true,
+      gmp: createGmp(command),
+    });
+    render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={onApply} />);
+
+    const showDisabled = screen.getByRole('checkbox', {
+      name: 'Show disabled Active Directory objects',
+    });
+    fireEvent.click(showDisabled);
+    for (const name of ['fs-01.domain.local', 'fs-02.domain.local']) {
+      fireEvent.click(await screen.findByRole('checkbox', {name}));
+    }
+    fireEvent.click(screen.getByRole('button', {name: 'Expand Clients'}));
+    fireEvent.click(
+      await screen.findByRole('button', {name: 'Expand Accounting'}),
+    );
+    fireEvent.click(
+      await screen.findByRole('checkbox', {name: 'pc-042.domain.local'}),
+    );
+    const filter = screen.getByRole('checkbox', {name: unmatchedFilter});
+    fireEvent.click(filter);
+    expect(
+      await screen.findByRole('checkbox', {name: 'fs-02.domain.local'}),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('checkbox', {name: 'fs-02.domain.local'}),
+    ).not.toBeChecked();
+    expect(screen.getByText('2 hosts selected')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Add hosts to new target'}),
+    );
+    expect(onApply).toHaveBeenLastCalledWith([
+      'fs-new.domain.local',
+      'pc-042.domain.local',
+    ]);
+
+    fireEvent.click(showDisabled);
+    await screen.findByRole('checkbox', {name: 'fs-01.domain.local'});
+    expect(
+      screen.queryByRole('checkbox', {name: 'pc-042.domain.local'}),
+    ).not.toBeInTheDocument();
+    fireEvent.click(filter);
+    expect(screen.getByText('1 hosts selected')).toBeVisible();
+    const renamedComputer = screen.getByRole('checkbox', {
+      name: 'fs-01.domain.local',
+    });
+    const computerWithoutHostname = screen.getByRole('checkbox', {
+      name: 'fs-02.domain.local',
+    });
+    expect(computerWithoutHostname).toBeDisabled();
+    expect(computerWithoutHostname).not.toBeChecked();
+    fireEvent.click(renamedComputer);
+    expect(screen.getByText('0 hosts selected')).toBeVisible();
+    fireEvent.click(renamedComputer);
+    expect(screen.getByText('1 hosts selected')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Add hosts to new target'}),
+    );
+    expect(onApply).toHaveBeenLastCalledWith(['fs-new.domain.local']);
+  });
+
+  test('clears selected computers from a collapsed OU after browsing the filtered list', async () => {
+    const command = createCommand();
+    const onApply = testing.fn();
+    const {render} = rendererWith({
+      capabilities: true,
+      gmp: createGmp(command),
+    });
+    render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={onApply} />);
+    const filter = screen.getByRole('checkbox', {name: unmatchedFilter});
+    fireEvent.click(filter);
+    for (const name of ['pc-042.domain.local', 'fs-01.domain.local']) {
+      fireEvent.click(await screen.findByRole('checkbox', {name}));
+    }
+    fireEvent.click(filter);
+    const clients = await screen.findByRole('checkbox', {name: 'Clients'});
+    expect(clients).toBePartiallyChecked();
+    fireEvent.click(clients);
+    expect(clients).not.toBePartiallyChecked();
+    expect(command.resolveSubtree).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Add hosts to new target'}),
+    );
+    expect(onApply).toHaveBeenCalledWith(['fs-01.domain.local']);
+  });
+
+  test('ignores a pending unmatched search when the filter is reopened', async () => {
+    const command = createCommand();
+    const pending = Promise.withResolvers<Response<DirectoryOverview>>();
+    command.getObjects.mockReturnValueOnce(pending.promise);
+    const {render} = rendererWith({
+      capabilities: true,
+      gmp: createGmp(command),
+    });
+    render(<DirectoryBrowser sourceId={AD_SOURCE} onApply={testing.fn()} />);
+    const filter = screen.getByRole('checkbox', {name: unmatchedFilter});
+    fireEvent.click(filter);
+    await waitFor(() => expect(command.getObjects).toHaveBeenCalledTimes(1));
+    fireEvent.click(filter);
+    fireEvent.click(filter);
+    await screen.findByRole('checkbox', {name: 'pc-042.domain.local'});
+    expect(command.getObjects).toHaveBeenCalledTimes(2);
+    await act(async () =>
+      pending.resolve(
+        new Response({roots: [], counts: {found: 0}, truncated: false}),
+      ),
+    );
+    expect(
+      screen.getByRole('checkbox', {name: 'pc-042.domain.local'}),
+    ).toBeVisible();
+  });
 
   test('finds computers across the directory and preserves selection in both views', async () => {
     const command = createCommand('relationships');
