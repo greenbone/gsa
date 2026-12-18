@@ -1595,6 +1595,7 @@
   "Only selected result ({{- name}})": "Endast markerat resultat ({{- name}})",
   "Only show hosts that have results": "Visa endast värdar som har resultat",
   "Open": "Öppna",
+  "Open a branch to see filtered results inside it.": "",
   "Open all details": "Öppna alla detaljer",
   "Open details": "",
   "Open directory": "",

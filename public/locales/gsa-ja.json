@@ -1595,6 +1595,7 @@
   "Only selected result ({{- name}})": "選択された結果のみ ({{- name}})",
   "Only show hosts that have results": "結果があるホストのみ表示",
   "Open": "オープン",
+  "Open a branch to see filtered results inside it.": "",
   "Open all details": "すべての詳細を開く",
   "Open details": "詳細を開く",
   "Open directory": "ディレクトリを開く",
