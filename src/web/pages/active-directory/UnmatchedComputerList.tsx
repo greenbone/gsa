@@ -81,6 +81,22 @@ const UnmatchedComputerList = ({
     selectedIds,
     true,
   );
+  const computerList =
+    computers.length === 0 ? (
+      <DirectoryEmptyNotice>
+        {_('No computers without an AD scan target in the returned results.')}
+      </DirectoryEmptyNotice>
+    ) : (
+      <ComputerList
+        showParentDirectory
+        computers={computers}
+        depth={0}
+        selectedIds={selectedIds}
+        selectionPending={false}
+        sourceId={sourceId}
+        onSelect={onSelect}
+      />
+    );
   return (
     <>
       {truncated && (
@@ -118,23 +134,7 @@ const UnmatchedComputerList = ({
             />
           </div>
         </UnmatchedComputerHeader>
-        {computers.length === 0 ? (
-          <DirectoryEmptyNotice>
-            {_(
-              'No computers without an AD scan target in the returned results.',
-            )}
-          </DirectoryEmptyNotice>
-        ) : (
-          <ComputerList
-            showParentDirectory
-            computers={computers}
-            depth={0}
-            selectedIds={selectedIds}
-            selectionPending={false}
-            sourceId={sourceId}
-            onSelect={onSelect}
-          />
-        )}
+        {computerList}
       </div>
     </>
   );
