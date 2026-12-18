@@ -110,7 +110,11 @@ test('refreshes computers without an AD scan target after saving a target', asyn
   });
   await addedComputer.check();
   const summary = page.getByRole('group', {name: 'Discovery summary'});
-  await expect(summary.getByText('Selectable computers: 2')).toBeVisible();
+  const available = summary.locator('[data-metric="available"]');
+  await expect(available.getByRole('definition')).toHaveText(/^2/);
+  await expect(
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
   await page.getByRole('button', {name: 'Add hosts to new target'}).click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('[name="name"]').fill('Fixture AD target');
@@ -118,7 +122,10 @@ test('refreshes computers without an AD scan target after saving a target', asyn
 
   await expect(dialog).toHaveCount(0);
   await expect(filter).toBeChecked();
-  await expect(summary.getByText('Selectable computers: 1')).toBeVisible();
+  await expect(available.getByRole('definition')).toHaveText(/^1/);
+  await expect(
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
   await expect(addedComputer).toHaveCount(0);
   await expect(
     page.getByRole('checkbox', {name: 'fs-02.domain.local'}),
@@ -140,7 +147,11 @@ test('transfers computers selected across filter states to New Target', async ({
   });
   await filter.check();
   const summary = page.getByRole('group', {name: 'Discovery summary'});
-  await expect(summary.getByRole('term')).toHaveCount(6);
+  const selectable = summary
+    .locator('[data-metric="available"]')
+    .getByText('4 matches can be selected', {exact: true});
+  await expect(summary.getByRole('term')).toHaveCount(5);
+  await expect(selectable).toBeVisible();
   await expect(
     page
       .getByText('Scan targets', {exact: true})
@@ -149,6 +160,7 @@ test('transfers computers selected across filter states to New Target', async ({
   ).toBeVisible();
   const viewport = page.viewportSize();
   await page.setViewportSize({width: 600, height: 900});
+  await expect(selectable).toBeVisible();
   await expect(
     page.getByRole('checkbox', {name: 'Show containers'}),
   ).toBeVisible();
@@ -168,7 +180,7 @@ test('transfers computers selected across filter states to New Target', async ({
       tip.locator('..').getByRole('checkbox', {name: label}),
     ).toBeVisible();
   }
-  await expect(summary.getByRole('term')).toHaveCount(6);
+  await expect(summary.getByRole('term')).toHaveCount(5);
   await expect(
     page.getByRole('checkbox', {name: 'pc-043.domain.local'}),
   ).toHaveCount(0);

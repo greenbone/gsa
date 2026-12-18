@@ -93,11 +93,15 @@ test('measures Active Directory with 10,000 computers at one level', async ({
   const requestsBeforeFilter = branchRequests;
   const filterStarted = performance.now();
   await unmatchedFilter.check();
+  const available = page
+    .getByRole('group', {name: 'Discovery summary'})
+    .locator('[data-metric="available"]');
+  await expect(available.getByRole('definition')).toHaveText(
+    new RegExp(`^${AD_LARGE_LEVEL_SIZE}`),
+  );
   await expect(
-    page
-      .getByRole('group', {name: 'Discovery summary'})
-      .locator('[data-metric="unmatched"] dd'),
-  ).toHaveText(new RegExp(`^${AD_LARGE_LEVEL_SIZE}`));
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
   await expect(computer(1)).toBeVisible();
   const filterMs = Math.round(performance.now() - filterStarted);
   expect(branchRequests - requestsBeforeFilter).toBe(0);

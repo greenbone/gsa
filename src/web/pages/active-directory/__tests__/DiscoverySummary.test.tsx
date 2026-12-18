@@ -95,4 +95,89 @@ describe('DiscoverySummary', () => {
       screen.getAllByRole('definition').map(value => value.textContent),
     ).toEqual(['0', 'Unavailable', '0', 'Unavailable', 'Unavailable']);
   });
+
+  test('shows selectable computers in Available without repeating the match count', () => {
+    render(
+      <DiscoverySummary
+        counts={counts}
+        showDisabled={false}
+        unmatched={{count: 4, selectableCount: 3, partial: false}}
+      />,
+    );
+    const definitions = screen.getAllByRole('definition');
+    expect(definitions).toHaveLength(5);
+    expect(definitions[4]).toHaveTextContent(/^43 matches can be selected$/);
+    expect(
+      screen.queryByText(/Matches in the current view/),
+    ).not.toBeInTheDocument();
+  });
+
+  test('uses a single number when all visible matches can be selected', () => {
+    render(
+      <DiscoverySummary
+        counts={counts}
+        showDisabled={false}
+        unmatched={{count: 4, selectableCount: 4, partial: false}}
+      />,
+    );
+    const available = screen.getAllByRole('definition')[4];
+    expect(available).toHaveTextContent(/^4All matches can be selected$/);
+  });
+
+  test('omits selection wording when the current view has no matches', () => {
+    render(
+      <DiscoverySummary
+        counts={counts}
+        showDisabled={false}
+        unmatched={{count: 0, selectableCount: 0, partial: false}}
+      />,
+    );
+    const available = screen.getAllByRole('definition')[4];
+    expect(
+      within(available).getByText('Matches in the current view: 0'),
+    ).toBeVisible();
+    expect(
+      within(available).queryByText(/can be selected/),
+    ).not.toBeInTheDocument();
+  });
+
+  test('shows the match count when the current view contains fewer computers than Available', () => {
+    render(
+      <DiscoverySummary
+        counts={counts}
+        showDisabled={false}
+        unmatched={{count: 2, selectableCount: 1, partial: false}}
+      />,
+    );
+    const available = screen.getAllByRole('definition')[4];
+    expect(available).toHaveTextContent(/^4/);
+    expect(
+      within(available).getByText('Matches in the current view: 2'),
+    ).toBeVisible();
+    expect(
+      within(available).getByText('1 match can be selected'),
+    ).toBeVisible();
+  });
+
+  test('keeps the available total unknown while showing confirmed partial matches', () => {
+    render(
+      <DiscoverySummary
+        counts={{...counts, available: undefined}}
+        showDisabled={false}
+        unmatched={{count: 2, selectableCount: 0, partial: true}}
+      />,
+    );
+    const available = screen.getAllByRole('definition')[4];
+    expect(available).toHaveAttribute('data-unavailable');
+    expect(available).toHaveTextContent(/^Unavailable/);
+    expect(
+      within(available).getByText('Matches in the current view: 2'),
+    ).toBeVisible();
+    expect(
+      within(available).getByText('No matches can be selected'),
+    ).toBeVisible();
+    expect(
+      screen.getByTitle(/unavailable target matching information/),
+    ).toContainElement(screen.getByText('Partial', {exact: true}));
+  });
 });
