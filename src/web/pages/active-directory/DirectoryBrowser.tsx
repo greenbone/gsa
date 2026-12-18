@@ -551,7 +551,6 @@ export const DirectoryBrowser = ({
                     computer => computer.hostname,
                   ).length,
                   partial: unmatchedData.partial || isPartial,
-                  loading: false,
                 }
               : undefined
           }

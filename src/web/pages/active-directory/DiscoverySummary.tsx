@@ -25,10 +25,9 @@ interface DiscoverySummaryProps {
   isPartial?: boolean;
   rootTruncated?: boolean;
   unmatched?: {
-    count?: number;
-    selectableCount?: number;
+    count: number;
+    selectableCount: number;
     partial: boolean;
-    loading: boolean;
   };
 }
 
@@ -40,22 +39,14 @@ interface DiscoverySummaryMetric {
   icon: typeof SearchIcon;
   description?: string;
   partial?: boolean;
-  loading?: boolean;
-  detail?: string;
+  details?: string[];
 }
 
-const Summary = styled.div<{$columns: number}>`
+const Summary = styled.div`
   display: grid;
-  grid-template-columns: repeat(${props => props.$columns}, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   flex-shrink: 0;
   gap: var(--mantine-spacing-xs);
-
-  @container ad-discovery (max-width: 55rem) {
-    grid-template-columns: repeat(
-      ${props => (props.$columns === 6 ? 3 : props.$columns)},
-      minmax(0, 1fr)
-    );
-  }
 
   @container ad-discovery (max-width: 43rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -154,6 +145,28 @@ const DiscoverySummary = ({
         'Directory root: some objects were not returned. You can select the loaded computers.',
       )
     : countsHelp;
+  const availableDetails: string[] = [];
+  if (unmatched) {
+    if (unmatched.count !== counts.available) {
+      availableDetails.push(
+        _('Matches in the current view: {{count}}', {count: unmatched.count}),
+      );
+    }
+    if (unmatched.count > 0) {
+      const {selectableCount} = unmatched;
+      if (selectableCount === unmatched.count) {
+        availableDetails.push(_('All matches can be selected'));
+      } else if (selectableCount === 0) {
+        availableDetails.push(_('No matches can be selected'));
+      } else if (selectableCount === 1) {
+        availableDetails.push(_('1 match can be selected'));
+      } else {
+        availableDetails.push(
+          _('{{count}} matches can be selected', {count: selectableCount}),
+        );
+      }
+    }
+  }
   const metrics: DiscoverySummaryMetric[] = [
     {
       id: 'found',
@@ -191,30 +204,17 @@ const DiscoverySummary = ({
       count: counts.available,
       color: 'green',
       icon: CheckIcon,
+      description: unmatched
+        ? _(
+            'Matches use scan targets you can see in the currently loaded directory results. Computers with unavailable target matching information are not counted.',
+          )
+        : undefined,
+      partial: unmatched?.partial,
+      details: availableDetails,
     },
   ];
-  if (unmatched) {
-    metrics.push({
-      id: 'unmatched',
-      label: _('Loaded computers without an AD scan target'),
-      count: unmatched.count,
-      color: 'blue',
-      icon: SearchIcon,
-      description: _(
-        'Matches use scan targets you can see in the currently loaded directory results. Computers with unavailable target matching information are not counted.',
-      ),
-      partial: unmatched.partial,
-      loading: unmatched.loading,
-      detail: isDefined(unmatched.selectableCount)
-        ? _('Selectable computers: {{count}}', {
-            count: unmatched.selectableCount,
-          })
-        : undefined,
-    });
-  }
   return (
     <Summary
-      $columns={metrics.length}
       aria-atomic="true"
       aria-label={_('Discovery summary')}
       aria-live="polite"
@@ -229,8 +229,7 @@ const DiscoverySummary = ({
           icon: MetricIcon,
           description,
           partial,
-          loading,
-          detail,
+          details,
         }) => (
           <SummaryCard key={id} $color={color} data-metric={id}>
             <HighlightBox>
@@ -249,8 +248,10 @@ const DiscoverySummary = ({
                   )}
                 </dt>
                 <dd data-unavailable={!isDefined(count) ? '' : undefined}>
-                  {count ?? (loading ? _('Loading...') : _('Unavailable'))}
-                  {detail && <small>{detail}</small>}
+                  {count ?? _('Unavailable')}
+                  {details?.map(detail => (
+                    <small key={detail}>{detail}</small>
+                  ))}
                 </dd>
               </dl>
             </HighlightBox>
