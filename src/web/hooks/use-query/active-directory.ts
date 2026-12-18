@@ -133,6 +133,8 @@ export const useGetUnmatchedActiveDirectoryComputers = (
   sourceId: string,
   enabled: boolean,
   includeDisabledComputers: boolean,
+  activation: number,
+  targetRevision: number,
 ): UseQueryResult<DirectoryOverview, unknown> | undefined => {
   const gmp = useGmp();
   const scope = useId();
@@ -150,6 +152,8 @@ export const useGetUnmatchedActiveDirectoryComputers = (
                 sourceId,
                 scope,
                 includeDisabledComputers,
+                activation,
+                targetRevision,
               ],
               queryFn: async () => {
                 const response = await gmp.activedirectory.getObjects({

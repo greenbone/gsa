@@ -6,10 +6,83 @@
 import {
   AD_SOURCE,
   AD_OTHER_SOURCE,
+  AD_OBJECTS,
+  directoryObjectsXml,
 } from '../../src/gmp/commands/fixtures/active-directory';
 import {expect, loginWithDirectoryFixtures, test} from './directory-fixtures';
 
 test.use({viewport: {width: 1280, height: 900}});
+
+test('refreshes computers without an AD scan target after saving a target', async ({
+  page,
+}) => {
+  let saved = false;
+  await page.route('**/e2e-api/gmp**', async route => {
+    const request = route.request();
+    const {searchParams} = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      searchParams.get('cmd') === 'get_active_directory_objects' &&
+      searchParams.get('scope') === 'subtree' &&
+      searchParams.get('object_types:') === 'computer'
+    ) {
+      const computers = AD_OBJECTS.filter(
+        node => node.kind === 'computer' && !node.disabled,
+      ).map(node =>
+        saved && node.hostname === 'fs-01.domain.local'
+          ? {...node, captured: true}
+          : node,
+      );
+      return route.fulfill({
+        contentType: 'application/xml',
+        body: directoryObjectsXml(computers, searchParams),
+      });
+    }
+
+    const body = request.postData();
+    if (
+      request.method() !== 'POST' ||
+      !body?.includes('\r\ncreate_target\r\n')
+    ) {
+      return route.fallback();
+    }
+    const fields = await new Response(body, {
+      headers: request.headers(),
+    }).formData();
+    expect(fields.get('source')).toBe('active_directory');
+    expect(fields.get('hosts')).toBe('fs-01.domain.local');
+    saved = true;
+    return route.fulfill({
+      contentType: 'application/xml',
+      body: '<envelope><action_result><id>42</id><action>create_target</action><message>OK</message></action_result></envelope>',
+    });
+  });
+
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  const addedComputer = page.getByRole('checkbox', {
+    name: 'fs-01.domain.local',
+  });
+  await addedComputer.check();
+  const summary = page.getByRole('group', {name: 'Discovery summary'});
+  await expect(summary.getByText('Selectable computers: 4')).toBeVisible();
+  await page.getByRole('button', {name: 'Add hosts to new target'}).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[name="name"]').fill('Fixture AD target');
+  await dialog.getByRole('button', {name: 'Save', exact: true}).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(filter).toBeChecked();
+  await expect(summary.getByText('Selectable computers: 3')).toBeVisible();
+  await expect(addedComputer).toHaveCount(0);
+  await expect(
+    page.getByRole('checkbox', {name: 'fs-02.domain.local'}),
+  ).toBeVisible();
+});
 
 test('transfers computers selected in both discovery views to New Target', async ({
   page,
