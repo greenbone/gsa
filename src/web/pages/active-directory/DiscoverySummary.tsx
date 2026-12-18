@@ -58,6 +58,17 @@ const Summary = styled.div`
 `;
 
 const SummaryCard = styled.div<{$color: SummaryColor}>`
+  --summary-dark-surface: ${({$color}) =>
+    $color === 'green'
+      ? 'color-mix(in srgb, var(--mantine-color-green-8) 55%, var(--mantine-color-dark-7))'
+      : `color-mix(in srgb, var(--mantine-color-${$color}-8) 45%, var(--mantine-color-dark-7))`};
+  --summary-dark-border: ${({$color}) =>
+    $color === 'green'
+      ? 'color-mix(in srgb, var(--mantine-color-green-6) 45%, var(--mantine-color-dark-4))'
+      : `color-mix(in srgb, var(--mantine-color-${$color}-6) 40%, var(--mantine-color-dark-4))`};
+  --summary-accent: ${({$color}) =>
+    `var(--mantine-color-${$color}-light-color)`};
+
   > div {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -69,6 +80,11 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
       `color-mix(in srgb, var(--mantine-color-${$color}-light) 60%, var(--mantine-color-default))`};
     border: 1px solid var(--mantine-color-default-border);
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+
+  :root[data-mantine-color-scheme='dark'] & > div {
+    background-color: var(--summary-dark-surface);
+    border-color: var(--summary-dark-border);
   }
 
   dl {
@@ -119,6 +135,9 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
 `;
 
 const MetricIconTile = styled.span<{$color: SummaryColor}>`
+  --summary-accent: ${({$color}) =>
+    `var(--mantine-color-${$color}-light-color)`};
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -127,6 +146,14 @@ const MetricIconTile = styled.span<{$color: SummaryColor}>`
   border-radius: 50%;
   background-color: var(--mantine-color-default);
   color: ${({$color}) => `var(--mantine-color-${$color}-light-color)`};
+
+  :root[data-mantine-color-scheme='dark'] & {
+    background-color: color-mix(
+      in srgb,
+      var(--summary-accent) 18%,
+      var(--mantine-color-dark-6)
+    );
+  }
 `;
 
 const DiscoverySummary = ({
