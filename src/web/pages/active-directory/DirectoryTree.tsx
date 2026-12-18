@@ -48,6 +48,8 @@ import {
 
 interface DirectoryTreeProps {
   nodes: DirectoryNode[];
+  unmatchedIds?: ReadonlySet<string>;
+  unmatchedMemberships?: ReadonlyMap<string, DirectoryComputer[]>;
   sourceId: string;
   selectedIds: ReadonlySet<string>;
   showDisabled: boolean;
@@ -65,11 +67,11 @@ interface DirectoryTreeProps {
   redundantBranchSummaries?: string[];
   computerPaths?: Record<string, string>;
   computerDetails?: DirectoryComputerDetails;
-  registerVisibleListing: (
+  registerVisibleListing?: (
     pathKey: string,
     nodes: DirectoryNode[],
   ) => () => void;
-  onLoaded: (
+  onLoaded?: (
     key: string,
     branchId: string,
     listing?: DirectoryOverview,
@@ -97,6 +99,8 @@ const ExpandedBranch = ({
   selectionPending,
   selectionWarning,
   memberships,
+  unmatchedIds,
+  unmatchedMemberships,
   selectedIncompleteMembers,
   redundantBranchSummaries,
   computerPaths,
@@ -124,11 +128,11 @@ const ExpandedBranch = ({
     showContainers,
   });
   useEffect(() => {
-    onLoaded(opening, node.id);
+    onLoaded?.(opening, node.id);
   }, [node.id, onLoaded, opening]);
   useEffect(() => {
     if (!listing || isFetching || isError) return;
-    onLoaded(opening, node.id, listing);
+    onLoaded?.(opening, node.id, listing);
     onListingApplied(listing.truncated);
   }, [
     isError,
@@ -140,7 +144,7 @@ const ExpandedBranch = ({
     opening,
   ]);
   useEffect(() => {
-    if (listing) return registerVisibleListing(pathKey, listing.roots);
+    if (listing) return registerVisibleListing?.(pathKey, listing.roots);
   }, [listing, pathKey, registerVisibleListing]);
   return (
     <DirectoryBranchContent
@@ -180,6 +184,8 @@ const ExpandedBranch = ({
           showContainers={showContainers}
           showDisabled={showDisabled}
           sourceId={sourceId}
+          unmatchedIds={unmatchedIds}
+          unmatchedMemberships={unmatchedMemberships}
           onLoaded={onLoaded}
           onSelect={onSelect}
         />
@@ -190,6 +196,8 @@ const ExpandedBranch = ({
 
 const DirectoryTreeNode = ({
   node,
+  unmatchedIds,
+  unmatchedMemberships,
   sourceId,
   selectedIds,
   showDisabled,
@@ -219,15 +227,21 @@ const DirectoryTreeNode = ({
     setBadgeBeforeLoading(undefined);
   }, []);
 
+  const loadedUnmatchedMembers = unmatchedMemberships?.get(
+    JSON.stringify([...(path ?? []), node.id]),
+  );
   const branchSelection = getBranchSelectionSummary(
-    memberships[node.id],
+    unmatchedMemberships
+      ? (loadedUnmatchedMembers ?? [])
+      : memberships[node.id],
     selectedIds,
     showDisabled,
   );
   const {total, selectableCount, selectedCount} = branchSelection;
   const noSelectableComputers = isDefined(total) && selectableCount === 0;
   // An unresolved mixed checkbox clears the known selection on activation.
-  const clearIncompleteSelection = selectedIncompleteMembers.has(node.id);
+  const clearIncompleteSelection =
+    !unmatchedMemberships && selectedIncompleteMembers.has(node.id);
   const indeterminate =
     branchSelection.indeterminate || clearIncompleteSelection;
   const cycle = path?.includes(node.id) ?? false;
@@ -280,6 +294,7 @@ const DirectoryTreeNode = ({
     );
   } else if (
     noSelectableComputers ||
+    unmatchedMemberships ||
     !redundantBranchSummaries?.includes(node.id)
   ) {
     let selectionLabel = _('Membership not resolved');
@@ -302,6 +317,29 @@ const DirectoryTreeNode = ({
     setListingTruncated(false);
     setExpanded(nextExpanded);
   };
+  const childContent = (
+    <ExpandedBranch
+      computerDetails={computerDetails}
+      computerPaths={computerPaths}
+      memberships={memberships}
+      node={node}
+      path={path}
+      redundantBranchSummaries={redundantBranchSummaries}
+      registerVisibleListing={registerVisibleListing}
+      selectedIds={selectedIds}
+      selectedIncompleteMembers={selectedIncompleteMembers}
+      selectionPending={selectionPending}
+      selectionWarning={selectionWarning}
+      showContainers={showContainers}
+      showDisabled={showDisabled}
+      sourceId={sourceId}
+      unmatchedIds={unmatchedIds}
+      unmatchedMemberships={unmatchedMemberships}
+      onListingApplied={onListingApplied}
+      onLoaded={onLoaded}
+      onSelect={onSelect}
+    />
+  );
   const row = (
     <BranchRow $depth={path?.length ?? 0} data-directory-branch-header="">
       <div>
@@ -381,27 +419,7 @@ const DirectoryTreeNode = ({
             )}
           </p>
         ) : (
-          <Accordion.Panel>
-            <ExpandedBranch
-              computerDetails={computerDetails}
-              computerPaths={computerPaths}
-              memberships={memberships}
-              node={node}
-              path={path}
-              redundantBranchSummaries={redundantBranchSummaries}
-              registerVisibleListing={registerVisibleListing}
-              selectedIds={selectedIds}
-              selectedIncompleteMembers={selectedIncompleteMembers}
-              selectionPending={selectionPending}
-              selectionWarning={selectionWarning}
-              showContainers={showContainers}
-              showDisabled={showDisabled}
-              sourceId={sourceId}
-              onListingApplied={onListingApplied}
-              onLoaded={onLoaded}
-              onSelect={onSelect}
-            />
-          </Accordion.Panel>
+          <Accordion.Panel>{childContent}</Accordion.Panel>
         )}
       </Accordion.Item>
     </DirectoryAccordion>
@@ -414,6 +432,8 @@ const DirectoryTreeNode = ({
 
 const DirectoryTree = ({
   nodes,
+  unmatchedIds,
+  unmatchedMemberships,
   sourceId,
   selectedIds,
   showDisabled,
@@ -441,15 +461,21 @@ const DirectoryTree = ({
             ? applyDirectoryComputerDetails(node, computerDetails)
             : node,
         )
-        .filter(node => showDisabled || !node.disabled),
-    [computerDetails, nodes, showDisabled],
+        .filter(
+          node =>
+            (showDisabled || !node.disabled) &&
+            (!unmatchedIds || unmatchedIds.has(node.id)),
+        ),
+    [computerDetails, nodes, showDisabled, unmatchedIds],
   );
   const computers = useMemo(
     () =>
       eligibleRows.filter(
-        node => !computerPaths || computerPaths[node.id] === pathKey,
+        node =>
+          (!computerPaths || computerPaths[node.id] === pathKey) &&
+          (!unmatchedIds || unmatchedIds.has(node.id)),
       ),
-    [computerPaths, eligibleRows, pathKey],
+    [computerPaths, eligibleRows, pathKey, unmatchedIds],
   );
   const branches = nodes.filter(node => node.kind !== 'computer');
   return branches.length === 0 && computers.length === 0 ? (
@@ -485,6 +511,8 @@ const DirectoryTree = ({
               showContainers={showContainers}
               showDisabled={showDisabled}
               sourceId={sourceId}
+              unmatchedIds={unmatchedIds}
+              unmatchedMemberships={unmatchedMemberships}
               onLoaded={onLoaded}
               onSelect={onSelect}
             />

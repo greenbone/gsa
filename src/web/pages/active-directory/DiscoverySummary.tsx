@@ -196,11 +196,13 @@ const DiscoverySummary = ({
   if (unmatched) {
     metrics.push({
       id: 'unmatched',
-      label: _('Computers without an AD scan target'),
+      label: _('Loaded computers without an AD scan target'),
       count: unmatched.count,
       color: 'blue',
       icon: SearchIcon,
-      description: _('Matches use Active Directory scan targets you can see.'),
+      description: _(
+        'Matches use scan targets you can see in the currently loaded directory results. Computers with unavailable target matching information are not counted.',
+      ),
       partial: unmatched.partial,
       loading: unmatched.loading,
       detail: isDefined(unmatched.selectableCount)

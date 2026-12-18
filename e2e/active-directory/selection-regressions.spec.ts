@@ -75,7 +75,10 @@ test('applies the fill layout only on the desktop discovery route', async ({
     });
   });
 
-  const results = page.getByRole('region', {name: 'Directory objects'});
+  const results = page.getByRole('region', {
+    exact: true,
+    name: 'Directory objects',
+  });
   const isResultsScrollable = () =>
     results.evaluate(node => node.scrollHeight > node.clientHeight);
   const footer = page.getByText(/Copyright ©/);

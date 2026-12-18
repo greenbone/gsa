@@ -4,7 +4,6 @@
  */
 
 import {useId} from 'react';
-import {useQueries, type UseQueryResult} from '@tanstack/react-query';
 import {type DirectoryBranchParams} from 'gmp/commands/active-directory';
 import {
   type DirectoryComputer,
@@ -17,9 +16,7 @@ import {
 } from 'gmp/models/credential';
 import {type FilterType} from 'gmp/models/filter';
 import QueryFilter from 'gmp/models/filter/query-filter';
-import {isDefined} from 'gmp/utils/identity';
 import useGmp from 'web/hooks/useGmp';
-import useSessionToken from 'web/hooks/useSessionToken';
 import useGetEntities from 'web/queries/useGetEntities';
 import useGetEntity from 'web/queries/useGetEntity';
 import useGmpMutation from 'web/queries/useGmpMutation';
@@ -127,50 +124,6 @@ export const useGetActiveDirectoryChildren = ({
         ...(showContainers ? {showContainers} : {}),
       }),
   });
-};
-
-export const useGetUnmatchedActiveDirectoryComputers = (
-  sourceId: string,
-  enabled: boolean,
-  includeDisabledComputers: boolean,
-  activation: number,
-  targetRevision: number,
-): UseQueryResult<DirectoryOverview, unknown> | undefined => {
-  const gmp = useGmp();
-  const scope = useId();
-  const token = useSessionToken();
-  // Remove the observer when the filter closes so its listing can be released.
-  const [query] = useQueries<{queryFnData: DirectoryOverview}[]>({
-    queries:
-      enabled && isDefined(token)
-        ? [
-            {
-              ...freshQueryOptions,
-              queryKey: [
-                'get_active_directory_unmatched_computers',
-                token,
-                sourceId,
-                scope,
-                includeDisabledComputers,
-                activation,
-                targetRevision,
-              ],
-              queryFn: async () => {
-                const response = await gmp.activedirectory.getObjects({
-                  sourceId,
-                  scope: 'subtree',
-                  objectTypes: ['computer'],
-                  targets: true,
-                  tasks: false,
-                  includeDisabledComputers,
-                });
-                return response.data;
-              },
-            },
-          ]
-        : [],
-  });
-  return query;
 };
 
 export const useGetActiveDirectoryComputerDetails = (
