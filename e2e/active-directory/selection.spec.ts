@@ -6,8 +6,7 @@
 import {
   AD_SOURCE,
   AD_OTHER_SOURCE,
-  AD_OBJECTS,
-  directoryObjectsXml,
+  activeDirectoryMockResponse,
 } from '../../src/gmp/commands/fixtures/active-directory';
 import {expect, loginWithDirectoryFixtures, test} from './directory-fixtures';
 
@@ -22,20 +21,18 @@ test('refreshes computers without an AD scan target after saving a target', asyn
     const {searchParams} = new URL(request.url());
     if (
       request.method() === 'GET' &&
-      searchParams.get('cmd') === 'get_active_directory_objects' &&
-      searchParams.get('scope') === 'subtree' &&
-      searchParams.get('object_types:') === 'computer'
+      searchParams.get('cmd') === 'get_active_directory_objects'
     ) {
-      const computers = AD_OBJECTS.filter(
-        node => node.kind === 'computer' && !node.disabled,
-      ).map(node =>
-        saved && node.hostname === 'fs-01.domain.local'
-          ? {...node, captured: true}
-          : node,
-      );
+      let body = activeDirectoryMockResponse(searchParams);
+      if (saved && body) {
+        body = body.replace(
+          /(<object type="computer"><name>fs-01\.domain\.local<\/name>[\s\S]*?<targets>)[\s\S]*?(<\/targets>)/,
+          '$1<target id="fixture-target"><name>Fixture AD target</name></target>$2',
+        );
+      }
       return route.fulfill({
         contentType: 'application/xml',
-        body: directoryObjectsXml(computers, searchParams),
+        body: body ?? '<envelope/>',
       });
     }
 
@@ -69,7 +66,7 @@ test('refreshes computers without an AD scan target after saving a target', asyn
   });
   await addedComputer.check();
   const summary = page.getByRole('group', {name: 'Discovery summary'});
-  await expect(summary.getByText('Selectable computers: 4')).toBeVisible();
+  await expect(summary.getByText('Selectable computers: 2')).toBeVisible();
   await page.getByRole('button', {name: 'Add hosts to new target'}).click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('[name="name"]').fill('Fixture AD target');
@@ -77,14 +74,14 @@ test('refreshes computers without an AD scan target after saving a target', asyn
 
   await expect(dialog).toHaveCount(0);
   await expect(filter).toBeChecked();
-  await expect(summary.getByText('Selectable computers: 3')).toBeVisible();
+  await expect(summary.getByText('Selectable computers: 1')).toBeVisible();
   await expect(addedComputer).toHaveCount(0);
   await expect(
     page.getByRole('checkbox', {name: 'fs-02.domain.local'}),
   ).toBeVisible();
 });
 
-test('transfers computers selected in both discovery views to New Target', async ({
+test('transfers computers selected across filter states to New Target', async ({
   page,
 }) => {
   await loginWithDirectoryFixtures(page);
@@ -101,21 +98,16 @@ test('transfers computers selected in both discovery views to New Target', async
   const summary = page.getByRole('group', {name: 'Discovery summary'});
   await expect(summary.getByRole('term')).toHaveCount(6);
   await expect(
-    page.getByText('Parent directory', {exact: true}).filter({visible: true}),
+    page
+      .getByText('Scan targets', {exact: true})
+      .filter({visible: true})
+      .first(),
   ).toBeVisible();
-  const bulkLabel = 'Select all loaded computers';
-  const bulk = page.getByRole('checkbox', {name: bulkLabel});
-  const visibleLabel = page.locator('label').filter({hasText: bulkLabel});
-  await expect(bulk).toBeVisible();
-  await expect(visibleLabel).toHaveCount(1);
-  await expect(visibleLabel).toBeHidden();
-  const headerCheckbox = await bulk.boundingBox();
-  const rowCheckbox = await treeComputer.boundingBox();
-  expect(
-    Math.abs((headerCheckbox?.x ?? -100) - (rowCheckbox?.x ?? 100)),
-  ).toBeLessThan(2);
   const viewport = page.viewportSize();
   await page.setViewportSize({width: 600, height: 900});
+  await expect(
+    page.getByRole('checkbox', {name: 'Show containers'}),
+  ).toBeVisible();
   for (const [label, helpLabel] of [
     [
       'Show only computers without an AD scan target',
@@ -133,32 +125,26 @@ test('transfers computers selected in both discovery views to New Target', async
     ).toBeVisible();
   }
   await expect(summary.getByRole('term')).toHaveCount(6);
-  await expect(bulk).toBeVisible();
-  await expect(visibleLabel).toBeVisible();
   await expect(
     page.getByRole('checkbox', {name: 'pc-043.domain.local'}),
   ).toHaveCount(0);
-  await expect(bulk).toBeChecked({indeterminate: true});
-  await bulk.press('Space');
-  await expect(bulk).toBeChecked();
   if (viewport) await page.setViewportSize(viewport);
   await expect(
     page.getByRole('checkbox', {name: 'no-hostname.domain.local'}),
   ).toBeDisabled();
-  await expect(page.getByText('6 hosts selected')).toBeVisible();
-  await bulk.uncheck();
-  await expect(page.getByText('1 hosts selected')).toBeVisible();
-  await treeComputer.check();
-  await page.getByRole('checkbox', {name: 'container-pc.domain.local'}).check();
+  await expect(page.getByText('2 hosts selected')).toBeVisible();
+  await page.getByRole('checkbox', {name: 'Accounting', exact: true}).check();
+  await expect(page.getByText('4 hosts selected')).toBeVisible();
   await filter.uncheck();
   await expect(summary.getByRole('term')).toHaveCount(5);
   await expect(treeComputer).toBeChecked();
+  await treeComputer.uncheck();
   await expect(page.getByText('3 hosts selected')).toBeVisible();
   await page.getByRole('button', {name: 'Add hosts to new target'}).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('New Target');
   await expect(dialog.locator('[name="hosts"]')).toHaveValue(
-    'pc-043.domain.local,fs-01.domain.local,container-pc.domain.local',
+    'pc-043.domain.local,pc-042.domain.local,pc-legacy.domain.local',
   );
 });
 
@@ -235,7 +221,7 @@ test('selects AD computers and transfers them to a new target without saving', a
   await expect(
     page.getByText('dc01.domain.local:636', {exact: false}),
   ).toBeVisible();
-  // Subtree selection is committed only after the separate resolve call.
+  // Selecting a branch uses the currently loaded directory listing.
   await page.getByRole('checkbox', {name: 'Clients', exact: true}).click();
   const apply = page.getByRole('button', {name: 'Add hosts to new target'});
   await expect(apply).toBeEnabled();

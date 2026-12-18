@@ -4,6 +4,7 @@
  */
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {
   type DirectoryComputer,
   type DirectoryNode,
@@ -28,10 +29,10 @@ import Row from 'web/components/layout/Row';
 import Loading from 'web/components/loading/Loading';
 import {
   useGetActiveDirectoryOverview,
-  useGetUnmatchedActiveDirectoryComputers,
   useResolveActiveDirectorySubtree,
 } from 'web/hooks/use-query/active-directory';
 import useCapabilities from 'web/hooks/useCapabilities';
+import useSessionToken from 'web/hooks/useSessionToken';
 import useTranslation from 'web/hooks/useTranslation';
 import {
   getSelectedMembersOfIncompleteBranches,
@@ -55,7 +56,6 @@ import {
 } from 'web/pages/active-directory/DirectoryLayout';
 import DirectoryTree from 'web/pages/active-directory/DirectoryTree';
 import DiscoverySummary from 'web/pages/active-directory/DiscoverySummary';
-import UnmatchedComputerList from 'web/pages/active-directory/UnmatchedComputerList';
 import useDirectoryStickyHeader from 'web/pages/active-directory/useDirectoryStickyHeader';
 
 interface DirectoryBrowserProps {
@@ -71,22 +71,13 @@ export const DirectoryBrowser = ({
 }: DirectoryBrowserProps) => {
   const [_] = useTranslation();
   const capabilities = useCapabilities();
+  const queryClient = useQueryClient();
+  const token = useSessionToken();
   const mayReadTargets = capabilities.mayOp('get_targets');
   const [unmatchedOnly, setUnmatchedOnly] = useState(false);
-  const [unmatchedActivation, setUnmatchedActivation] = useState(0);
   const [showDisabled, setShowDisabled] = useState(false);
   const [showContainers, setShowContainers] = useState(false);
   const showUnmatched = mayReadTargets && unmatchedOnly;
-  const unmatchedQuery = useGetUnmatchedActiveDirectoryComputers(
-    sourceId,
-    showUnmatched,
-    showDisabled,
-    unmatchedActivation,
-    targetRevision,
-  );
-  const unmatchedListing = !unmatchedQuery?.isError
-    ? unmatchedQuery?.data
-    : undefined;
   const [listingVersion, setListingVersion] = useState(0);
   const directoryScrollAreaRef = useDirectoryStickyHeader(listingVersion);
   const listingVersionRef = useRef(0);
@@ -96,24 +87,29 @@ export const DirectoryBrowser = ({
     listingVersion,
   );
   const {data: overview} = overviewQuery;
+  const previousTargetRevision = useRef(targetRevision);
+  useEffect(() => {
+    if (previousTargetRevision.current === targetRevision) return;
+    previousTargetRevision.current = targetRevision;
+    if (!token) return;
+    void queryClient.invalidateQueries({
+      queryKey: ['get_active_directory_overview', token, sourceId],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ['get_active_directory_children', token, sourceId],
+    });
+  }, [queryClient, sourceId, targetRevision, token]);
   const [directoryState, setDirectoryState] = useState<{
     graph: DirectoryGraph;
     computerDetails: DirectoryComputerDetails;
     selection: DirectorySelection;
     observedOverview?: DirectoryOverview;
-    observedUnmatched?: DirectoryOverview;
   }>(() => ({
     graph: emptyDirectoryGraph(),
     computerDetails: new Map(),
     selection: new Map(),
   }));
-  const {
-    graph,
-    computerDetails,
-    selection,
-    observedOverview,
-    observedUnmatched,
-  } = directoryState;
+  const {graph, computerDetails, selection, observedOverview} = directoryState;
   const updateSelection = useCallback(
     (update: (previous: DirectorySelection) => DirectorySelection) => {
       setDirectoryState(previous => {
@@ -157,16 +153,6 @@ export const DirectoryBrowser = ({
       overview.roots,
     );
   }
-  if (unmatchedListing && unmatchedListing !== observedUnmatched) {
-    latestDetails = rememberDirectoryComputerDetails(
-      latestDetails,
-      unmatchedListing.roots,
-    );
-    refreshedSelection = reconcileDirectorySelection(
-      refreshedSelection,
-      unmatchedListing.roots,
-    );
-  }
   if (
     !showDisabled &&
     [...refreshedSelection.values()].some(({computer}) => computer.disabled)
@@ -175,17 +161,12 @@ export const DirectoryBrowser = ({
       [...refreshedSelection].filter(([, {computer}]) => !computer.disabled),
     );
   }
-  if (
-    refreshedSelection !== selection ||
-    overview !== observedOverview ||
-    unmatchedListing !== observedUnmatched
-  ) {
+  if (refreshedSelection !== selection || overview !== observedOverview) {
     setDirectoryState({
       graph,
       computerDetails: latestDetails,
       selection: refreshedSelection,
       observedOverview: overview,
-      observedUnmatched: unmatchedListing,
     });
   }
   const currentGraph = useMemo(() => {
@@ -210,19 +191,6 @@ export const DirectoryBrowser = ({
         }
       : snapshot;
   }, [computerDetails, graph, overview]);
-  const unmatchedComputers = useMemo(() => {
-    const computers = new Map<string, DirectoryComputer>();
-    let matchingUnavailable = false;
-    for (const node of unmatchedListing?.roots ?? []) {
-      if (node.kind !== 'computer') continue;
-      const computer = applyDirectoryComputerDetails(node, computerDetails);
-      if (!showDisabled && computer.disabled) continue;
-      if (!isDefined(computer.matchedTargets)) matchingUnavailable = true;
-      else if (computer.matchedTargets.length === 0)
-        computers.set(computer.id, computer);
-    }
-    return {computers: [...computers.values()], matchingUnavailable};
-  }, [computerDetails, showDisabled, unmatchedListing]);
   const selected = [...refreshedSelection.values()].map(
     ({computer}) => computer,
   );
@@ -236,6 +204,54 @@ export const DirectoryBrowser = ({
       ),
     [overview, expandedListings],
   );
+  const unmatchedData = useMemo(() => {
+    const unmatchedIds = new Set<string>();
+    const unmatchedComputers = new Map<string, DirectoryComputer>();
+    const memberships = new Map<string, DirectoryComputer[]>();
+    let matchingUnavailable = false;
+    const listings = [
+      {path: [] as string[], nodes: overview?.roots ?? []},
+      ...[...expandedListings].map(([key, nodes]) => ({
+        path: JSON.parse(key) as string[],
+        nodes,
+      })),
+    ];
+    for (const {path, nodes} of listings) {
+      const pathKey = JSON.stringify(path);
+      for (const node of nodes) {
+        if (node.kind !== 'computer') continue;
+        const computer = applyDirectoryComputerDetails(node, computerDetails);
+        if (computerPaths[computer.id] !== pathKey) continue;
+        if (!isDefined(node.matchedTargets)) {
+          matchingUnavailable = true;
+          continue;
+        }
+        if (node.matchedTargets.length > 0) continue;
+        if (!showDisabled && computer.disabled) continue;
+        unmatchedIds.add(computer.id);
+        unmatchedComputers.set(computer.id, computer);
+        for (let depth = 1; depth <= path.length; depth++) {
+          const branchKey = JSON.stringify(path.slice(0, depth));
+          const members = memberships.get(branchKey) ?? [];
+          members.push(computer);
+          memberships.set(branchKey, members);
+        }
+      }
+    }
+    return {
+      ids: unmatchedIds,
+      computers: [...unmatchedComputers.values()],
+      memberships,
+      matchingUnavailable,
+      partial: matchingUnavailable || Boolean(overview?.truncated),
+    };
+  }, [
+    computerDetails,
+    computerPaths,
+    expandedListings,
+    overview,
+    showDisabled,
+  ]);
   const addSelected = (
     computers: DirectoryComputer[],
     path: string[],
@@ -267,19 +283,6 @@ export const DirectoryBrowser = ({
     updateSelection(
       previous => new Map([...previous].filter(([id]) => !shouldRemove(id))),
     );
-  };
-  const selectUnmatchedComputers = (
-    computers: DirectoryComputer[],
-    checked: boolean,
-  ) => {
-    if (checked) {
-      addSelected(computers, []);
-    } else {
-      const ids = new Set(
-        mergeSelection([], computers, showDisabled).map(({id}) => id),
-      );
-      removeSelected(id => ids.has(id));
-    }
   };
   const [selectionError, setSelectionError] = useState<{
     node: DirectoryNode;
@@ -379,6 +382,15 @@ export const DirectoryBrowser = ({
   ) => {
     const currentVersion = ++version.current;
     setSelectionError(undefined);
+    if (showUnmatched && node.kind !== 'computer') {
+      const branchPath = [...(path ?? []), node.id];
+      const members =
+        unmatchedData.memberships.get(JSON.stringify(branchPath)) ?? [];
+      const ids = new Set(members.map(({id}) => id));
+      if (checked) addSelected(members, branchPath);
+      else removeSelected(id => ids.has(id));
+      return;
+    }
     if (!checked) {
       const memberIds =
         node.kind === 'computer'
@@ -476,19 +488,15 @@ export const DirectoryBrowser = ({
         },
       }
     : undefined;
-  const activeQuery = showUnmatched ? unmatchedQuery : overviewQuery;
-  const activeErrorMessage = showUnmatched
-    ? _('Could not load computers without an AD scan target.')
-    : _('Could not load Active Directory.');
+  const activeQuery = overviewQuery;
+  const activeErrorMessage = _('Could not load Active Directory.');
   const activeErrorDetails =
-    activeQuery?.error instanceof Error ? activeQuery.error.message : undefined;
-  const retryActiveQuery = () => void activeQuery?.refetch();
+    overviewQuery.error instanceof Error
+      ? overviewQuery.error.message
+      : undefined;
+  const retryActiveQuery = () => void overviewQuery.refetch();
   const isActiveQueryLoading =
     !activeQuery?.isError && Boolean(activeQuery?.isFetching);
-  const selectUnmatchedComputer = (node: DirectoryComputer, checked: boolean) =>
-    selectUnmatchedComputers([node], checked);
-  const selectAllUnmatchedComputers = (checked: boolean) =>
-    selectUnmatchedComputers(unmatchedComputers.computers, checked);
   const selectTreeNode = (
     node: DirectoryNode,
     checked: boolean,
@@ -498,18 +506,7 @@ export const DirectoryBrowser = ({
     if (selectionError)
       void select(selectionError.node, true, selectionError.path);
   };
-  const unmatchedComputerList = unmatchedListing && (
-    <UnmatchedComputerList
-      computers={unmatchedComputers.computers}
-      matchingUnavailable={unmatchedComputers.matchingUnavailable}
-      selectedIds={selectedComputerIds}
-      sourceId={sourceId}
-      truncated={unmatchedListing.truncated}
-      onSelect={selectUnmatchedComputer}
-      onSelectAll={selectAllUnmatchedComputers}
-    />
-  );
-  const directoryTree = !showUnmatched && overview && (
+  const directoryTree = overview && (
     <DirectoryTree
       key={listingVersion}
       computerDetails={computerDetails}
@@ -525,6 +522,10 @@ export const DirectoryBrowser = ({
       showContainers={showContainers}
       showDisabled={showDisabled}
       sourceId={sourceId}
+      unmatchedIds={showUnmatched ? unmatchedData.ids : undefined}
+      unmatchedMemberships={
+        showUnmatched ? unmatchedData.memberships : undefined
+      }
       onLoaded={onLoaded}
       onSelect={selectTreeNode}
     />
@@ -545,17 +546,12 @@ export const DirectoryBrowser = ({
           unmatched={
             showUnmatched
               ? {
-                  count:
-                    unmatchedListing && unmatchedComputers.computers.length,
-                  selectableCount:
-                    unmatchedListing &&
-                    unmatchedComputers.computers.filter(
-                      computer => computer.hostname,
-                    ).length,
-                  partial:
-                    Boolean(unmatchedListing?.truncated) ||
-                    unmatchedComputers.matchingUnavailable,
-                  loading: Boolean(unmatchedQuery?.isFetching),
+                  count: unmatchedData.computers.length,
+                  selectableCount: unmatchedData.computers.filter(
+                    computer => computer.hostname,
+                  ).length,
+                  partial: unmatchedData.partial || isPartial,
+                  loading: false,
                 }
               : undefined
           }
@@ -587,7 +583,6 @@ export const DirectoryBrowser = ({
                 title={_('Show only computers without an AD scan target')}
                 onChange={value => {
                   version.current += 1;
-                  if (value) setUnmatchedActivation(previous => previous + 1);
                   setUnmatchedOnly(value);
                   setSelectionError(undefined);
                   resetResolution();
@@ -605,8 +600,6 @@ export const DirectoryBrowser = ({
                 title={_('Show disabled Active Directory objects')}
                 onChange={value => {
                   version.current += 1;
-                  if (showUnmatched)
-                    setUnmatchedActivation(previous => previous + 1);
                   setShowDisabled(value);
                   setSelectionError(undefined);
                   resetResolution();
@@ -618,24 +611,22 @@ export const DirectoryBrowser = ({
                 )}
               </InfoTip>
             </Row>
-            {!showUnmatched && (
-              <Checkbox
-                checked={showContainers}
-                title={_('Show containers')}
-                onChange={value => {
-                  version.current += 1;
-                  listingVersionRef.current += 1;
-                  setListingVersion(listingVersionRef.current);
-                  setShowContainers(value);
-                  setDirectoryState(previous => ({
-                    ...previous,
-                    graph: {nodes: currentGraph.nodes, branches: {}},
-                  }));
-                  setSelectionError(undefined);
-                  resetResolution();
-                }}
-              />
-            )}
+            <Checkbox
+              checked={showContainers}
+              title={_('Show containers')}
+              onChange={value => {
+                version.current += 1;
+                listingVersionRef.current += 1;
+                setListingVersion(listingVersionRef.current);
+                setShowContainers(value);
+                setDirectoryState(previous => ({
+                  ...previous,
+                  graph: {nodes: currentGraph.nodes, branches: {}},
+                }));
+                setSelectionError(undefined);
+                resetResolution();
+              }}
+            />
           </Row>
         </DirectoryToolbar>
         <DirectoryScrollArea
@@ -663,7 +654,6 @@ export const DirectoryBrowser = ({
           {isActiveQueryLoading && (
             <Loading label={_('Loading Active Directory...')} />
           )}
-          {unmatchedComputerList}
           {directoryTree}
         </DirectoryScrollArea>
         {selectionError && !incompleteSelection && (

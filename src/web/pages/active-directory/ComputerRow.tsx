@@ -79,7 +79,6 @@ const ComputerRow = memo(function ComputerRow({
   sourceId,
   checked,
   selectionPending,
-  showParentDirectory = false,
   depth = 0,
   measure,
   spaceBefore,
@@ -93,7 +92,6 @@ const ComputerRow = memo(function ComputerRow({
   sourceId: string;
   checked: boolean;
   selectionPending: boolean;
-  showParentDirectory?: boolean;
   depth?: number;
   measure?: (element: HTMLLIElement | null) => void;
   spaceBefore?: number;
@@ -139,12 +137,6 @@ const ComputerRow = memo(function ComputerRow({
       </Row>
     );
   }
-  const metadataLabel = showParentDirectory
-    ? _('Parent directory')
-    : _('Scan targets');
-  const metadata = showParentDirectory
-    ? node.parentDn || _('Not provided')
-    : targetSummary;
   return (
     <li
       ref={measure}
@@ -211,8 +203,8 @@ const ComputerRow = memo(function ComputerRow({
               {node.operatingSystem || _('Not provided')}
             </div>
             <div>
-              <ComputerMetadataLabel>{metadataLabel}</ComputerMetadataLabel>
-              {metadata}
+              <ComputerMetadataLabel>{_('Scan targets')}</ComputerMetadataLabel>
+              {targetSummary}
             </div>
             <div title={selectionDisabledReason}>
               <EntitySelection
