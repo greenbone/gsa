@@ -65,7 +65,7 @@ const createGmp = (activedirectory: ReturnType<typeof createCommand>) => {
 
 describe('Active Directory selection UI', () => {
   const unmatchedFilter = 'Show only computers without an AD scan target';
-  test('filters loaded computers in place without making a directory request', async () => {
+  test('filters the root in place and loads unmatched computers as branches open', async () => {
     const command = createCommand();
     const {render} = rendererWith({
       capabilities: true,
@@ -89,6 +89,7 @@ describe('Active Directory selection UI', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Expand Clients'})).toBe(branch);
     expect(command.getOverview).toHaveBeenCalledTimes(initialRequestCount);
+    expect(command.getObjects).not.toHaveBeenCalled();
     expect(command.getChildren).not.toHaveBeenCalled();
     expect(
       screen.getByRole('checkbox', {name: 'Show containers'}),
@@ -99,6 +100,34 @@ describe('Active Directory selection UI', () => {
     expect(
       screen.queryByRole('checkbox', {name: 'Select all loaded computers'}),
     ).not.toBeInTheDocument();
+
+    fireEvent.click(branch);
+    const accounting = await screen.findByRole('button', {
+      name: 'Expand Accounting',
+    });
+    expect(command.getChildren).toHaveBeenCalledExactlyOnceWith({
+      sourceId: AD_SOURCE,
+      branchId: AD_CLIENTS,
+      kind: 'ou',
+    });
+    expect(
+      screen.queryByRole('checkbox', {name: 'pc-042.domain.local'}),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(accounting);
+    expect(
+      await screen.findByRole('checkbox', {name: 'pc-042.domain.local'}),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('checkbox', {name: 'pc-043.domain.local'}),
+    ).not.toBeInTheDocument();
+    expect(command.getChildren).toHaveBeenCalledTimes(2);
+    expect(command.getChildren).toHaveBeenLastCalledWith({
+      sourceId: AD_SOURCE,
+      branchId: AD_ACCOUNTING,
+      kind: 'ou',
+    });
+    expect(command.getObjects).not.toHaveBeenCalled();
   });
 
   test('selects only loaded unmatched computers in a branch and keeps selection across filter toggles', async () => {
@@ -139,6 +168,8 @@ describe('Active Directory selection UI', () => {
     expect(
       screen.getByRole('button', {name: 'Collapse Accounting'}),
     ).toBeVisible();
+    expect(command.getChildren).toHaveBeenCalledTimes(2);
+    expect(command.getObjects).not.toHaveBeenCalled();
     fireEvent.click(
       screen.getByRole('button', {name: 'Add hosts to new target'}),
     );

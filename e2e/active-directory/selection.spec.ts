@@ -4,6 +4,8 @@
  */
 
 import {
+  AD_ACCOUNTING,
+  AD_CLIENTS,
   AD_SOURCE,
   AD_OTHER_SOURCE,
   activeDirectoryMockResponse,
@@ -11,6 +13,48 @@ import {
 import {expect, loginWithDirectoryFixtures, test} from './directory-fixtures';
 
 test.use({viewport: {width: 1280, height: 900}});
+
+test('loads orphan results only as directory branches open', async ({page}) => {
+  const listings: {baseDn: string | null; scope: string | null}[] = [];
+  page.on('request', request => {
+    const {searchParams} = new URL(request.url());
+    if (searchParams.get('cmd') === 'get_active_directory_objects') {
+      listings.push({
+        baseDn: searchParams.get('base_dn'),
+        scope: searchParams.get('scope'),
+      });
+    }
+  });
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  const clients = page.getByRole('button', {name: 'Expand Clients'});
+  await expect(clients).toBeVisible();
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  await expect(clients).toHaveAttribute('aria-expanded', 'false');
+  expect(listings).toEqual([{baseDn: null, scope: 'onelevel'}]);
+
+  await clients.click();
+  const accounting = page.getByRole('button', {name: 'Expand Accounting'});
+  await expect(accounting).toHaveAttribute('aria-expanded', 'false');
+  const unmatched = page.getByRole('checkbox', {name: 'pc-042.domain.local'});
+  const matched = page.getByRole('checkbox', {name: 'pc-043.domain.local'});
+  await expect(unmatched).toHaveCount(0);
+  await accounting.click();
+  await expect(unmatched).toBeVisible();
+  await expect(matched).toHaveCount(0);
+  await unmatched.check();
+  await filter.uncheck();
+  await expect(matched).toBeVisible();
+  await expect(unmatched).toBeChecked();
+  expect(listings).toEqual([
+    {baseDn: null, scope: 'onelevel'},
+    {baseDn: AD_CLIENTS, scope: 'onelevel'},
+    {baseDn: AD_ACCOUNTING, scope: 'onelevel'},
+  ]);
+});
 
 test('refreshes computers without an AD scan target after saving a target', async ({
   page,
