@@ -1595,6 +1595,7 @@
   "Only selected result ({{- name}})": "仅选择的扫描结果({{- name}})",
   "Only show hosts that have results": "仅显示有结果的主机",
   "Open": "打开",
+  "Open a branch to see filtered results inside it.": "",
   "Open all details": "打开所有详情",
   "Open details": "",
   "Open directory": "",

@@ -591,7 +591,8 @@ export const DirectoryBrowser = ({
               <InfoTip
                 ariaLabel={_('About computers without an AD scan target')}
               >
-                {_('Matches use Active Directory scan targets you can see.')}
+                {_('Matches use Active Directory scan targets you can see.')}{' '}
+                {_('Open a branch to see filtered results inside it.')}
               </InfoTip>
             </Row>
             <Row align="center" gap="xxs" miw={0} wrap="nowrap">
@@ -608,7 +609,8 @@ export const DirectoryBrowser = ({
               <InfoTip ariaLabel={_('About disabled Active Directory objects')}>
                 {_(
                   'A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.',
-                )}
+                )}{' '}
+                {_('Open a branch to see filtered results inside it.')}
               </InfoTip>
             </Row>
             <Checkbox

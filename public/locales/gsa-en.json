@@ -1595,6 +1595,7 @@
   "Only selected result ({{- name}})": "Only selected result ({{- name}})",
   "Only show hosts that have results": "Only show hosts that have results",
   "Open": "Open",
+  "Open a branch to see filtered results inside it.": "Open a branch to see filtered results inside it.",
   "Open all details": "Open all details",
   "Open details": "Open details",
   "Open directory": "Open directory",
