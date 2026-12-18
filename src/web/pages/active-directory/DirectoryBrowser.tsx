@@ -477,6 +477,58 @@ export const DirectoryBrowser = ({
       }
     : undefined;
   const activeQuery = showUnmatched ? unmatchedQuery : overviewQuery;
+  const activeErrorMessage = showUnmatched
+    ? _('Could not load computers without an AD scan target.')
+    : _('Could not load Active Directory.');
+  const activeErrorDetails =
+    activeQuery?.error instanceof Error ? activeQuery.error.message : undefined;
+  const retryActiveQuery = () => void activeQuery?.refetch();
+  const isActiveQueryLoading =
+    !activeQuery?.isError && Boolean(activeQuery?.isFetching);
+  const selectUnmatchedComputer = (node: DirectoryComputer, checked: boolean) =>
+    selectUnmatchedComputers([node], checked);
+  const selectAllUnmatchedComputers = (checked: boolean) =>
+    selectUnmatchedComputers(unmatchedComputers.computers, checked);
+  const selectTreeNode = (
+    node: DirectoryNode,
+    checked: boolean,
+    path?: string[],
+  ) => void select(node, checked, path);
+  const retrySelection = () => {
+    if (selectionError)
+      void select(selectionError.node, true, selectionError.path);
+  };
+  const unmatchedComputerList = unmatchedListing && (
+    <UnmatchedComputerList
+      computers={unmatchedComputers.computers}
+      matchingUnavailable={unmatchedComputers.matchingUnavailable}
+      selectedIds={selectedComputerIds}
+      sourceId={sourceId}
+      truncated={unmatchedListing.truncated}
+      onSelect={selectUnmatchedComputer}
+      onSelectAll={selectAllUnmatchedComputers}
+    />
+  );
+  const directoryTree = !showUnmatched && overview && (
+    <DirectoryTree
+      key={listingVersion}
+      computerDetails={computerDetails}
+      computerPaths={computerPaths}
+      memberships={completeMemberships}
+      nodes={overview.roots}
+      redundantBranchSummaries={redundantBranchSummaries}
+      registerVisibleListing={registerVisibleListing}
+      selectedIds={selectedComputerIds}
+      selectedIncompleteMembers={selectedIncompleteMembers}
+      selectionPending={resolving}
+      selectionWarning={selectionWarning}
+      showContainers={showContainers}
+      showDisabled={showDisabled}
+      sourceId={sourceId}
+      onLoaded={onLoaded}
+      onSelect={selectTreeNode}
+    />
+  );
 
   return (
     <Column flex={1} gap="md" mih={0} miw={0}>
@@ -597,73 +649,28 @@ export const DirectoryBrowser = ({
           px="xxs"
           role="region"
         >
-          {activeQuery?.isError ? (
+          {activeQuery?.isError && (
             <ErrorPanel
               action={{
                 label: _('Retry'),
-                onClick: () => void activeQuery.refetch(),
+                onClick: retryActiveQuery,
                 isLoading: activeQuery.isFetching,
               }}
-              details={
-                activeQuery.error instanceof Error
-                  ? activeQuery.error.message
-                  : undefined
-              }
-              message={
-                showUnmatched
-                  ? _('Could not load computers without an AD scan target.')
-                  : _('Could not load Active Directory.')
-              }
-            />
-          ) : (
-            activeQuery?.isFetching && (
-              <Loading label={_('Loading Active Directory...')} />
-            )
-          )}
-          {unmatchedListing && (
-            <UnmatchedComputerList
-              computers={unmatchedComputers.computers}
-              matchingUnavailable={unmatchedComputers.matchingUnavailable}
-              selectedIds={selectedComputerIds}
-              sourceId={sourceId}
-              truncated={unmatchedListing.truncated}
-              onSelect={(node, checked) =>
-                selectUnmatchedComputers([node], checked)
-              }
-              onSelectAll={checked =>
-                selectUnmatchedComputers(unmatchedComputers.computers, checked)
-              }
+              details={activeErrorDetails}
+              message={activeErrorMessage}
             />
           )}
-          {!showUnmatched && overview && (
-            <DirectoryTree
-              key={listingVersion}
-              computerDetails={computerDetails}
-              computerPaths={computerPaths}
-              memberships={completeMemberships}
-              nodes={overview.roots}
-              redundantBranchSummaries={redundantBranchSummaries}
-              registerVisibleListing={registerVisibleListing}
-              selectedIds={selectedComputerIds}
-              selectedIncompleteMembers={selectedIncompleteMembers}
-              selectionPending={resolving}
-              selectionWarning={selectionWarning}
-              showContainers={showContainers}
-              showDisabled={showDisabled}
-              sourceId={sourceId}
-              onLoaded={onLoaded}
-              onSelect={(node, checked, path) =>
-                void select(node, checked, path)
-              }
-            />
+          {isActiveQueryLoading && (
+            <Loading label={_('Loading Active Directory...')} />
           )}
+          {unmatchedComputerList}
+          {directoryTree}
         </DirectoryScrollArea>
         {selectionError && !incompleteSelection && (
           <ErrorPanel
             action={{
               label: _('Retry selection'),
-              onClick: () =>
-                void select(selectionError.node, true, selectionError.path),
+              onClick: retrySelection,
               isLoading: resolving,
             }}
             details={selectionError.error?.message}
