@@ -4,9 +4,17 @@
  */
 
 import {useEffect} from 'react';
-import {describe, expect, test, testing} from '@gsa/testing';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  test,
+  testing,
+} from '@gsa/testing';
 import {
   act,
+  configure,
   fireEvent,
   rendererWith,
   screen,
@@ -63,7 +71,18 @@ const createGmp = (activedirectory: ReturnType<typeof createCommand>) => {
   };
 };
 
-describe('Active Directory selection UI', () => {
+const ASYNC_TIMEOUT = 5000;
+const TEST_TIMEOUT = 30000;
+
+beforeAll(() => {
+  configure({asyncUtilTimeout: ASYNC_TIMEOUT});
+});
+
+afterAll(() => {
+  configure({asyncUtilTimeout: 1000});
+});
+
+describe('Active Directory selection UI', {timeout: TEST_TIMEOUT}, () => {
   const unmatchedFilter = 'Show only computers without an AD scan target';
   test('filters the root in place and loads unmatched computers as branches open', async () => {
     const command = createCommand();

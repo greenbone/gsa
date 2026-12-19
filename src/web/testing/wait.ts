@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {act, waitFor} from '@testing-library/react';
+import {act, configure, waitFor} from '@testing-library/react';
 
-export {act, waitFor};
+export {act, configure, waitFor};
 
 export async function wait(ms: number = 0) {
   await act(

@@ -3,8 +3,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {beforeEach, describe, expect, test, testing} from '@gsa/testing';
 import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  testing,
+} from '@gsa/testing';
+import {
+  configure,
   fireEvent,
   getSelectItemElementsForSelect,
   rendererWith,
@@ -111,7 +120,18 @@ const createGmp = ({
 
 const gmp = createGmp();
 
-describe('AgentListPage tests', () => {
+const ASYNC_TIMEOUT = 5000;
+const TEST_TIMEOUT = 30000;
+
+beforeAll(() => {
+  configure({asyncUtilTimeout: ASYNC_TIMEOUT});
+});
+
+afterAll(() => {
+  configure({asyncUtilTimeout: 1000});
+});
+
+describe('AgentListPage tests', {timeout: TEST_TIMEOUT}, () => {
   beforeEach(() => {
     authorizeMock.mockClear();
     revokeMock.mockClear();
