@@ -73,6 +73,15 @@ const provider = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+const renderProviders = (policy: unknown, providers: unknown[]) => {
+  serve(policy, providers);
+  const {render} = rendererWith({gmp: createGmp()});
+  render(<AiProvidersPage />);
+};
+
+const findProvider = async (name: string) =>
+  within(await screen.findByRole('group', {name}));
+
 beforeEach(() => {
   fetchMock.mockReset();
   testing.stubGlobal('fetch', fetchMock);
@@ -88,7 +97,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
   const FREE = {free_models_only: true, presets: ['openrouter', 'unorouter']};
 
   test('each preset shows its saved status and next step', async () => {
-    serve(FREE, [
+    renderProviders(FREE, [
       provider({has_key: false, data_policy_ack: true}),
       provider({
         id: 'unorouter',
@@ -110,17 +119,12 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
       }),
     ]);
 
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
-
     expect(
       await screen.findByText('0 of 2 providers enabled'),
     ).toBeInTheDocument();
     expect(screen.getByText('1 with API key')).toBeInTheDocument();
 
-    const openRouter = within(
-      await screen.findByRole('group', {name: 'OpenRouter'}),
-    );
+    const openRouter = await findProvider('OpenRouter');
     expect(
       openRouter.getByText('Disabled, API key missing'),
     ).toBeInTheDocument();
@@ -130,9 +134,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
       ),
     ).toBeInTheDocument();
 
-    const unoRouter = within(
-      await screen.findByRole('group', {name: 'UnoRouter'}),
-    );
+    const unoRouter = await findProvider('UnoRouter');
     expect(unoRouter.getByText('Disabled, key configured')).toBeInTheDocument();
     expect(
       unoRouter.getByText('Enable this provider to use it.'),
@@ -140,7 +142,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
   });
 
   test('a ready preset has no next step and an enabled one without key warns', async () => {
-    serve(FREE, [
+    renderProviders(FREE, [
       provider({enabled: true, has_key: true, key_last4: 'abcd'}),
       provider({
         id: 'unorouter',
@@ -151,12 +153,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
       }),
     ]);
 
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
-
-    const openRouter = within(
-      await screen.findByRole('group', {name: 'OpenRouter'}),
-    );
+    const openRouter = await findProvider('OpenRouter');
     expect(openRouter.getByText('Ready to use')).toBeInTheDocument();
     expect(
       openRouter.queryByText(
@@ -167,9 +164,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
       openRouter.queryByText('Enable this provider to use it.'),
     ).toBeNull();
 
-    const unoRouter = within(
-      await screen.findByRole('group', {name: 'UnoRouter'}),
-    );
+    const unoRouter = await findProvider('UnoRouter');
     expect(unoRouter.getByText('Enabled, API key missing')).toBeInTheDocument();
     expect(
       unoRouter.getByText('Add an API key to use this provider.'),
@@ -180,7 +175,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
 describe('AiProvidersPage summary in pt-BR', () => {
   test('shows totals, per-provider status and next steps in Portuguese', async () => {
     await usePtBr();
-    serve(OPEN, [
+    renderProviders(OPEN, [
       provider({
         id: 'openrouter',
         name: 'OpenRouter',
@@ -205,9 +200,6 @@ describe('AiProvidersPage summary in pt-BR', () => {
       }),
     ]);
 
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
-
     expect(
       await screen.findByText('2 de 3 provedores habilitados'),
     ).toBeInTheDocument();
@@ -230,10 +222,7 @@ describe('AiProvidersPage summary in pt-BR', () => {
 
   test('warns in Portuguese when no provider has an API key', async () => {
     await usePtBr();
-    serve(OPEN, [provider()]);
-
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
+    renderProviders(OPEN, [provider()]);
 
     expect(
       await screen.findByText('0 de 1 provedores habilitados'),
@@ -254,10 +243,9 @@ describe('AiProvidersPage summary in pt-BR', () => {
 
   test('warns in Portuguese when a configured provider is disabled', async () => {
     await usePtBr();
-    serve(OPEN, [provider({enabled: false, has_key: true, key_last4: '1234'})]);
-
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
+    renderProviders(OPEN, [
+      provider({enabled: false, has_key: true, key_last4: '1234'}),
+    ]);
 
     expect(
       await screen.findByText('0 de 1 provedores habilitados'),
@@ -276,10 +264,7 @@ describe('AiProvidersPage summary in pt-BR', () => {
 
   test('shows the empty provider configuration with summary and guidance', async () => {
     await usePtBr();
-    serve(OPEN, []);
-
-    const {render} = rendererWith({gmp: createGmp()});
-    render(<AiProvidersPage />);
+    renderProviders(OPEN, []);
 
     expect(
       await screen.findByText('Nenhum provedor configurado.'),
