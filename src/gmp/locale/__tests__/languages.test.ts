@@ -4,12 +4,27 @@
  */
 
 import {describe, test, expect} from '@gsa/testing';
-import Languages, {getLanguageCodes} from 'gmp/locale/languages';
+import Languages, {
+  getCatalogLanguage,
+  getLanguageCodes,
+} from 'gmp/locale/languages';
 import {isString} from 'gmp/utils/identity';
 
 describe('Language tests', () => {
   test('should contain list of languages', () => {
-    expect(Object.keys(Languages).length).toEqual(7);
+    // Upstream languages plus Spanish and Brazilian Portuguese.
+    expect(Object.keys(Languages).length).toEqual(9);
+    expect(Object.keys(Languages).sort()).toEqual([
+      'de',
+      'en',
+      'es',
+      'it',
+      'ja',
+      'pt_BR',
+      'sv',
+      'zh_CN',
+      'zh_TW',
+    ]);
 
     let called = false;
 
@@ -24,11 +39,41 @@ describe('Language tests', () => {
   });
 });
 
+describe('getCatalogLanguage test', () => {
+  test.each([
+    ['pt-BR', 'pt_BR'],
+    ['pt', 'pt_BR'],
+    ['pt-PT', 'pt_BR'],
+    ['es-419', 'es'],
+    ['de-DE', 'de'],
+    ['zh-TW', 'zh_TW'],
+    ['zh-CN', 'zh_CN'],
+  ])('should map %s to %s', (tag, expected) => {
+    expect(getCatalogLanguage(tag)).toEqual(expected);
+  });
+
+  test('should return undefined when no catalog serves the tag', () => {
+    expect(getCatalogLanguage('ru')).toBeUndefined();
+    expect(getCatalogLanguage('')).toBeUndefined();
+  });
+});
+
 describe('getLanguageCodes test', () => {
   test('should return list of language codes', () => {
     const codes = getLanguageCodes();
 
-    expect(codes.length).toEqual(7);
+    expect(codes.length).toEqual(9);
+    expect([...codes].sort()).toEqual([
+      'de',
+      'en',
+      'es',
+      'it',
+      'ja',
+      'pt_BR',
+      'sv',
+      'zh_CN',
+      'zh_TW',
+    ]);
 
     let called = false;
 

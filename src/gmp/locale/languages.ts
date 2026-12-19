@@ -22,6 +22,8 @@ export const LANGUAGE_CODES = [
   'ja',
   'zh_CN',
   'zh_TW',
+  'es',
+  'pt_BR',
 ] as const;
 
 export const isLanguageCode = (value: string): value is LanguageCode =>
@@ -56,8 +58,31 @@ const Languages = {
     name: 'Swedish',
     native_name: 'Svenska',
   },
+  es: {
+    name: 'Spanish',
+    native_name: 'Español',
+  },
+  pt_BR: {
+    name: 'Brazilian Portuguese',
+    native_name: 'Português (Brasil)',
+  },
 } as const satisfies LanguagesType;
 
 export const getLanguageCodes = (): LanguageCode[] => [...LANGUAGE_CODES];
+
+/**
+ * the code of the catalog that serves a language tag of the
+ * browser, or undefined when no catalog does: a code of the list wins, then
+ * the code with the same base language.
+ */
+export const getCatalogLanguage = (tag: string): string | undefined => {
+  const wanted = tag.trim().replace(/-/g, '_').toLowerCase();
+  const base = wanted.split('_')[0];
+  const codes: string[] = getLanguageCodes();
+  return (
+    codes.find(code => code.toLowerCase() === wanted) ??
+    codes.find(code => code.split('_')[0].toLowerCase() === base)
+  );
+};
 
 export default Languages;

@@ -156,6 +156,37 @@ describe('LanguageDetector tests', () => {
     expect(languageUtils.isSupportedCode).toHaveBeenCalledWith('lorem');
   });
 
+  test('should match a browser tag with the catalog of its base language', () => {
+    const supported = [
+      'en',
+      'de',
+      'it',
+      'sv',
+      'ja',
+      'zh_CN',
+      'zh_TW',
+      'es',
+      'pt_BR',
+    ];
+    const storage = {};
+    const locale = testing.fn().mockReturnValue('pt-BR');
+    Object.defineProperty(storage, 'locale', {
+      get: locale,
+    });
+    const languageUtils = {
+      formatLanguageCode: testing.fn().mockImplementation(l => l),
+      isSupportedCode: testing
+        .fn()
+        .mockImplementation(c => supported.includes(c)),
+    };
+
+    const detector = new LanguageDetector();
+    detector.init({languageUtils}, {storage}, {fallbackLng: 'en'});
+
+    expect(detector.detect()).toEqual('pt_BR');
+    expect(locale).toHaveBeenCalled();
+  });
+
   test('should return fallback when navigator is not available', () => {
     const storage = {};
     const languageUtils = {

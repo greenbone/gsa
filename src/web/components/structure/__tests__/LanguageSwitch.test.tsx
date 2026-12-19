@@ -91,6 +91,8 @@ describe('LanguageSwitch', () => {
         '日本語',
         '简体中文',
         '繁體中文',
+        'Español',
+        'Português (Brasil)',
       ]);
     });
 
@@ -130,7 +132,7 @@ describe('LanguageSwitch', () => {
     });
   });
 
-  test.each(['ja', 'zh_CN', 'zh_TW', 'it', 'sv'])(
+  test.each(['ja', 'zh_CN', 'zh_TW', 'it', 'sv', 'es', 'pt_BR'])(
     'should show the selected %s language flag',
     language => {
       const {render} = rendererWith({
