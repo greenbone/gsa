@@ -354,7 +354,7 @@ const providerStatus = (_: TranslateFunc, p: Provider) => {
       color: 'red',
       hintColor: 'red',
       label: _('Enabled, API key missing'),
-      hint: _('Add an API key and enable this provider to use it.'),
+      hint: _('Add an API key to use this provider.'),
     };
   }
   if (p.has_key) {

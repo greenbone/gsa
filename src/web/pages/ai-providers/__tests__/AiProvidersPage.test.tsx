@@ -172,7 +172,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
     );
     expect(unoRouter.getByText('Enabled, API key missing')).toBeInTheDocument();
     expect(
-      unoRouter.getByText('Add an API key and enable this provider to use it.'),
+      unoRouter.getByText('Add an API key to use this provider.'),
     ).toBeInTheDocument();
   });
 });
@@ -220,9 +220,7 @@ describe('AiProvidersPage summary in pt-BR', () => {
       screen.getByText('Desabilitado, chave configurada'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        'Adicione uma chave de API e habilite este provedor para usá-lo.',
-      ),
+      screen.getByText('Adicione uma chave de API para usar este provedor.'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Habilite este provedor para usá-lo.'),
@@ -243,6 +241,11 @@ describe('AiProvidersPage summary in pt-BR', () => {
     expect(screen.getByText('0 com chave de API')).toBeInTheDocument();
     expect(
       screen.getByText('Desabilitado, chave de API ausente'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Adicione uma chave de API e habilite este provedor para usá-lo.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(
       'Nenhum provedor tem uma chave de API configurada. Adicione uma chave e habilite um provedor para que a Central de Comandos possa gerar planos de remediação.',
