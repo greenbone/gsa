@@ -5,7 +5,7 @@ Guia para manter a branch `rebase/suricatoos-main` do fork
 (`upstream`). A fonte de verdade é `upstream/main`.
 
 Trabalhar na worktree de desenvolvimento (WSL: `/root/gsa-rb`), nunca no
-checkout de produção. Não fazer merge nem deploy sem pedido explícito.
+checkout de produção.
 
 ## Rebase sobre upstream/main
 
@@ -70,9 +70,8 @@ checkout de produção. Não fazer merge nem deploy sem pedido explícito.
    ```
 
    O `lint`, `type-check` e `build` têm de terminar com código 0. A suite
-   completa não pode ter falhas; a última baseline conhecida tinha 1081
-   ficheiros, 10069 testes passaram e 38 ignorados. Confirmar também que
-   não voltaram exclusões específicas de lint para esconder erros.
+   completa não pode ter falhas. Confirmar também que não voltaram
+   exclusões específicas de lint para esconder erros.
 
 8. Publicar apenas a branch de rebase no fork, sem push para o upstream:
 
@@ -103,7 +102,8 @@ checkout de produção. Não fazer merge nem deploy sem pedido explícito.
   branco (`>= 4.5:1`); o acento como texto é `--sur-accent-text`.
 - Fontes Inter, Space Grotesk e JetBrains Mono vêm do bundle
   `@fontsource`, sem CDN. Preservar `public/licenses/fonts-OFL-1.1.txt`.
-- Logo de topo em `GreenboneApplianceLogo.tsx` com
+- Logo de topo em
+  `src/web/components/icon/GreenboneApplianceLogo.tsx` com
   `size={['170px', '40px']}`. O logotipo e os textos de login são
   Suricatoos. O `index.html` carrega `/suricatoos-theme.css`.
 
@@ -115,10 +115,10 @@ checkout de produção. Não fazer merge nem deploy sem pedido explícito.
   overlays dos de baixo ficam transparentes.
 - Só o diálogo de cima fecha com Esc e prende o foco; ao fechar, o foco
   volta ao botão que abriu a pilha.
-- Cabeçalho fixo no topo, título sem arrastar, conteúdo sem redimensionar
-  (`resize: none`), largura padrão `var(--modal-size-xl)`.
-- `SaveDialog.tsx` não define largura própria (`40vw`); herda a largura do
-  `Dialog`.
+- Cabeçalho fixo no topo (`centered={false}`), título sem arrastar e
+  largura padrão `var(--modal-size-xl)`.
+- `src/web/components/dialog/SaveDialog.tsx` não define largura própria
+  (`40vw`); herda a largura do `Dialog`.
 
 ### Dashboard e gráficos
 
@@ -126,15 +126,17 @@ checkout de produção. Não fazer merge nem deploy sem pedido explícito.
   `src/web/components/dashboard/display/DisplayContainer.tsx` (raio 16px,
   sombra, `--sur-surface`/`--sur-text`, título em Space Grotesk). Não
   reaplicar estilos ao antigo `Display.tsx` removido/renomeado.
-- `DonutChart.tsx` e `Arc2d.tsx`: `innerRadius = 0.7` e
+- `src/web/components/chart/DonutChart.tsx` e
+  `src/web/components/chart/donut/Arc2d.tsx`: `innerRadius = 0.7` e
   `padAngle = 0.035`; cores de severidade iguais às de `Theme` e
   `--sur-sev-*`.
-- `CveCreatedDisplay.tsx`: `yLine` com `Theme.green` e `y2Line` com
-  `Theme.lightGreen`.
-- `VulnerabilitiesListPage.tsx`: filtro de fallback
-  `min_qod=1 sort-reverse=severity first=1`.
-- `DataDisplayIcons.tsx`: sem botão de exportação CSV; manter os ícones
-  SVG/filtro/legenda com `aria-label` e `title`.
+- `src/web/pages/cves/dashboard/CveCreatedDisplay.tsx`: `yLine` com
+  `Theme.green` e `y2Line` com `Theme.lightGreen`.
+- `src/web/pages/vulnerabilities/VulnerabilitiesListPage.tsx`: filtro de
+  fallback `min_qod=1 sort-reverse=severity first=1`.
+- `src/web/components/dashboard/display/DataDisplayIcons.tsx`: sem botão de
+  exportação CSV; manter os ícones SVG/filtro/legenda com `aria-label` e
+  `title`.
 
 ### Idiomas e agente
 
