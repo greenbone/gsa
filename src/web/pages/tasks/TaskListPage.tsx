@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {useEffect, useRef} from 'react';
+import {useLocation} from 'react-router';
 import Filter, {TASKS_FILTER_FILTER} from 'gmp/models/filter';
 import type Task from 'gmp/models/task';
 import DashboardControls from 'web/components/dashboard/Controls';
@@ -16,6 +18,7 @@ import EntitiesPage from 'web/entities/EntitiesPage';
 import withEntitiesContainer, {
   type WithEntitiesContainerComponentProps,
 } from 'web/entities/withEntitiesContainer';
+import useCapabilities from 'web/hooks/useCapabilities';
 import useTranslation from 'web/hooks/useTranslation';
 import TaskDashboard, {TASK_DASHBOARD_ID} from 'web/pages/tasks/dashboard';
 import TaskToolBarIcons from 'web/pages/tasks/icons/TaskListPageToolBarIcons';
@@ -47,6 +50,24 @@ interface TaskEntitiesPageProps {
   onTaskStopClick?: (task: Task) => void;
   onTaskWizardClick?: () => void;
 }
+
+const AutoOpenNewTask = ({create}: {create: () => void}) => {
+  const location = useLocation();
+  const capabilities = useCapabilities();
+  const mayCreate = capabilities.mayCreate('task');
+  const opened = useRef(false);
+  useEffect(() => {
+    if (
+      !opened.current &&
+      mayCreate &&
+      new URLSearchParams(location.search).get('new') === '1'
+    ) {
+      opened.current = true;
+      create();
+    }
+  }, [create, location.search, mayCreate]);
+  return null;
+};
 
 const TaskListPage = ({
   filter,
@@ -100,6 +121,7 @@ const TaskListPage = ({
       }) => (
         <>
           <PageTitle title={_('Tasks')} />
+          <AutoOpenNewTask create={create} />
           <EntitiesPage<Task, TaskEntitiesPageProps>
             {...props}
             dashboard={() => (
