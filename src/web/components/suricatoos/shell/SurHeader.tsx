@@ -5,12 +5,13 @@
 
 import {Group} from '@mantine/core';
 import {Link} from 'react-router';
+import getLogo from 'web/components/structure/GetLogo';
+import LanguageSwitch from 'web/components/structure/LanguageSwitch';
+import CommandCenterLink from 'web/components/suricatoos/CommandCenterLink';
 import {type NavItem} from 'web/components/suricatoos/navigation/buildNav';
 import SurSessionTimer from 'web/components/suricatoos/shell/SurSessionTimer';
 import SurThemeSwitch from 'web/components/suricatoos/shell/SurThemeSwitch';
 import SurUserMenu from 'web/components/suricatoos/shell/SurUserMenu';
-import getLogo from 'web/components/structure/GetLogo';
-import LanguageSwitch from 'web/components/structure/LanguageSwitch';
 import useGmp from 'web/hooks/useGmp';
 import {type ApplianceLogo} from 'web/utils/appliance-data';
 import {productName} from 'web/utils/suricatoosProduct';
@@ -28,11 +29,18 @@ const SurHeader = ({userItems}: {userItems: NavItem[]}) => {
   const logo = getLogo(gmp?.settings?.vendorLabel as ApplianceLogo);
   return (
     <Group h="100%" justify="space-between" px="md" wrap="nowrap">
-      <Link data-sur-brand="" to="/dashboards">
-        <span aria-label={product} role="img" style={{display: 'inline-flex'}}>
-          {logo}
-        </span>
-      </Link>
+      <Group gap="lg" wrap="nowrap">
+        <Link data-sur-brand="" to="/dashboards">
+          <span
+            aria-label={product}
+            role="img"
+            style={{display: 'inline-flex'}}
+          >
+            {logo}
+          </span>
+        </Link>
+        <CommandCenterLink />
+      </Group>
       <Group gap="xs" wrap="nowrap">
         <LanguageSwitch />
         <SurThemeSwitch />

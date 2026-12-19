@@ -29,6 +29,7 @@ import PageTitle from 'web/components/layout/PageTitle';
 import Loading from 'web/components/loading/Loading';
 import SubscriptionProvider from 'web/components/provider/SubscriptionProvider';
 import Section from 'web/components/section/Section';
+import QuickActionsBar from 'web/components/suricatoos/QuickActionsBar';
 import Tab from 'web/components/tab/Tab';
 import TabLayout from 'web/components/tab/TabLayout';
 import TabList from 'web/components/tab/TabList';
@@ -346,6 +347,7 @@ const StartPage = () => {
   return (
     <>
       <PageTitle title={_('Dashboards')} />
+      <QuickActionsBar />
       <span>
         {' '}
         {/* span prevents Toolbar from growing */}

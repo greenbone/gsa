@@ -6,13 +6,13 @@
 /// <reference types="node" />
 
 import {afterEach, describe, expect, test, testing} from '@gsa/testing';
+import {rendererWith, screen, waitFor} from 'web/testing';
+import i18next from 'i18next';
 import fs from 'node:fs';
 import path from 'node:path';
-import i18next from 'i18next';
 import date from 'gmp/models/date';
 import {createSession} from 'gmp/testing';
 import SurHeader from 'web/components/suricatoos/shell/SurHeader';
-import {rendererWith, screen, waitFor} from 'web/testing';
 
 const createGmp = (settings: Record<string, unknown> = {}) => ({
   settings,
@@ -55,6 +55,15 @@ describe('SurHeader', () => {
 
   test('the controls have names of their own', () => {
     renderHeader({vendorTitle: 'Suricatoos'});
+    const commandCenter = screen.getByRole('link', {
+      name: 'Central de Comandos',
+    });
+    expect(commandCenter).toHaveAttribute(
+      'href',
+      'https://reports.suricatoos.com/frota',
+    );
+    expect(commandCenter).toHaveAttribute('target', '_blank');
+    expect(commandCenter).toHaveAttribute('rel', 'noopener noreferrer');
     expect(
       screen.getByRole('button', {name: 'Select language'}),
     ).toBeInTheDocument();
@@ -94,10 +103,11 @@ describe('SurHeader', () => {
     }
   });
 
-  test('the order of tabulation is the logo, the language, the scheme, the clock and the menu of the user', async () => {
+  test('the order of tabulation is the logo, the Command Center, the language, the scheme, the clock and the menu of the user', async () => {
     const {userEvent} = renderHeader({vendorTitle: 'Suricatoos'});
     const order = [
       screen.getByRole('link', {name: 'Suricatoos'}),
+      screen.getByRole('link', {name: 'Central de Comandos'}),
       screen.getByRole('button', {name: 'Select language'}),
       screen.getByRole('button', {name: 'Switch color theme'}),
       screen.getByRole('button', {name: 'Renew session timeout'}),
