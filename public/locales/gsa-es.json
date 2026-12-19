@@ -16,7 +16,6 @@
   "Free models only": "Solo modelos gratuitos",
   "Only the free models of OpenRouter and UnoRouter are available (zero cost). Paste the API key of each provider and confirm the acknowledgement to enable it.": "Solo están disponibles los modelos gratuitos de OpenRouter y UnoRouter (costo cero). Pegue la clave de API de cada proveedor y marque la aceptación para habilitarlo.",
   "LLM providers used to draft remediation plans. Keys are stored encrypted and never shown.": "Proveedores de LLM usados para redactar planes de remediación. Las claves se guardan cifradas y nunca se muestran.",
-  "No key": "Sin clave",
   "API key": "Clave de API",
   "A key is saved (•••• {{- last4}}). Paste a new one only to replace it.": "Hay una clave guardada (•••• {{- last4}}). Pegue otra solo para reemplazarla.",
   "Paste the provider API key.": "Pegue la clave de API del proveedor.",
