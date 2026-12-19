@@ -41,7 +41,7 @@ describe('QuickActionsBar', () => {
     expect(screen.getByRole('link', {name: 'Reports'})).toBeInTheDocument();
   });
 
-  test('hides Reports without report permission and shows no empty bar', () => {
+  test('hides Reports without report permission and keeps New scan', () => {
     renderBar('create_task', 'get_tasks');
 
     expect(screen.getByRole('link', {name: 'New scan'})).toBeInTheDocument();
