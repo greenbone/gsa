@@ -177,4 +177,23 @@ describe('AiProvidersPage summary in pt-BR', () => {
       'Nenhum provedor de IA está habilitado. Habilite um provedor configurado para que a Central de Comandos possa gerar planos de remediação.',
     );
   });
+
+  test('shows the empty provider configuration with summary and guidance', async () => {
+    await usePtBr();
+    serve(OPEN, []);
+
+    const {render} = rendererWith({gmp: createGmp()});
+    render(<AiProvidersPage />);
+
+    expect(
+      await screen.findByText('Nenhum provedor configurado.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('0 de 0 provedores habilitados'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('0 com chave de API')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'Nenhum provedor tem uma chave de API configurada. Adicione uma chave e habilite um provedor para que a Central de Comandos possa gerar planos de remediação.',
+    );
+  });
 });
