@@ -12,8 +12,6 @@
   "Session expired. Sign in again to manage AI providers.": "Sesión expirada. Inicie sesión de nuevo para gestionar los proveedores de IA.",
   "No permission to manage AI providers.": "Sin permiso para gestionar proveedores de IA.",
   "Could not reach the server.": "No se pudo contactar el servidor.",
-  "enabled": "habilitado",
-  "disabled": "deshabilitado",
   "no key": "sin clave",
   "Free models only": "Solo modelos gratuitos",
   "Only the free models of OpenRouter and UnoRouter are available (zero cost). Paste the API key of each provider and confirm the acknowledgement to enable it.": "Solo están disponibles los modelos gratuitos de OpenRouter y UnoRouter (costo cero). Pegue la clave de API de cada proveedor y marque la aceptación para habilitarlo.",
@@ -2512,5 +2510,18 @@
   "Others": "Otros",
   "Asset management": "Gestión de activos",
   "Switch color theme": "Cambiar el esquema de colores",
-  "The filter hid all items.": "El filtro ocultó todos los elementos."
+  "The filter hid all items.": "El filtro ocultó todos los elementos.",
+  "Central de Comandos": "Central de Comandos",
+  "{{enabled}} of {{total}} providers enabled": "{{enabled}} de {{total}} proveedores habilitados",
+  "{{count}} with API key": "{{count}} con clave de API",
+  "Quick actions": "Acciones rápidas",
+  "New scan": "Nuevo escaneo",
+  "Ready to use": "Listo para usar",
+  "Enabled, API key missing": "Habilitado, falta la clave de API",
+  "Disabled, key configured": "Deshabilitado, clave configurada",
+  "Disabled, API key missing": "Deshabilitado, falta la clave de API",
+  "Add an API key and enable this provider to use it.": "Agregue una clave de API y habilite este proveedor para usarlo.",
+  "Enable this provider to use it.": "Habilite este proveedor para usarlo.",
+  "No provider has an API key configured. Add a key and enable a provider so the Command Center can draft remediation plans.": "Ningún proveedor tiene una clave de API configurada. Agregue una clave y habilite un proveedor para que la Central de Comandos pueda redactar planes de remediación.",
+  "No AI provider is enabled. Enable a configured provider so the Command Center can draft remediation plans.": "Ningún proveedor de IA está habilitado. Habilite un proveedor configurado para que la Central de Comandos pueda redactar planes de remediación."
 }
