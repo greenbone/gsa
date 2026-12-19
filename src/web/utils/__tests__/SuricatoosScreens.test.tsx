@@ -23,28 +23,28 @@ import {
   testing,
 } from '@gsa/testing';
 import {notifications} from '@mantine/notifications';
+import {rendererWith, screen, wait, waitFor, within} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
-import {rendererWith, screen, wait, waitFor, within} from 'web/testing';
 import {createSession} from 'gmp/testing';
 import {DEFAULT_SEVERITY_RATING} from 'gmp/utils/severity';
 import ErrorContainer from 'web/components/error/ErrorContainer';
 import ErrorPanel from 'web/components/error/ErrorPanel';
 import FeedSyncNotification from 'web/components/notification/FeedSyncNotification/FeedSyncNotification';
 import InfoPanel from 'web/components/panel/InfoPanel';
-import {setError} from 'web/store/feedStatus/actions';
-import {
-  cssRules,
-  selectorItems,
-  specificity,
-  winningValue,
-} from 'web/testing/suricatoosCss';
 import AiProvidersPage from 'web/pages/ai-providers/AiProvidersPage';
 import DownloadsPage from 'web/pages/downloads/DownloadsPage';
 import EndpointAgentsPage from 'web/pages/endpoint-agents/EndpointAgentsPage';
 import FeedUpdateSection from 'web/pages/extras/FeedUpdateSection';
 import LoginForm from 'web/pages/login/LoginForm';
 import LoginPage from 'web/pages/login/LoginPage';
+import {setError} from 'web/store/feedStatus/actions';
+import {
+  cssRules,
+  selectorItems,
+  specificity,
+  winningValue,
+} from 'web/testing/suricatoos-css';
 
 type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>;
 
@@ -871,10 +871,9 @@ describe('the information panel', () => {
   test('an error panel carries the value aviso', () => {
     const {render} = rendererWith({});
     render(<InfoPanel isWarning heading="Heading" />);
-    expect(screen.getByTestId('infopanel-heading').parentElement).toHaveAttribute(
-      'data-sur-painel-info',
-      'aviso',
-    );
+    expect(
+      screen.getByTestId('infopanel-heading').parentElement,
+    ).toHaveAttribute('data-sur-painel-info', 'aviso');
   });
 
   test('the mark of the panel wins over the props of the caller', () => {
@@ -916,9 +915,7 @@ describe('the information panel', () => {
     const {heading, panel, close} = await renderErrorNotice();
     inDarkScheme(() => {
       expect(cascade(panel, 'border-color')).toBe('var(--sur-danger-border)');
-      expect(cascade(heading, 'background-color')).toBe(
-        'var(--sur-danger-bg)',
-      );
+      expect(cascade(heading, 'background-color')).toBe('var(--sur-danger-bg)');
       expect(cascade(close, 'color')).toBe('var(--sur-text-dim)');
       expect(cascade(close, 'background')).toBe('transparent');
       // under the mouse, the rule of the section 7 gives the accent and its fill
@@ -946,9 +943,10 @@ describe('the information panel', () => {
     expect(rules.length).toBeGreaterThan(0);
     for (const rule of rules) {
       for (const item of selectorItems(rule.selector)) {
-        expect(item.startsWith("[data-mantine-color-scheme='dark'] "), item).toBe(
-          true,
-        );
+        expect(
+          item.startsWith("[data-mantine-color-scheme='dark'] "),
+          item,
+        ).toBe(true);
         expect(greater(specificity(item), [0, 1, 0]), item).toBe(true);
       }
     }

@@ -13,8 +13,18 @@
 /// <reference types="node" />
 
 import {useState} from 'react';
-import {TimePicker} from '@greenbone/ui-lib';
 import {describe, expect, test, testing} from '@gsa/testing';
+import {
+  act,
+  changeInputValue,
+  fireEvent,
+  openSelectElement,
+  rendererWith,
+  screen,
+  wait,
+  waitFor,
+} from 'web/testing';
+import {TimePicker} from '@greenbone/ui-lib';
 import i18next from 'i18next';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,26 +40,29 @@ import Select from 'web/components/form/Select';
 import {EditIcon} from 'web/components/icon';
 import IconMenu from 'web/components/menu/IconMenu';
 import MenuEntry from 'web/components/menu/MenuEntry';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import ScheduleComponent from 'web/pages/schedules/ScheduleComponent';
 import TargetComponent from 'web/pages/targets/TargetComponent';
-import {
-  act,
-  changeInputValue,
-  fireEvent,
-  openSelectElement,
-  rendererWith,
-  screen,
-  wait,
-  waitFor,
-} from 'web/testing';
 import {
   cssRules,
   selectorItems,
   specificity,
   stronger,
   winningValue,
-} from 'web/testing/suricatoosCss';
+} from 'web/testing/suricatoos-css';
+
+type TestUserEvent = ReturnType<
+  ReturnType<typeof rendererWith>['render']
+>['userEvent'];
+
+interface MenuPageProps {
+  delay?: number;
+  fail?: boolean;
+  inToolbar?: boolean;
+  label?: string;
+  onNew?: () => void;
+  onOther?: (value: string, name?: string) => void;
+}
 
 const renderDialog = (width?: string) => {
   const {render} = rendererWith({});
@@ -890,19 +903,6 @@ describe('the Esc with the calendar open', () => {
   });
 });
 
-type TestUserEvent = ReturnType<
-  ReturnType<typeof rendererWith>['render']
->['userEvent'];
-
-interface MenuPageProps {
-  delay?: number;
-  fail?: boolean;
-  inToolbar?: boolean;
-  label?: string;
-  onNew?: () => void;
-  onOther?: (value: string, name?: string) => void;
-}
-
 // A page with a field outside the menu and a menu with an icon of two entries:
 // "New Task" opens a dialog (at once, after a delay, or never, as a request
 // that fails), and "Other" opens nothing, as the periods of the performance
@@ -949,7 +949,9 @@ const MenuPage = ({
       <input aria-label="Filter" />
       {period && <span>Period: {period}</span>}
       {inToolbar ? (
-        <SurToolbarContext.Provider value={true}>{menu}</SurToolbarContext.Provider>
+        <SurToolbarContext.Provider value={true}>
+          {menu}
+        </SurToolbarContext.Provider>
       ) : (
         menu
       )}
@@ -981,8 +983,7 @@ describe('the menus with an icon', () => {
   const menuButton = () => screen.getByTitle('Task Menu');
   // Mantine draws the list of the menu in an animation frame: the tests wait
   // for its items, and not for a turn of the clock
-  const itemsOfTheMenu = () =>
-    screen.findAllByRole('menuitem', {hidden: true});
+  const itemsOfTheMenu = () => screen.findAllByRole('menuitem', {hidden: true});
   const openByKeyboard = async (userEvent: TestUserEvent) => {
     menuButton().focus();
     await userEvent.keyboard('{Enter}');

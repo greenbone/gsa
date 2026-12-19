@@ -23,7 +23,7 @@ import {
 } from 'gmp/locale/lang';
 import {getCatalogLanguage} from 'gmp/locale/languages';
 import date from 'gmp/models/date';
-import {formatApiDate, formatApiRelativeTime} from 'web/utils/suricatoosDate';
+import {formatApiDate, formatApiRelativeTime} from 'web/utils/suricatoos-date';
 import {formattedUserSettingDateTimeWithTimeZone} from 'web/utils/user-setting-time-date-formatters';
 
 interface DetectInput {

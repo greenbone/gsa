@@ -10,6 +10,7 @@
 // the empty list, and the expanded row and the footer in the dark scheme.
 
 import {describe, expect, test} from '@gsa/testing';
+import {rendererWith, screen, within} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
 import CollectionCounts from 'gmp/collection/collection-counts';
@@ -26,12 +27,11 @@ import TableFooter from 'web/components/table/TableFooter';
 import TableRow from 'web/components/table/TableRow';
 import withRowDetails from 'web/entities/withRowDetails';
 import RoleTable from 'web/pages/roles/RoleTable';
-import {rendererWith, screen, within} from 'web/testing';
 import {
   cssRules,
   selectorItems,
   winningValue,
-} from 'web/testing/suricatoosCss';
+} from 'web/testing/suricatoos-css';
 
 const theme = cssRules(
   fs.readFileSync(
@@ -474,9 +474,10 @@ describe('the footer of the lists', () => {
     expect(rules).toHaveLength(2);
     for (const rule of rules) {
       for (const item of selectorItems(rule.selector)) {
-        expect(item.startsWith("[data-mantine-color-scheme='dark'] "), item).toBe(
-          true,
-        );
+        expect(
+          item.startsWith("[data-mantine-color-scheme='dark'] "),
+          item,
+        ).toBe(true);
       }
       for (const declaration of rule.declarations) {
         expect(declaration.value, declaration.prop).not.toMatch(/!important/i);

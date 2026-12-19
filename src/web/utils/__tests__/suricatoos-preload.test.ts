@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   handlePreloadError,
   registerPreloadReload,
-} from 'web/utils/suricatoosPreload';
+} from 'web/utils/suricatoos-preload';
 
 const MARK = 'sur-preload-reload';
 const failure = () => new Event('vite:preloadError', {cancelable: true});
@@ -103,7 +103,7 @@ describe('the App.tsx', () => {
       .readFileSync(path.join(process.cwd(), 'src/web/App.tsx'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '');
     expect(source).toMatch(
-      /^import \{registerPreloadReload\} from 'web\/utils\/suricatoosPreload';$/m,
+      /^import \{registerPreloadReload\} from 'web\/utils\/suricatoos-preload';$/m,
     );
     expect(source).toMatch(/^registerPreloadReload\(window\);$/m);
   });

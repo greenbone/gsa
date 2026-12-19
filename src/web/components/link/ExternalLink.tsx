@@ -8,7 +8,7 @@ import ConfirmationDialog from 'web/components/dialog/ConfirmationDialog';
 import {withTextOnly} from 'web/components/link/Link';
 import GmpContext from 'web/components/provider/GmpProvider';
 import useTranslation from 'web/hooks/useTranslation';
-import {productName} from 'web/utils/suricatoosProduct';
+import {productName} from 'web/utils/suricatoos-product';
 
 interface ExternalLinkProps extends Omit<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,

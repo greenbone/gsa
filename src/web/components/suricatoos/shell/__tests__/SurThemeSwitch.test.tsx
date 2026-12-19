@@ -4,8 +4,8 @@
  */
 
 import {describe, expect, test} from '@gsa/testing';
-import SurThemeSwitch from 'web/components/suricatoos/shell/SurThemeSwitch';
 import {fireEvent, rendererWith, screen} from 'web/testing';
+import SurThemeSwitch from 'web/components/suricatoos/shell/SurThemeSwitch';
 
 describe('SurThemeSwitch', () => {
   test('a click switches the color scheme, and the button keeps its name', () => {

@@ -4,10 +4,10 @@
  */
 
 import {describe, expect, test, testing} from '@gsa/testing';
+import {fireEvent, rendererWith, screen, wait} from 'web/testing';
 import {_l} from 'gmp/locale/lang';
 import {createSession} from 'gmp/testing';
 import SurUserMenu from 'web/components/suricatoos/shell/SurUserMenu';
-import {fireEvent, rendererWith, screen, wait} from 'web/testing';
 
 // jsdom has no layout, so Mantine keeps the dropdown display:none: the items are
 // queried with {hidden: true}, as in LanguageSwitch.test.tsx.

@@ -9,7 +9,7 @@ import {Modal} from '@greenbone/ui-lib';
 import styled from 'styled-components';
 import {isDefined, isFunction} from 'gmp/utils/identity';
 import useIsTopDialog from 'web/components/suricatoos/dialog/useIsTopDialog';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import useTranslation from 'web/hooks/useTranslation';
 
 interface StyledModalProps {

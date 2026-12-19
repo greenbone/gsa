@@ -181,7 +181,8 @@ const loggedInRoutes = [
       {
         path: 'downloads',
         lazy: async () => ({
-          Component: (await import('web/pages/downloads/DownloadsPage')).default,
+          Component: (await import('web/pages/downloads/DownloadsPage'))
+            .default,
         }),
       },
       // Suricatoos: AI provider configuration (native SPA page, session-gated).

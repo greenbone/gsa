@@ -6,7 +6,7 @@
 import React, {useContext, useRef} from 'react';
 import {Menu, Button} from '@mantine/core';
 import {isDefined} from 'gmp/utils/identity';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 
 interface IconMenuProps {
   children: React.ReactNode | React.ReactNode[];

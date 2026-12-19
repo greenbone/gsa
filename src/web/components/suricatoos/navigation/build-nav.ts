@@ -13,7 +13,7 @@ import {
   type NavIcon,
   OTHERS_GROUP,
   USER_MENU_ROUTES,
-} from 'web/components/suricatoos/navigation/navMap';
+} from 'web/components/suricatoos/navigation/nav-map';
 
 export interface NavItem {
   to: string;

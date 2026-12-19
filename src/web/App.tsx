@@ -20,10 +20,10 @@ import LanguageProvider from 'web/components/provider/LanguageProvider';
 import Routes from 'web/Routes';
 import configureStore from 'web/store';
 import {clearStore} from 'web/store/actions';
-import {registerPreloadReload} from 'web/utils/suricatoosPreload';
+import {registerPreloadReload} from 'web/utils/suricatoos-preload';
 
 // Suricatoos: after a deploy, a tab that asks for JavaScript of the version
-// before reloads once (web/utils/suricatoosPreload.ts)
+// before reloads once (web/utils/suricatoos-preload.ts)
 registerPreloadReload(window);
 
 void initLocale();

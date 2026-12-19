@@ -14,23 +14,23 @@
 import {afterEach, beforeEach, describe, expect, test} from '@gsa/testing';
 import fs from 'node:fs';
 import path from 'node:path';
-import {cssRules, winningValue} from 'web/testing/suricatoosCss';
-import {PILL_COLORS, SurColors} from 'web/utils/suricatoosColors';
+import {cssRules, winningValue} from 'web/testing/suricatoos-css';
+import {PILL_COLORS, SurColors} from 'web/utils/suricatoos-colors';
 
 type Scheme = 'light' | 'dark';
 type Rgba = [number, number, number, number];
-
-const theme = fs.readFileSync(
-  path.join(process.cwd(), 'public/suricatoos-theme.css'),
-  'utf8',
-);
-const rules = cssRules(theme);
 
 interface Declared {
   value: string;
   important: boolean;
   order: number;
 }
+
+const theme = fs.readFileSync(
+  path.join(process.cwd(), 'public/suricatoos-theme.css'),
+  'utf8',
+);
+const rules = cssRules(theme);
 
 // The custom properties a color scheme sees: those of :root and of the block of
 // the scheme. Of two declarations of the same property the !important one wins,

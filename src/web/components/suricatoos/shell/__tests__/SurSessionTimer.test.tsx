@@ -11,10 +11,10 @@ import {
   test,
   testing,
 } from '@gsa/testing';
+import {fireEvent, rendererWith, screen} from 'web/testing';
 import date from 'gmp/models/date';
 import {createSession} from 'gmp/testing';
 import SurSessionTimer from 'web/components/suricatoos/shell/SurSessionTimer';
-import {fireEvent, rendererWith, screen} from 'web/testing';
 
 const NOW = date('2024-01-01T12:00:00Z');
 

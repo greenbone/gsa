@@ -10,17 +10,17 @@
 /// <reference types="node" />
 
 import {describe, expect, test, testing} from '@gsa/testing';
+import {Anchor, Menu} from '@mantine/core';
+import {fireEvent, rendererWith, screen, wait} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
-import {Anchor, Menu} from '@mantine/core';
 import Dialog from 'web/components/dialog/Dialog';
 import ManualIcon from 'web/components/icon/ManualIcon';
 import ExternalLink from 'web/components/link/ExternalLink';
 import ManualLink from 'web/components/link/ManualLink';
 import FeedSyncNotification from 'web/components/notification/FeedSyncNotification/FeedSyncNotification';
 import {setSyncStatus} from 'web/store/feedStatus/actions';
-import {fireEvent, rendererWith, screen, wait} from 'web/testing';
-import {cssRules} from 'web/testing/suricatoosCss';
+import {cssRules} from 'web/testing/suricatoos-css';
 
 const WITHOUT_THE_END =
   'Please wait while the feed is syncing. Scans are not available during this time.';

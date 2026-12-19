@@ -13,6 +13,7 @@
 
 import {type ComponentType} from 'react';
 import {describe, expect, test, testing} from '@gsa/testing';
+import {rendererWith, screen, wait} from 'web/testing';
 import i18next from 'i18next';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +21,7 @@ import Features from 'gmp/capabilities/features';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import Filter from 'gmp/models/filter';
 import {createSession} from 'gmp/testing';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
 import AgentGroupsListPageToolBarIcons from 'web/pages/agent-groups/AgentGroupsListPageToolBarIcons';
 import {ToolBarIcons as AlertsToolBarIcons} from 'web/pages/alerts/ListPage';
@@ -47,7 +48,6 @@ import {UsersListPageToolBarIcons} from 'web/pages/users/UsersListPage';
 import WebApplicationTargetsListPage from 'web/pages/web-application-targets/WebApplicationTargetsListPage';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
-import {rendererWith, screen, wait} from 'web/testing';
 
 type AnyComponent = ComponentType<Record<string, unknown>>;
 

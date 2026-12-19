@@ -7,7 +7,7 @@ import React, {useContext, useLayoutEffect, useRef, useState} from 'react';
 import {ActionIcon, type ActionIconProps, Button} from '@mantine/core';
 import {type LucideIcon} from 'lucide-react';
 import {isDefined} from 'gmp/utils/identity';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import useIconSize, {type IconSizeType} from 'web/hooks/useIconSize';
 import useTranslation from 'web/hooks/useTranslation';
 import Theme from 'web/utils/theme';

@@ -7,7 +7,7 @@ import {useCallback} from 'react';
 import {Group, Menu, Text, UnstyledButton} from '@mantine/core';
 import {ChevronDown} from 'lucide-react';
 import {Link, useLocation, useNavigate} from 'react-router';
-import {type NavItem} from 'web/components/suricatoos/navigation/buildNav';
+import {type NavItem} from 'web/components/suricatoos/navigation/build-nav';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserName from 'web/hooks/useUserName';
@@ -40,7 +40,7 @@ const SurUserMenu = ({items}: {items: NavItem[]}) => {
   }, [gmp, navigate, username, location]);
 
   return (
-    <Menu position="bottom-end" withinPortal>
+    <Menu withinPortal position="bottom-end">
       <Menu.Target>
         <UnstyledButton data-sur-user-menu>
           <Group gap={6} wrap="nowrap">

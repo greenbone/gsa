@@ -10,7 +10,7 @@ import {
   type NavEntry,
   type NavItem,
   type NavTree,
-} from 'web/components/suricatoos/navigation/buildNav';
+} from 'web/components/suricatoos/navigation/build-nav';
 
 // An item: the current page is not a link (as in the ui-lib, only when it is both
 // active and the exact path); a detail of a list keeps the link to the list,

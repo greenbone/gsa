@@ -44,8 +44,8 @@ import EndpointAgentsPage from 'web/pages/endpoint-agents/EndpointAgentsPage';
 import FeedUpdateSection from 'web/pages/extras/FeedUpdateSection';
 import LoginForm from 'web/pages/login/LoginForm';
 import LoginPage from 'web/pages/login/LoginPage';
-import {cssRules} from 'web/testing/suricatoosCss';
-import LiveRegion from 'web/utils/suricatoosLive';
+import {cssRules} from 'web/testing/suricatoos-css';
+import LiveRegion from 'web/utils/SuricatoosLive';
 
 type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>;
 

@@ -17,7 +17,7 @@ import GSA_VERSION from 'version';
 import {isDefined} from 'gmp/utils/identity';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
-import {productName} from 'web/utils/suricatoosProduct';
+import {productName} from 'web/utils/suricatoos-product';
 
 /**
  * The public page "About" (docs/gsa-identidade-design.md, §6.2): the notices that

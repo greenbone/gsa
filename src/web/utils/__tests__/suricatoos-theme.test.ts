@@ -13,7 +13,7 @@
 import {afterEach, describe, expect, test} from '@gsa/testing';
 import fs from 'node:fs';
 import path from 'node:path';
-import {type CssRule, cssRules} from 'web/testing/suricatoosCss';
+import {type CssRule, cssRules} from 'web/testing/suricatoos-css';
 
 const theme = fs.readFileSync(
   path.join(process.cwd(), 'public/suricatoos-theme.css'),

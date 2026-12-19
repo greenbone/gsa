@@ -14,12 +14,11 @@ import PasswordField from 'web/components/form/PasswordField';
 import TextField from 'web/components/form/TextField';
 import useFormValues from 'web/components/form/useFormValues';
 import LoginLogo from 'web/components/img/LoginLogo';
-import ProductImage from 'web/components/img/ProductImage';
 import Divider from 'web/components/layout/Divider';
 import Layout from 'web/components/layout/Layout';
 import useTranslation from 'web/hooks/useTranslation';
-import {SurColors} from 'web/utils/suricatoosColors';
-import LiveRegion from 'web/utils/suricatoosLive';
+import {SurColors} from 'web/utils/suricatoos-colors';
+import LiveRegion from 'web/utils/SuricatoosLive';
 import Theme from 'web/utils/theme';
 
 interface LoginFormProps {
@@ -36,7 +35,7 @@ const Paper = styled(Layout)`
   box-shadow:
     0 1px 2px rgba(15, 28, 50, 0.06),
     0 14px 38px rgba(15, 28, 50, 0.16),
-    0 34px 64px rgba(15, 28, 50, 0.10);
+    0 34px 64px rgba(15, 28, 50, 0.1);
   border: 1px solid var(--sur-border, #e6eaf2);
   border-radius: 18px;
   padding: 4rem;
@@ -72,10 +71,6 @@ const StyledPanel = styled(Panel)`
 const H1 = styled.h1`
   display: flex;
   flex-grow: 1;
-`;
-
-const ProductImageContainer = styled(Layout)`
-  margin-top: 30px;
 `;
 
 const LoginForm = ({

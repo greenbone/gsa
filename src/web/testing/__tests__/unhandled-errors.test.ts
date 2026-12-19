@@ -17,9 +17,9 @@
 /// <reference types="node" />
 
 import {describe, expect, test} from '@gsa/testing';
+// vitest.config.ts is outside src and has no import alias.
+// eslint-disable-next-line no-restricted-imports
 import config from '../../../../vitest.config';
-
-const onUnhandledError = config.test?.onUnhandledError;
 
 interface Unhandled {
   name: string;
@@ -27,6 +27,8 @@ interface Unhandled {
   stack?: string;
   type: string;
 }
+
+const onUnhandledError = config.test?.onUnhandledError;
 
 const unhandled = (
   name: string,
