@@ -12,6 +12,7 @@ import {
   fireEvent,
   wait,
 } from 'web/testing';
+import Capabilities from 'gmp/capabilities/capabilities';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import Filter from 'gmp/models/filter';
 import Task, {TASK_STATUS} from 'gmp/models/task';
@@ -45,6 +46,39 @@ const task = Task.fromElement({
 
 const reloadInterval = 1;
 const manualUrl = 'test/';
+
+const emptyCollectionResponse = () => ({
+  data: [],
+  meta: {
+    filter: Filter.fromString(),
+    counts: new CollectionCounts(),
+  },
+});
+
+const emptyCollectionMock = () =>
+  testing.fn().mockResolvedValue(emptyCollectionResponse());
+
+const loadTaskListStore = (store: ReturnType<typeof rendererWith>['store']) => {
+  store.dispatch(loadingActions.success({rowsperpage: {value: '2'}}));
+  store.dispatch(
+    defaultFilterLoadingActions.success('task', Filter.fromString('foo=bar')),
+  );
+  const filter = Filter.fromString('first=1 rows=10');
+  store.dispatch(
+    entitiesLoadingActions.success(
+      [task],
+      filter,
+      filter,
+      new CollectionCounts({
+        first: 1,
+        all: 1,
+        filtered: 1,
+        length: 1,
+        rows: 10,
+      }),
+    ),
+  );
+};
 
 const createGmp = ({
   exportTask = testing.fn(),
@@ -95,7 +129,19 @@ const createGmp = ({
   exportByFilter = testing.fn().mockResolvedValue({
     foo: 'bar',
   }),
+  alerts = emptyCollectionMock(),
+  targets = emptyCollectionMock(),
+  schedules = emptyCollectionMock(),
+  scanconfigs = emptyCollectionMock(),
+  scanners = emptyCollectionMock(),
+  tags = emptyCollectionMock(),
 } = {}) => ({
+  alerts: {get: alerts},
+  targets: {get: targets},
+  schedules: {get: schedules},
+  scanconfigs: {get: scanconfigs},
+  scanners: {get: scanners},
+  tags: {get: tags},
   task: {
     export: exportTask,
   },
@@ -242,6 +288,42 @@ describe('TaskListPage tests', () => {
     expect(cloneIcon).toHaveAttribute('title', 'Clone Task');
     const exportIcon = withinRow.getByTestId('export-icon');
     expect(exportIcon).toHaveAttribute('title', 'Export Task');
+  });
+
+  test('should not open the new task dialog from ?new=1 without create task permission', async () => {
+    const gmp = createGmp();
+
+    const {render, store} = rendererWith({
+      gmp,
+      capabilities: new Capabilities(['get_tasks']),
+      store: true,
+      router: true,
+      route: '/tasks?new=1',
+    });
+    loadTaskListStore(store);
+
+    render(<TaskListPage />);
+
+    expect(await screen.findByTestId('entities-table')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('should open the new task dialog from ?new=1 with create task permission', async () => {
+    const gmp = createGmp();
+
+    const {render, store} = rendererWith({
+      gmp,
+      capabilities: new Capabilities(['create_task', 'get_tasks']),
+      store: true,
+      router: true,
+      route: '/tasks?new=1',
+    });
+    loadTaskListStore(store);
+
+    render(<TaskListPage />);
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'New Task'})).toBeInTheDocument();
   });
 
   test('should call commands for bulk actions', async () => {
