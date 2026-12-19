@@ -5,9 +5,9 @@
 
 import {type ComponentType} from 'react';
 import {describe, expect, test, testing} from '@gsa/testing';
-import * as icons from 'web/components/icon';
-import {SURICATOOS_ICON_MAP} from 'web/components/suricatoos/icons/iconMap';
 import {rendererWith} from 'web/testing';
+import * as icons from 'web/components/icon';
+import {SURICATOOS_ICON_MAP} from 'web/components/suricatoos/icons/icon-map';
 
 // The registry of icons (web/components/icon/index.tsx) exports 129 names for its
 // 128 entries (the scan config twice). Drawn with no props, each one shows its

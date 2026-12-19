@@ -122,7 +122,7 @@ function isHOC(context, sourceCode) {
   const hasHOCExport =
     /export\s+(default\s+)?(function\s+with[A-Z]|const\s+with[A-Z])/.test(
       text,
-    ) || /const\s+with[A-Z][a-zA-Z]*\s*=/.test(text);
+    );
   const hasHOCComment = /Higher-Order Component|HOC/i.test(text);
 
   return hasHOCExport || hasHOCComment;
@@ -140,7 +140,7 @@ function isReactHook(context, sourceCode) {
   const basename = path.basename(filename);
 
   // Files in use-query directories should always be kebab-case (multiple hooks)
-  if (filename.includes('/use-query/')) {
+  if (/[\\/]use-query[\\/]/.test(filename)) {
     return false;
   }
 
@@ -165,9 +165,13 @@ function isReactHook(context, sourceCode) {
     (hookExportMatches ? hookExportMatches.length : 0) +
     (defaultHookExport ? 1 : 0);
 
-  // Only consider it a hook file if it exports exactly ONE hook
-  // Files with multiple hooks should be kebab-case
-  return hookExportCount === 1;
+  // Only consider it a hook file if it exports exactly ONE hook and no
+  // other value: a utility module that also exports a hook is kebab-case.
+  const valueExportMatches = text.match(
+    /export\s+(default\s+)?(function|class|const|let|var)\s+[A-Za-z_$]/g,
+  );
+  const valueExportCount = valueExportMatches ? valueExportMatches.length : 0;
+  return hookExportCount === 1 && valueExportCount === 1;
 }
 export default {
   meta: {

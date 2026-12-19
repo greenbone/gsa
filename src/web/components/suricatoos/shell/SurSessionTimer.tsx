@@ -48,7 +48,7 @@ const SurSessionTimer = () => {
   return (
     <Group gap={4} wrap="nowrap">
       {timeLeft !== '' && (
-        <Text component="span" data-sur-session-time size="sm">
+        <Text data-sur-session-time component="span" size="sm">
           {timeLeft}
         </Text>
       )}

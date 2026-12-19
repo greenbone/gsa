@@ -326,6 +326,24 @@ describe('TaskListPage tests', () => {
     expect(screen.getByRole('heading', {name: 'New Task'})).toBeInTheDocument();
   });
 
+  test('should not open the new task dialog without ?new=1', async () => {
+    const gmp = createGmp();
+
+    const {render, store} = rendererWith({
+      gmp,
+      capabilities: new Capabilities(['create_task', 'get_tasks']),
+      store: true,
+      router: true,
+      route: '/tasks',
+    });
+    loadTaskListStore(store);
+
+    render(<TaskListPage />);
+
+    expect(await screen.findByTestId('entities-table')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   test('should call commands for bulk actions', async () => {
     const gmp = createGmp();
     const {render, store} = rendererWith({

@@ -61,8 +61,8 @@ interface ThemeInterface {
 
 const Theme: ThemeInterface = {
   /* source styleguide */
-  lightGreen: "#a9b8ff",
-  green: "#5b7cfa",
+  lightGreen: '#a9b8ff',
+  green: '#5b7cfa',
 
   lightGray: '#e5e5e5', // used by: disabled inputs
   mediumDarkGray: '#c2c2c2',
@@ -107,7 +107,7 @@ const Theme: ThemeInterface = {
   paleGreen: '#99BE48', // used by: compliance status bar
 
   /* source ? */
-  darkGreen: "#2a3a7a", // RGB: 7, 67, 32
+  darkGreen: '#2a3a7a', // RGB: 7, 67, 32
   darkGreenTransparent: 'rgba(7, 67, 32, 0.8)', // corresponds to darkGreen
 
   Layers: {

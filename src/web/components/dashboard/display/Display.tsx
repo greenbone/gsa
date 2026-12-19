@@ -68,8 +68,10 @@ const DisplayView = styled.div`
   background-color: var(--sur-surface, ${Theme.white});
   position: relative;
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(15,28,50,.04), 0 6px 18px rgba(15,28,50,.08),
-    0 18px 42px rgba(15,28,50,.05);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 50, 0.04),
+    0 6px 18px rgba(15, 28, 50, 0.08),
+    0 18px 42px rgba(15, 28, 50, 0.05);
   overflow: hidden;
 `;
 

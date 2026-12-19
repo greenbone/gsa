@@ -17,7 +17,7 @@ import Layout from 'web/components/layout/Layout';
 import Loading from 'web/components/loading/Loading';
 import PowerFilter from 'web/components/powerfilter/PowerFilter';
 import Section from 'web/components/section/Section';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import {type TranslateFunc} from 'web/hooks/useTranslation';
 import {loadAllEntities, selector} from 'web/store/entities/filters';
 import compose from 'web/utils/Compose';

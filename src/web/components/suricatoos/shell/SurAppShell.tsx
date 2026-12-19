@@ -7,7 +7,7 @@ import {AppShell} from '@mantine/core';
 import {useLocation} from 'react-router';
 import {useMenuPoints} from 'web/components/menu/Menu';
 import FeedSyncNotification from 'web/components/notification/FeedSyncNotification/FeedSyncNotification';
-import {buildNav} from 'web/components/suricatoos/navigation/buildNav';
+import {buildNav} from 'web/components/suricatoos/navigation/build-nav';
 import SurHeader from 'web/components/suricatoos/shell/SurHeader';
 import SurNavigation from 'web/components/suricatoos/shell/SurNavigation';
 

@@ -32,10 +32,10 @@ import {
   apiRequest,
   isSessionExpired,
   usePolling,
-} from 'web/utils/suricatoosApi';
-import {PILL_COLORS, SurColors} from 'web/utils/suricatoosColors';
-import {formatApiRelativeTime as relTime} from 'web/utils/suricatoosDate';
-import LiveRegion from 'web/utils/suricatoosLive';
+} from 'web/utils/suricatoos-api';
+import {PILL_COLORS, SurColors} from 'web/utils/suricatoos-colors';
+import {formatApiRelativeTime as relTime} from 'web/utils/suricatoos-date';
+import LiveRegion from 'web/utils/SuricatoosLive';
 
 interface Agent {
   host: string;
@@ -82,7 +82,9 @@ const StatusPill = ({agent}: {agent: Agent}) => {
     <span>
       <span style={badgeStyle(bg)}>{label}</span>
       {agent.last_seen ? (
-        <div style={{color: SurColors.dimText, fontSize: '11px', marginTop: '3px'}}>
+        <div
+          style={{color: SurColors.dimText, fontSize: '11px', marginTop: '3px'}}
+        >
           {_('check-in {{- time}}', {time: relTime(agent.last_seen)})}
         </div>
       ) : null}
@@ -237,131 +239,139 @@ const EndpointAgentsPage = () => {
               {_('Refresh')}
             </Button>
           </div>
-            {error ? (
-              <p role="alert" style={{color: SurColors.dangerText}}>
-                {isSessionExpired(error)
-                  ? _(
-                      'Session expired. Sign in again to see the endpoint agents.',
-                    )
-                  : _('Error loading the agents: {{- error}}', {
-                      error: apiErrorMessage(_, error),
-                    })}
-              </p>
-            ) : null}
-            <LiveRegion role="alert">
-              {scanError !== null && (
-                <p style={{color: SurColors.dangerText}}>
-                  {_('Error requesting the scan of {{- host}}: {{- error}}', {
-                    host: scanError.host,
-                    error: apiErrorMessage(_, scanError.error),
+          {error ? (
+            <p role="alert" style={{color: SurColors.dangerText}}>
+              {isSessionExpired(error)
+                ? _(
+                    'Session expired. Sign in again to see the endpoint agents.',
+                  )
+                : _('Error loading the agents: {{- error}}', {
+                    error: apiErrorMessage(_, error),
                   })}
-                </p>
-              )}
-            </LiveRegion>
-            <LiveRegion role="status">
-              {loading && <p>{_('Loading...')}</p>}
-            </LiveRegion>
-            {loading ? null : agents.length === 0 ? (
-              <p>
-                {_('No agents yet. Install one from the Activate Agent page.')}
+            </p>
+          ) : null}
+          <LiveRegion role="alert">
+            {scanError !== null && (
+              <p style={{color: SurColors.dangerText}}>
+                {_('Error requesting the scan of {{- host}}: {{- error}}', {
+                  host: scanError.host,
+                  error: apiErrorMessage(_, scanError.error),
+                })}
               </p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead {...sortProps} sortBy="host" title={_('Host')} />
-                    <TableHead {...sortProps} sortBy="status" title={_('Status')} />
-                    <TableHead
-                      {...sortProps}
-                      sortBy="severity"
-                      title={_('Severity')}
-                    />
-                    <TableHead
-                      {...sortProps}
-                      sortBy="findings"
-                      title={_('Findings')}
-                    />
-                    <TableHead
-                      {...sortProps}
-                      sortBy="last"
-                      title={_('Last Report')}
-                    />
-                    <TableHead title={_('Actions')} />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sorted.map(agent => (
-                    <TableRow key={agent.host}>
-                      <TableData>
-                        <b>{agent.host}</b>
-                        <div style={{color: SurColors.dimText, fontSize: '11px'}}>
-                          {agent.task}
-                        </div>
-                      </TableData>
-                      <TableData>
-                        <StatusPill agent={agent} />
-                      </TableData>
-                      <TableData>
-                        <SeverityBar severity={agent.severity} />
-                      </TableData>
-                      <TableData>
-                        <span style={{whiteSpace: 'nowrap'}}>
-                          <b>{agent.findings}</b> {_('findings')}
-                        </span>
-                        {agent.findings > 0 ? (
-                          <div style={{color: SurColors.dimText, fontSize: '11px'}}>
-                            {_(
-                              '{{critical}} critical · {{high}} high · {{medium}} medium',
-                              {
-                                critical: String(agent.critical),
-                                high: String(agent.high),
-                                medium: String(agent.medium),
-                              },
-                            )}
-                          </div>
-                        ) : null}
-                      </TableData>
-                      <TableData>
-                        {relTime(agent.last_report)}
-                        <div style={{color: SurColors.dimText, fontSize: '11px'}}>
-                          {_('{{count}} report(s)', {count: String(agent.reports)})}
-                        </div>
-                      </TableData>
-                      <TableData>
+            )}
+          </LiveRegion>
+          <LiveRegion role="status">
+            {loading && <p>{_('Loading...')}</p>}
+          </LiveRegion>
+          {loading ? null : agents.length === 0 ? (
+            <p>
+              {_('No agents yet. Install one from the Activate Agent page.')}
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead {...sortProps} sortBy="host" title={_('Host')} />
+                  <TableHead
+                    {...sortProps}
+                    sortBy="status"
+                    title={_('Status')}
+                  />
+                  <TableHead
+                    {...sortProps}
+                    sortBy="severity"
+                    title={_('Severity')}
+                  />
+                  <TableHead
+                    {...sortProps}
+                    sortBy="findings"
+                    title={_('Findings')}
+                  />
+                  <TableHead
+                    {...sortProps}
+                    sortBy="last"
+                    title={_('Last Report')}
+                  />
+                  <TableHead title={_('Actions')} />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sorted.map(agent => (
+                  <TableRow key={agent.host}>
+                    <TableData>
+                      <b>{agent.host}</b>
+                      <div style={{color: SurColors.dimText, fontSize: '11px'}}>
+                        {agent.task}
+                      </div>
+                    </TableData>
+                    <TableData>
+                      <StatusPill agent={agent} />
+                    </TableData>
+                    <TableData>
+                      <SeverityBar severity={agent.severity} />
+                    </TableData>
+                    <TableData>
+                      <span style={{whiteSpace: 'nowrap'}}>
+                        <b>{agent.findings}</b> {_('findings')}
+                      </span>
+                      {agent.findings > 0 ? (
                         <div
-                          style={{
-                            display: 'flex',
-                            gap: '14px',
-                            alignItems: 'center',
-                            whiteSpace: 'nowrap',
-                          }}
+                          style={{color: SurColors.dimText, fontSize: '11px'}}
                         >
-                          {agent.report_id ? (
-                            <Link
-                              aria-label={_('View findings: {{- host}}', {
-                                host: agent.host,
-                              })}
-                              to={`report/${agent.report_id}`}
-                            >
-                              {_('View findings')}
-                            </Link>
-                          ) : null}
-                          <Button
-                            aria-label={_('Scan now: {{- host}}', {
+                          {_(
+                            '{{critical}} critical · {{high}} high · {{medium}} medium',
+                            {
+                              critical: String(agent.critical),
+                              high: String(agent.high),
+                              medium: String(agent.medium),
+                            },
+                          )}
+                        </div>
+                      ) : null}
+                    </TableData>
+                    <TableData>
+                      {relTime(agent.last_report)}
+                      <div style={{color: SurColors.dimText, fontSize: '11px'}}>
+                        {_('{{count}} report(s)', {
+                          count: String(agent.reports),
+                        })}
+                      </div>
+                    </TableData>
+                    <TableData>
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: '14px',
+                          alignItems: 'center',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {agent.report_id ? (
+                          <Link
+                            aria-label={_('View findings: {{- host}}', {
                               host: agent.host,
                             })}
-                            title={_('Scan now')}
-                            onClick={() => scanNow(agent.host)}
+                            to={`report/${agent.report_id}`}
                           >
-                            {_('Scan now')}
-                          </Button>
-                        </div>
-                      </TableData>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+                            {_('View findings')}
+                          </Link>
+                        ) : null}
+                        <Button
+                          aria-label={_('Scan now: {{- host}}', {
+                            host: agent.host,
+                          })}
+                          title={_('Scan now')}
+                          onClick={() => scanNow(agent.host)}
+                        >
+                          {_('Scan now')}
+                        </Button>
+                      </div>
+                    </TableData>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </Layout>
       </Layout>
     </React.Fragment>

@@ -4,7 +4,7 @@
  */
 
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {Button, Group, Loader, Select, Stack, Switch, Text} from '@mantine/core';
+import {Button, Group, Loader, Select, Switch, Text} from '@mantine/core';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import {
@@ -12,14 +12,9 @@ import {
   apiRequest,
   type ApiRequestInit,
   usePolling,
-} from 'web/utils/suricatoosApi';
-import {formatApiDate} from 'web/utils/suricatoosDate';
-import LiveRegion from 'web/utils/suricatoosLive';
-
-const API = '/feed-sync';
-
-// Prazo de cada chamada: o proxy_read_timeout da location /feed-sync/ do nginx.
-const TIMEOUT = 120000;
+} from 'web/utils/suricatoos-api';
+import {formatApiDate} from 'web/utils/suricatoos-date';
+import LiveRegion from 'web/utils/SuricatoosLive';
 
 interface Schedule {
   enabled: boolean;
@@ -35,6 +30,11 @@ interface Status {
   updated?: string[];
   schedule?: Schedule;
 }
+
+const API = '/feed-sync';
+
+// Prazo de cada chamada: o proxy_read_timeout da location /feed-sync/ do nginx.
+const TIMEOUT = 120000;
 
 // POST com corpo JSON (o /sync vai com o mesmo cabecalho e sem corpo).
 const postJson = (body?: unknown): ApiRequestInit => ({

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-// The helpers of the CSS of the tests (src/web/testing/suricatoosCss.ts), on
+// The helpers of the CSS of the tests (src/web/testing/suricatoos-css.ts), on
 // rules written here: the specificity and the cascade that the tests of the theme
 // measure with must be the ones of the browser, or a test of the theme can pass
 // while the screen does not.
@@ -14,7 +14,7 @@ import {
   selectorItems,
   specificity,
   winningValue,
-} from 'web/testing/suricatoosCss';
+} from 'web/testing/suricatoos-css';
 
 describe('the specificity of a selector', () => {
   test.each([

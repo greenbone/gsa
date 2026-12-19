@@ -6,16 +6,16 @@
 /// <reference types="node" />
 
 import {describe, expect, test} from '@gsa/testing';
+import {fireEvent, rendererWith, screen} from 'web/testing';
+import i18next from 'i18next';
 import fs from 'node:fs';
 import path from 'node:path';
-import i18next from 'i18next';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Features from 'gmp/capabilities/features';
 import {useMenuPoints} from 'web/components/menu/Menu';
-import {buildNav} from 'web/components/suricatoos/navigation/buildNav';
-import {NAV_LAYOUT} from 'web/components/suricatoos/navigation/navMap';
+import {buildNav} from 'web/components/suricatoos/navigation/build-nav';
+import {NAV_LAYOUT} from 'web/components/suricatoos/navigation/nav-map';
 import SurNavigation from 'web/components/suricatoos/shell/SurNavigation';
-import {fireEvent, rendererWith, screen} from 'web/testing';
 
 // The navigation of the fork drawn from the real points of the Menu.tsx, at a
 // route of the page (the active items come from the route).

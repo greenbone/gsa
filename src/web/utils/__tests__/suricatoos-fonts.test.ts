@@ -13,7 +13,7 @@
 import {describe, expect, test} from '@gsa/testing';
 import fs from 'node:fs';
 import path from 'node:path';
-import {cssRules} from 'web/testing/suricatoosCss';
+import {cssRules} from 'web/testing/suricatoos-css';
 
 // The tests run from the root of the project (vitest is started there).
 const root = process.cwd();

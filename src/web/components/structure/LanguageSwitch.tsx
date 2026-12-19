@@ -7,6 +7,14 @@ import {ActionIcon, Menu} from '@mantine/core';
 import useLanguage from 'web/hooks/useLanguage';
 import useTranslation from 'web/hooks/useTranslation';
 
+interface LangDef {
+  code: string;
+  // BCP 47 tag of the label: each name is written in its own language
+  htmlLang: string;
+  label: string;
+  Flag: React.FC;
+}
+
 const flagStyle: React.CSSProperties = {
   width: 22,
   height: 15,
@@ -71,14 +79,6 @@ const FlagUS: React.FC = () => (
     </g>
   </svg>
 );
-
-interface LangDef {
-  code: string;
-  // BCP 47 tag of the label: each name is written in its own language
-  htmlLang: string;
-  label: string;
-  Flag: React.FC;
-}
 
 const LANGS: LangDef[] = [
   {code: 'pt_BR', htmlLang: 'pt-BR', label: 'Português (Brasil)', Flag: FlagBR},

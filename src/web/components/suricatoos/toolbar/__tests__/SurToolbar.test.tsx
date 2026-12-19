@@ -7,15 +7,15 @@
 
 import {type ReactNode} from 'react';
 import {describe, expect, test, testing} from '@gsa/testing';
+import {fireEvent, rendererWith, screen} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
 import Dialog from 'web/components/dialog/Dialog';
 import {EditIcon, NewIcon, WizardIcon} from 'web/components/icon';
 import IconMenu from 'web/components/menu/IconMenu';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import NewIconMenu from 'web/pages/tasks/icons/NewIconMenu';
-import {fireEvent, rendererWith, screen} from 'web/testing';
-import {cssRules} from 'web/testing/suricatoosCss';
+import {cssRules} from 'web/testing/suricatoos-css';
 
 // The toolbar of a list, as the EntitiesPage gives it to its icons.
 const InToolbar = ({children}: {children: ReactNode}) => (

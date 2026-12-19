@@ -11,8 +11,8 @@
  * already embedded — the dynamic per-tenant token. Renders inside the GSA shell. */
 
 import React, {useState, useCallback, useEffect, useId, useRef} from 'react';
-import {flushSync} from 'react-dom';
 import {VisuallyHidden} from '@mantine/core';
+import {flushSync} from 'react-dom';
 import Button from 'web/components/form/Button';
 import Layout from 'web/components/layout/Layout';
 import PageTitle from 'web/components/layout/PageTitle';
@@ -25,10 +25,10 @@ import {
   apiRequest,
   isSessionExpired,
   SuricatoosApiError,
-} from 'web/utils/suricatoosApi';
-import {SurColors} from 'web/utils/suricatoosColors';
-import {formatApiDate} from 'web/utils/suricatoosDate';
-import LiveRegion from 'web/utils/suricatoosLive';
+} from 'web/utils/suricatoos-api';
+import {SurColors} from 'web/utils/suricatoos-colors';
+import {formatApiDate} from 'web/utils/suricatoos-date';
+import LiveRegion from 'web/utils/SuricatoosLive';
 import Theme from 'web/utils/Theme';
 
 interface EnrollResponse {
@@ -246,13 +246,13 @@ const DownloadsPage = () => {
             <select
               aria-describedby={describedBy}
               id={tenantId}
+              style={selectStyle}
               value={tenant}
               onChange={e => {
                 setTenant(e.target.value);
                 setResp(null);
                 setCommandError(null);
               }}
-              style={selectStyle}
             >
               <option value="">{_('— select —')}</option>
               {tenants.map(t => (
@@ -274,7 +274,11 @@ const DownloadsPage = () => {
           <Layout style={{marginTop: '12px'}}>
             {TARGETS.map(t => (
               <div key={t.id} style={{marginRight: '10px'}}>
-                <Button title={t.label} onClick={() => pick(t.id)} disabled={!tenant}>
+                <Button
+                  disabled={!tenant}
+                  title={t.label}
+                  onClick={() => pick(t.id)}
+                >
                   {t.label}
                 </Button>
               </div>
@@ -296,8 +300,8 @@ const DownloadsPage = () => {
           {resp ? (
             <div>
               <p style={{marginTop: '14px'}}>
-                <b>{TARGETS.find(t => t.id === target)?.label}</b> — {_('tenant')}{' '}
-                <b>{resp.tenant}</b>
+                <b>{TARGETS.find(t => t.id === target)?.label}</b> —{' '}
+                {_('tenant')} <b>{resp.tenant}</b>
                 {_(', run it on the host:')}
               </p>
               <code ref={command} style={codeBoxStyle}>

@@ -8,13 +8,13 @@ import {Link} from 'react-router';
 import getLogo from 'web/components/structure/GetLogo';
 import LanguageSwitch from 'web/components/structure/LanguageSwitch';
 import CommandCenterLink from 'web/components/suricatoos/CommandCenterLink';
-import {type NavItem} from 'web/components/suricatoos/navigation/buildNav';
+import {type NavItem} from 'web/components/suricatoos/navigation/build-nav';
 import SurSessionTimer from 'web/components/suricatoos/shell/SurSessionTimer';
 import SurThemeSwitch from 'web/components/suricatoos/shell/SurThemeSwitch';
 import SurUserMenu from 'web/components/suricatoos/shell/SurUserMenu';
 import useGmp from 'web/hooks/useGmp';
 import {type ApplianceLogo} from 'web/utils/appliance-data';
-import {productName} from 'web/utils/suricatoosProduct';
+import {productName} from 'web/utils/suricatoos-product';
 
 /**
  * The header of the new shell, inside the header of the AppShell (which is the

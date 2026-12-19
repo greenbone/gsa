@@ -11,13 +11,13 @@
 
 import {type SVGProps} from 'react';
 import {describe, expect, test, testing} from '@gsa/testing';
+import {rendererWith, screen} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
 import {EditIcon, NewIcon, RefreshIcon} from 'web/components/icon';
 import DynamicIcon from 'web/components/icon/DynamicIcon';
-import SurToolbarContext from 'web/components/suricatoos/toolbar/SurToolbarContext';
-import {rendererWith, screen} from 'web/testing';
-import {cssRules, winningValue} from 'web/testing/suricatoosCss';
+import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
+import {cssRules, winningValue} from 'web/testing/suricatoos-css';
 
 const MARK = 'data-sur-icone-padrao';
 

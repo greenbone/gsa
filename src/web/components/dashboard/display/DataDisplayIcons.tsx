@@ -5,11 +5,7 @@
 
 import React from 'react';
 import {_} from 'gmp/locale/lang';
-import {
-  DownloadIcon,
-  FilterIcon,
-  LegendIcon,
-} from 'web/components/icon';
+import {DownloadIcon, FilterIcon, LegendIcon} from 'web/components/icon';
 interface DataDisplayIconsState {
   showLegend?: boolean;
 }

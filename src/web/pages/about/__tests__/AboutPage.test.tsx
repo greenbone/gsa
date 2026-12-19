@@ -4,10 +4,10 @@
  */
 
 import {describe, expect, test} from '@gsa/testing';
+import {fireEvent, rendererWith, screen} from 'web/testing';
 import {createMemoryRouter, RouterProvider} from 'react-router';
 import GSA_VERSION from 'version';
 import AboutPage from 'web/pages/about/AboutPage';
-import {fireEvent, rendererWith, screen} from 'web/testing';
 import {LocationDisplay} from 'web/testing/Components';
 
 const SETTINGS = {vendorTitle: 'Suricatoos', vendorVersion: 'Suricatoos 1.0'};

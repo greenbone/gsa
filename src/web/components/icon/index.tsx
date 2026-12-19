@@ -137,7 +137,7 @@ import TrendUp from 'web/components/icon/svg/trend_up.svg?react';
 import Vulnerability from 'web/components/icon/svg/vulnerability.svg?react';
 import Wizard from 'web/components/icon/svg/wizard.svg?react';
 // Suricatoos: the map of the icons of the fork (createIcon below)
-import {SURICATOOS_ICON_MAP} from 'web/components/suricatoos/icons/iconMap';
+import {SURICATOOS_ICON_MAP} from 'web/components/suricatoos/icons/icon-map';
 
 type IconComponent = {
   <TValue = string | undefined>(

@@ -63,16 +63,17 @@ const pageLoad = async (
   }
   const lang = await import('gmp/locale/lang');
   const {default: Detector} = await import('gmp/locale/detector');
-  const {default: LanguageProvider} = await import(
-    'web/components/provider/LanguageProvider'
-  );
-  const {default: GmpContext} = await import(
-    'web/components/provider/GmpProvider'
-  );
+  const {default: LanguageProvider} =
+    await import('web/components/provider/LanguageProvider');
+  const {default: GmpContext} =
+    await import('web/components/provider/GmpProvider');
   const {default: useTranslation} = await import('web/hooks/useTranslation');
   const rtl = await import('@testing-library/react');
   // what App.tsx does when it is imported
-  const ready = lang.initLocale({backend: backend as never, detector: Detector});
+  const ready = lang.initLocale({
+    backend: backend as never,
+    detector: Detector,
+  });
   const saveSetting = testing.fn().mockResolvedValue(undefined);
   const gmp = {
     user: {saveSetting},

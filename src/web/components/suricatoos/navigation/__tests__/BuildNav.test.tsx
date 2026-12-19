@@ -11,21 +11,21 @@
 // what that account sees has to fail here.
 
 import {describe, expect, test} from '@gsa/testing';
+import {rendererWith} from 'web/testing';
 import Capabilities, {type Capability} from 'gmp/capabilities/capabilities';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Features, {type Feature} from 'gmp/capabilities/features';
 import {type MenuPoint, useMenuPoints} from 'web/components/menu/Menu';
 import {
+  USER_ROLE,
+  USER_ROLE_ALL_FEATURES,
+} from 'web/components/suricatoos/navigation/__tests__/fixtures/user-role';
+import {
   buildNav,
   flattenMenuPoints,
   type NavTree,
   unplacedRoutes,
-} from 'web/components/suricatoos/navigation/buildNav';
-import {
-  USER_ROLE,
-  USER_ROLE_ALL_FEATURES,
-} from 'web/components/suricatoos/navigation/__tests__/fixtures/userRole';
-import {rendererWith} from 'web/testing';
+} from 'web/components/suricatoos/navigation/build-nav';
 
 const ALL_FEATURES: Feature[] = [
   'ENABLE_AGENTS',

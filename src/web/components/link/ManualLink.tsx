@@ -39,7 +39,12 @@ const ManualLink = ({
   // documentation of its own, the theme hides every link to it by this attribute
   // (the ManualIcon of the pages included), and the link stays on the page.
   return (
-    <BlankLink {...props} data-sur-manual="" data-testid={dataTestId} to={url} />
+    <BlankLink
+      {...props}
+      data-sur-manual=""
+      data-testid={dataTestId}
+      to={url}
+    />
   );
 };
 

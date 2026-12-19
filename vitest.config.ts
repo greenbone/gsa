@@ -4,7 +4,7 @@ import {defineConfig} from 'vitest/config';
 // passes. One kind is let through, and only it: the timer that a Mantine Transition
 // leaves behind (closed in the frame that opened it), which fires after the test
 // file ended and the jsdom window is gone. The reason, and what must still be
-// reported, is in src/web/testing/__tests__/unhandledErrors.test.ts.
+// reported, is in src/web/testing/__tests__/unhandled-errors.test.ts.
 const isMantineTransitionAfterTeardown = (error: {
   name?: string;
   message?: string;

@@ -18,7 +18,7 @@ import {
   isSessionExpired,
   SuricatoosApiError,
   usePolling,
-} from 'web/utils/suricatoosApi';
+} from 'web/utils/suricatoos-api';
 
 interface Deferred {
   promise: Promise<void>;

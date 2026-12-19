@@ -29,9 +29,9 @@ import {
   apiRequest,
   type ApiRequestInit,
   SuricatoosApiError,
-} from 'web/utils/suricatoosApi';
-import {formatApiDate} from 'web/utils/suricatoosDate';
-import LiveRegion from 'web/utils/suricatoosLive';
+} from 'web/utils/suricatoos-api';
+import {formatApiDate} from 'web/utils/suricatoos-date';
+import LiveRegion from 'web/utils/SuricatoosLive';
 
 interface Provider {
   id: string;
@@ -189,7 +189,7 @@ const EMPTY: FormState = {
 // accepts any provider, so the generic form is the screen that matches it.
 const LEGACY_POLICY: Policy = {free_models_only: false, presets: []};
 
-// The shared client (web/utils/suricatoosApi) puts the session token on every
+// The shared client (web/utils/suricatoos-api) puts the session token on every
 // call, so nginx can validate the gsad session by subrequest before proxying to
 // the control-plane; it also types the errors, with the `error` text the
 // control-plane sends for 400/409/422/502.

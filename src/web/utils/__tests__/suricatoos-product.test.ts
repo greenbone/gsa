@@ -4,7 +4,7 @@
  */
 
 import {describe, expect, test} from '@gsa/testing';
-import {productName} from 'web/utils/suricatoosProduct';
+import {productName} from 'web/utils/suricatoos-product';
 
 describe('productName', () => {
   test('is the vendorTitle of the settings when there is one', () => {
