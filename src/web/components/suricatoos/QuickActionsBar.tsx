@@ -12,13 +12,19 @@ import useTranslation from 'web/hooks/useTranslation';
 
 const QuickActionLink = styled(Link)`
   align-items: center;
-  color: var(--mantine-color-anchor);
   display: inline-flex;
   font-size: 0.875rem;
   font-weight: 600;
   gap: 6px;
   text-decoration: none;
   white-space: nowrap;
+
+  &:link,
+  &:visited,
+  &:hover,
+  &:focus {
+    color: var(--mantine-color-anchor);
+  }
 
   &:hover {
     text-decoration: underline;
