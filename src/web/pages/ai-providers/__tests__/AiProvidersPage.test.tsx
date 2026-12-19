@@ -99,10 +99,24 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
         key_last4: '1234',
         data_policy_ack: true,
       }),
+      // Read-only in this mode: it does not count in the summary.
+      provider({
+        id: 'legacy',
+        name: 'Legacy',
+        kind: 'openai_compatible',
+        enabled: true,
+        has_key: true,
+        key_last4: '5678',
+      }),
     ]);
 
     const {render} = rendererWith({gmp: createGmp()});
     render(<AiProvidersPage />);
+
+    expect(
+      await screen.findByText('0 of 2 providers enabled'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 with API key')).toBeInTheDocument();
 
     const openRouter = within(
       await screen.findByRole('group', {name: 'OpenRouter'}),

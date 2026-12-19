@@ -34,25 +34,32 @@ const QuickActionLink = styled(Link)`
 /**
  * Shortcut bar for the start page: the tasks operators do most often from
  * the dashboard. "New scan" opens the task list with the new task dialog
- * already open, when the user can create tasks.
+ * already open; each shortcut shows only with its permission.
  */
 const QuickActionsBar = () => {
   const [_] = useTranslation();
   const capabilities = useCapabilities();
+  const mayCreateTask = capabilities.mayCreate('task');
+  const maySeeReports = capabilities.mayAccess('report');
+  if (!mayCreateTask && !maySeeReports) {
+    return null;
+  }
   return (
     <Paper withBorder data-sur-quick-actions="" mb="md" p="sm" radius="md">
       <Group align="center" gap="md" wrap="wrap">
         <strong>{_('Quick actions')}</strong>
-        {capabilities.mayCreate('task') && (
+        {mayCreateTask && (
           <QuickActionLink data-sur-quick-action="new-scan" to="/tasks?new=1">
             <Radar aria-hidden="true" size={16} />
             {_('New scan')}
           </QuickActionLink>
         )}
-        <QuickActionLink data-sur-quick-action="reports" to="/reports">
-          <FileText aria-hidden="true" size={16} />
-          {_('Reports')}
-        </QuickActionLink>
+        {maySeeReports && (
+          <QuickActionLink data-sur-quick-action="reports" to="/reports">
+            <FileText aria-hidden="true" size={16} />
+            {_('Reports')}
+          </QuickActionLink>
+        )}
       </Group>
     </Paper>
   );
