@@ -120,18 +120,10 @@ const createGmp = ({
 
 const gmp = createGmp();
 
-const ASYNC_TIMEOUT = 5000;
-const TEST_TIMEOUT = 30000;
+beforeAll(() => configure({asyncUtilTimeout: 5000}));
+afterAll(() => configure({asyncUtilTimeout: 1000}));
 
-beforeAll(() => {
-  configure({asyncUtilTimeout: ASYNC_TIMEOUT});
-});
-
-afterAll(() => {
-  configure({asyncUtilTimeout: 1000});
-});
-
-describe('AgentListPage tests', {timeout: TEST_TIMEOUT}, () => {
+describe('AgentListPage tests', {timeout: 30000}, () => {
   beforeEach(() => {
     authorizeMock.mockClear();
     revokeMock.mockClear();

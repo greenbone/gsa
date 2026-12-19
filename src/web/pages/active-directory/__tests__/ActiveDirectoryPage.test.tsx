@@ -71,18 +71,10 @@ const createGmp = (activedirectory: ReturnType<typeof createCommand>) => {
   };
 };
 
-const ASYNC_TIMEOUT = 5000;
-const TEST_TIMEOUT = 30000;
+beforeAll(() => configure({asyncUtilTimeout: 5000}));
+afterAll(() => configure({asyncUtilTimeout: 1000}));
 
-beforeAll(() => {
-  configure({asyncUtilTimeout: ASYNC_TIMEOUT});
-});
-
-afterAll(() => {
-  configure({asyncUtilTimeout: 1000});
-});
-
-describe('Active Directory selection UI', {timeout: TEST_TIMEOUT}, () => {
+describe('Active Directory selection UI', {timeout: 30000}, () => {
   const unmatchedFilter = 'Show only computers without an AD scan target';
   test('filters the root in place and loads unmatched computers as branches open', async () => {
     const command = createCommand();
