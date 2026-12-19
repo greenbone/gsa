@@ -1,5 +1,4 @@
-/* SPDX-FileCopyrightText: 2024 Greenbone AG
- * SPDX-FileCopyrightText: 2026 Suricatoos
+/* SPDX-FileCopyrightText: 2026 Suricatoos
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
