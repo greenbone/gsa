@@ -1197,7 +1197,16 @@ const AiProvidersPage: React.FC = () => {
   const keyCount = providers.filter(p => p.has_key).length;
 
   return (
-    <Stack gap="md" p="md">
+    <Stack
+      gap="md"
+      p="md"
+      // The ui-lib table styles set --text-color on :root to gray-6, which
+      // overrides Mantine's Text default. Keep primary text readable here while
+      // leaving dimmed and explicit colors untouched.
+      style={
+        {'--text-color': 'var(--mantine-color-text)'} as React.CSSProperties
+      }
+    >
       <PageTitle title={_('AI Providers')} />
       <Text component="h2" fw={700} size="lg">
         {_('AI Providers')}
