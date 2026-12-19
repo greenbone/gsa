@@ -156,12 +156,7 @@ describe('AiProvidersPage preset cards in free-models mode', () => {
     const openRouter = await findProvider('OpenRouter');
     expect(openRouter.getByText('Ready to use')).toBeInTheDocument();
     expect(
-      openRouter.queryByText(
-        'Add an API key and enable this provider to use it.',
-      ),
-    ).toBeNull();
-    expect(
-      openRouter.queryByText('Enable this provider to use it.'),
+      openRouter.queryByText(/Add an API key|Enable this provider/),
     ).toBeNull();
 
     const unoRouter = await findProvider('UnoRouter');
