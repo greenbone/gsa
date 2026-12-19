@@ -12,8 +12,6 @@
   "Session expired. Sign in again to manage AI providers.": "Sessão expirada. Entre novamente para gerenciar os provedores de IA.",
   "No permission to manage AI providers.": "Sem permissão para gerenciar provedores de IA.",
   "Could not reach the server.": "Não foi possível contatar o servidor.",
-  "enabled": "habilitado",
-  "disabled": "desabilitado",
   "no key": "sem chave",
   "Free models only": "Somente modelos gratuitos",
   "Only the free models of OpenRouter and UnoRouter are available (zero cost). Paste the API key of each provider and confirm the acknowledgement to enable it.": "Só estão disponíveis os modelos gratuitos do OpenRouter e do UnoRouter (custo zero). Cole a chave de API de cada provedor e marque a ciência para habilitá-lo.",
