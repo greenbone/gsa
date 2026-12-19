@@ -217,7 +217,10 @@ describe('the visible text of the New of each list', () => {
       });
       store.dispatch(loadingActions.success({rowsperpage: {value: '10'}}));
       store.dispatch(
-        defaultFilterLoadingActions.success(entityType, QueryFilter.fromString()),
+        defaultFilterLoadingActions.success(
+          entityType,
+          QueryFilter.fromString(),
+        ),
       );
       render(<Page />);
       await wait();

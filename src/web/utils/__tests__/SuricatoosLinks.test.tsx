@@ -9,8 +9,8 @@
 
 /// <reference types="node" />
 
-import {describe, expect, test, testing} from '@gsa/testing';
 import {Anchor, Menu} from '@mantine/core';
+import {describe, expect, test, testing} from '@gsa/testing';
 import {fireEvent, rendererWith, screen, wait} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';

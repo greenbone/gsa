@@ -548,8 +548,6 @@ describe('interpolation of free text', () => {
     expect(_('at {{- time}}', {time: '11/10/2026 02:00'})).toEqual(
       'at 11/10/2026 02:00',
     );
-    expect(_('at {{time}}', {time: '11/10/2026'})).toEqual(
-      'at 11/10/2026',
-    );
+    expect(_('at {{time}}', {time: '11/10/2026'})).toEqual('at 11/10/2026');
   });
 });

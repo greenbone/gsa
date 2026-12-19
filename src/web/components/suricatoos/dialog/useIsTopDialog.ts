@@ -91,10 +91,7 @@ const useIsTopDialog = (id: string): boolean => {
       }
     };
   }, [id]);
-  return useSyncExternalStore(
-    subscribe,
-    () => stack[stack.length - 1] === id,
-  );
+  return useSyncExternalStore(subscribe, () => stack[stack.length - 1] === id);
 };
 
 export default useIsTopDialog;

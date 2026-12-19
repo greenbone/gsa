@@ -13,6 +13,7 @@
 /* eslint-disable @typescript-eslint/naming-convention --
    the keys of the fixtures and of the routes mirror the JSON and the paths of the API */
 
+import {notifications} from '@mantine/notifications';
 import {
   afterEach,
   beforeEach,
@@ -21,7 +22,6 @@ import {
   test,
   testing,
 } from '@gsa/testing';
-import {notifications} from '@mantine/notifications';
 import {
   rendererWith,
   screen,
@@ -74,7 +74,8 @@ const never = () => new Promise<Response>(() => {});
 
 const calls = (path: string) =>
   fetchMock.mock.calls.filter(
-    ([input]) => new URL(String(input as string), 'http://localhost').pathname === path,
+    ([input]) =>
+      new URL(String(input as string), 'http://localhost').pathname === path,
   );
 
 const createGmp = (settings: Record<string, unknown> = {}) => ({

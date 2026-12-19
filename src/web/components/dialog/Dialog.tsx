@@ -106,9 +106,7 @@ const Dialog = ({
         );
         if (overlay) {
           const isTopmostModal = index === modalRoots.length - 1;
-          const color = isTopmostModal
-            ? 'rgba(0, 0, 0, 0.6)'
-            : 'transparent';
+          const color = isTopmostModal ? 'rgba(0, 0, 0, 0.6)' : 'transparent';
           if (overlay.style.backgroundColor !== color) {
             overlay.style.backgroundColor = color;
           }

@@ -173,7 +173,9 @@ export const taskReloadInterval = ({entities = []}: {entities: Task[]}) =>
 
 // O dialogo de filtro desta pagina oferece o campo QoD, mas a lista nao
 // declarava filtro padrao — o campo abria vazio. Alinha com as demais telas.
-const fallbackFilter = QueryFilter.fromString('min_qod=1 sort=name first=1 rows=10');
+const fallbackFilter = QueryFilter.fromString(
+  'min_qod=1 sort=name first=1 rows=10',
+);
 
 export default withEntitiesContainer('task', {
   entitiesSelector,

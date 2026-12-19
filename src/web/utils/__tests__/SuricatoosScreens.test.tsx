@@ -14,6 +14,7 @@
 
 /// <reference types="node" />
 
+import {notifications} from '@mantine/notifications';
 import {
   afterEach,
   beforeEach,
@@ -22,7 +23,6 @@ import {
   test,
   testing,
 } from '@gsa/testing';
-import {notifications} from '@mantine/notifications';
 import {rendererWith, screen, wait, waitFor, within} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,7 +69,8 @@ const serve = (routes: Record<string, Handler>) => {
 
 const calls = (path: string) =>
   fetchMock.mock.calls.filter(
-    ([input]) => new URL(String(input as string), 'http://localhost').pathname === path,
+    ([input]) =>
+      new URL(String(input as string), 'http://localhost').pathname === path,
   );
 
 const createGmp = (settings: Record<string, unknown> = {}) => ({

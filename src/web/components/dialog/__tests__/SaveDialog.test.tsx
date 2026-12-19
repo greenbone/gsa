@@ -5,8 +5,8 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, render, fireEvent, waitFor} from 'web/testing';
-import {cssRules, winningValue} from 'web/testing/suricatoos-css';
 import SaveDialog from 'web/components/dialog/SaveDialog';
+import {cssRules, winningValue} from 'web/testing/suricatoos-css';
 
 describe('SaveDialog tests', () => {
   test('should render SaveDialog with title', () => {

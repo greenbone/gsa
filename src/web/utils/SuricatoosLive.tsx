@@ -3,7 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {Children, forwardRef, type ReactNode, useCallback, useState} from 'react';
+import {
+  Children,
+  forwardRef,
+  type ReactNode,
+  useCallback,
+  useState,
+} from 'react';
 
 interface LiveRegionProps {
   children?: ReactNode;

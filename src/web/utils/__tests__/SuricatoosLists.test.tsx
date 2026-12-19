@@ -367,7 +367,11 @@ const renderExpandedRow = (rowsBefore: number) => {
             <TableData>{`Row ${index + 1}`}</TableData>
           </TableRow>
         ))}
-        <Details detailsExpanded entity={{id: 't1'} as unknown as Model} links={false} />
+        <Details
+          detailsExpanded
+          entity={{id: 't1'} as unknown as Model}
+          links={false}
+        />
       </TableBody>
     </StripedTable>,
   );

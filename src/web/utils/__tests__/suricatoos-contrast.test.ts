@@ -69,7 +69,12 @@ const parseColor = (text: string): Rgba => {
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(value);
   if (hex) {
     const h =
-      hex[1].length === 3 ? hex[1].split('').map(c => c + c).join('') : hex[1];
+      hex[1].length === 3
+        ? hex[1]
+            .split('')
+            .map(c => c + c)
+            .join('')
+        : hex[1];
     return [
       parseInt(h.slice(0, 2), 16),
       parseInt(h.slice(2, 4), 16),
