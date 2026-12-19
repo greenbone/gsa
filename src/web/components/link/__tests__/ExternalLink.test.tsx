@@ -97,4 +97,48 @@ describe('ExternalLink tests', () => {
     expect(element).toHaveAttribute('title', 'Foo');
     expect(element).not.toHaveAttribute('href');
   });
+
+  test('should show the vendorTitle in the confirmation dialog', () => {
+    const {render} = rendererWith({
+      capabilities: true,
+      router: true,
+      gmp: {settings: {vendorTitle: 'Example Product'}},
+    });
+    const {element} = render(
+      <ExternalLink title="Foo" to="http://foo.bar">
+        Bar
+      </ExternalLink>,
+    );
+
+    fireEvent.click(element);
+
+    expect(screen.getDialogTitle()).toHaveTextContent(
+      'You are leaving Example Product',
+    );
+    expect(screen.getDialogContent()).toHaveTextContent(
+      'This dialog will open a new window for http://foo.bar if you click on "follow link". Following this link is on your own responsibility. Example Product does not endorse the content you will see there.',
+    );
+  });
+
+  test('should show OPENVAS in the confirmation dialog when vendorTitle is not set', () => {
+    const {render} = rendererWith({
+      capabilities: true,
+      router: true,
+      gmp: {settings: {}},
+    });
+    const {element} = render(
+      <ExternalLink title="Foo" to="http://foo.bar">
+        Bar
+      </ExternalLink>,
+    );
+
+    fireEvent.click(element);
+
+    expect(screen.getDialogTitle()).toHaveTextContent(
+      'You are leaving OPENVAS',
+    );
+    expect(screen.getDialogContent()).toHaveTextContent(
+      'This dialog will open a new window for http://foo.bar if you click on "follow link". Following this link is on your own responsibility. OPENVAS does not endorse the content you will see there.',
+    );
+  });
 });

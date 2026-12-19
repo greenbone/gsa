@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useState} from 'react';
+import {useContext, useState} from 'react';
 import ConfirmationDialog from 'web/components/dialog/ConfirmationDialog';
 import {withTextOnly} from 'web/components/link/Link';
+import GmpContext from 'web/components/provider/GmpProvider';
 import useTranslation from 'web/hooks/useTranslation';
+import {productName} from 'web/utils/product-name';
 
 interface ExternalLinkProps extends Omit<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -34,13 +36,17 @@ const ExternalLink = ({children, to, ...props}: ExternalLinkProps) => {
     handleCloseDialog();
   };
 
-  const dialogTitle = _('You are leaving OPENVAS');
+  // The name of the product (vendorTitle) in place of OPENVAS and Greenbone.
+  // useContext, and not useGmp(), which throws without the provider (the
+  // tests of the upstream render this link without a gmp).
+  const product = productName(useContext(GmpContext)?.settings);
+  const dialogTitle = _('You are leaving {{- product}}', {product});
   const dialogText = _(
     'This dialog will open a new window for {{- to}} ' +
       'if you click on "follow link". Following this link is on your own ' +
-      'responsibility. Greenbone does not endorse the content you will ' +
+      'responsibility. {{- product}} does not endorse the content you will ' +
       'see there.',
-    {to},
+    {to, product},
   );
 
   return (

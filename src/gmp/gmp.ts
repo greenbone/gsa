@@ -246,7 +246,7 @@ class Gmp {
 
     this.http = http ?? new Http(this.settings, this.session);
 
-    this._login = new LoginCommand(this.http);
+    this._login = new LoginCommand(this.http, this.settings.vendorTitle);
 
     this._logoutListeners = [];
 

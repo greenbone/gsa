@@ -11,8 +11,11 @@ import _ from 'gmp/locale';
 import Login from 'gmp/models/login';
 
 class LoginCommand extends HttpCommand {
-  constructor(http: Http) {
+  private readonly vendorTitle?: string;
+
+  constructor(http: Http, vendorTitle?: string) {
     super(http);
+    this.vendorTitle = vendorTitle;
   }
 
   async login(username: string, password: string) {
@@ -45,12 +48,15 @@ class LoginCommand extends HttpCommand {
             rej.setMessage(_('GMP error during authentication'));
             break;
           case 503:
+            // the product name comes from the vendorTitle setting, as in the
+            // rest of the UI; OPENVAS is the name when it is not set.
             rej.setMessage(
               _(
-                'The Greenbone Vulnerability Manager service is not ' +
-                  'responding. This could be due to system maintenance. ' +
+                'The {{product}} service is not responding. ' +
+                  'This could be due to system maintenance. ' +
                   'Please try again later, check the system status, or ' +
                   'contact your system administrator.',
+                {product: this.vendorTitle ?? 'OPENVAS'},
               ),
             );
             break;
