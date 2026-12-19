@@ -136,7 +136,7 @@ const reportsReloadInterval = ({entities = []}) =>
     : USE_DEFAULT_RELOAD_INTERVAL;
 
 const FALLBACK_AUDIT_REPORT_LIST_FILTER = QueryFilter.fromString(
-  'report_compliance_levels=yniu sort-reverse=date first=1',
+  'min_qod=1 report_compliance_levels=yniu sort-reverse=date first=1',
 );
 
 export default withEntitiesContainer('auditreport', {

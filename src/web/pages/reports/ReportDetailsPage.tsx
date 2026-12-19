@@ -58,7 +58,7 @@ interface ReportTargetRef {
 const log = logger.getLogger('web.pages.reports.DetailsPage');
 
 const DEFAULT_FILTER = QueryFilter.fromString(
-  'levels=chml rows=100 min_qod=70 first=1 sort-reverse=severity result_hosts_only=0',
+  'levels=chmlgf rows=100 min_qod=1 first=1 sort-reverse=severity result_hosts_only=0',
 );
 
 export const REPORT_RESET_FILTER =
@@ -400,7 +400,7 @@ const ReportDetailsPage = () => {
     if (!reportFilter) return;
 
     if (reportFilter.has('min_qod')) {
-      const levelFilter = reportFilter.set('min_qod', 30);
+      const levelFilter = reportFilter.set('min_qod', 1);
       handleFilterChange(levelFilter);
     }
   }, [reportFilter, handleFilterChange]);
