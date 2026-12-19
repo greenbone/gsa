@@ -2514,6 +2514,16 @@
   "Switch color theme": "Trocar o esquema de cores",
   "The filter hid all items.": "O filtro escondeu todos os itens.",
   "Central de Comandos": "Central de Comandos",
+  "{{enabled}} of {{total}} providers enabled": "{{enabled}} de {{total}} provedores habilitados",
+  "{{count}} with API key": "{{count}} com chave de API",
   "Quick actions": "Ações rápidas",
-  "New scan": "Nova varredura"
+  "New scan": "Nova varredura",
+  "Ready to use": "Pronto para uso",
+  "Enabled, API key missing": "Habilitado, chave de API ausente",
+  "Disabled, key configured": "Desabilitado, chave configurada",
+  "Disabled, API key missing": "Desabilitado, chave de API ausente",
+  "Add an API key and enable this provider to use it.": "Adicione uma chave de API e habilite este provedor para usá-lo.",
+  "Enable this provider to use it.": "Habilite este provedor para usá-lo.",
+  "No provider has an API key configured. Add a key and enable a provider so the Command Center can draft remediation plans.": "Nenhum provedor tem uma chave de API configurada. Adicione uma chave e habilite um provedor para que a Central de Comandos possa gerar planos de remediação.",
+  "No AI provider is enabled. Enable a configured provider so the Command Center can draft remediation plans.": "Nenhum provedor de IA está habilitado. Habilite um provedor configurado para que a Central de Comandos possa gerar planos de remediação."
 }

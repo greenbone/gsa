@@ -339,24 +339,50 @@ const AckCheckbox = ({checked, description, onChange}: AckCheckboxProps) => {
 
 const ProviderSummary = ({provider: p}: ProviderSummaryProps) => {
   const [_] = useTranslation();
+  const ready = p.enabled && p.has_key;
+  const statusColor = ready
+    ? 'green'
+    : p.enabled && !p.has_key
+      ? 'red'
+      : 'gray';
+  const statusLabel = ready
+    ? _('Ready to use')
+    : p.enabled && !p.has_key
+      ? _('Enabled, API key missing')
+      : p.has_key
+        ? _('Disabled, key configured')
+        : _('Disabled, API key missing');
+  const hint = ready
+    ? null
+    : !p.has_key
+      ? _('Add an API key and enable this provider to use it.')
+      : _('Enable this provider to use it.');
   return (
-    <Stack gap={0}>
-      <Text fw={600}>
-        {p.name}{' '}
-        <Text span c="dimmed">
-          ({p.kind})
+    <Stack gap={4}>
+      <Group align="center" gap="xs" wrap="wrap">
+        <Text fw={600}>
+          {p.name}{' '}
+          <Text span c="dimmed">
+            ({p.kind})
+          </Text>
         </Text>
-      </Text>
+        <Badge color={statusColor} data-provider-status="" variant="light">
+          {statusLabel}
+        </Badge>
+      </Group>
       <Text c="dimmed" size="xs">
         {p.base_url}
         {p.model ? ' · ' + p.model : ''}
         {' · '}
         {p.eu_region ? _('EU') : '-'}/{p.zdr ? 'ZDR' : '-'}
         {' · '}
-        {p.enabled ? _('enabled') : _('disabled')}
-        {' · '}
         {p.has_key ? '····' + (p.key_last4 ?? '') : _('no key')}
       </Text>
+      {hint !== null && (
+        <Text c={p.enabled && !p.has_key ? 'red' : 'dimmed'} size="xs">
+          {hint}
+        </Text>
+      )}
     </Stack>
   );
 };
@@ -568,10 +594,7 @@ const PresetCard = ({provider: p, token, onSaved}: PresetCardProps) => {
   if (form.ack && p.data_policy_ack === true) {
     const by = p.data_policy_ack_by ?? '';
     const at = p.data_policy_ack_at ?? '';
-    const date =
-      at === ''
-        ? ''
-        : formatApiDate(at, timezone);
+    const date = at === '' ? '' : formatApiDate(at, timezone);
     if (date === '') {
       ackLine = _('Acknowledgement recorded');
     } else if (by === '' || by === UNKNOWN_OPERATOR) {
@@ -1170,6 +1193,9 @@ const AiProvidersPage: React.FC = () => {
     }
   }
 
+  const enabledCount = providers.filter(p => p.enabled).length;
+  const keyCount = providers.filter(p => p.has_key).length;
+
   return (
     <Stack gap="md" p="md">
       <PageTitle title={_('AI Providers')} />
@@ -1187,6 +1213,35 @@ const AiProvidersPage: React.FC = () => {
               )}
         </Text>
       )}
+      {policy !== null && !loading && loadError === '' && (
+        <Group gap="xs" wrap="wrap">
+          <Badge color={enabledCount > 0 ? 'green' : 'yellow'} variant="light">
+            {_('{{enabled}} of {{total}} providers enabled', {
+              enabled: enabledCount,
+              total: providers.length,
+            })}
+          </Badge>
+          <Badge color={keyCount > 0 ? 'blue' : 'yellow'} variant="light">
+            {_('{{count}} with API key', {
+              count: keyCount,
+            })}
+          </Badge>
+        </Group>
+      )}
+      {policy !== null &&
+        !loading &&
+        loadError === '' &&
+        enabledCount === 0 && (
+          <Alert color="yellow" role="note" variant="light">
+            {keyCount === 0
+              ? _(
+                  'No provider has an API key configured. Add a key and enable a provider so the Command Center can draft remediation plans.',
+                )
+              : _(
+                  'No AI provider is enabled. Enable a configured provider so the Command Center can draft remediation plans.',
+                )}
+          </Alert>
+        )}
       <LiveRegion role="status">
         {loading && (
           <>
