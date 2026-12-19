@@ -71,6 +71,7 @@ Page.propTypes = {
 
 const fallbackFilter = QueryFilter.fromString(
   'apply_overrides=0 levels=chmlgf min_qod=1 sort-reverse=severity',
+);
 
 export default withEntitiesContainer('result', {
   entitiesSelector,

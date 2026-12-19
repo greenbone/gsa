@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useCallback, useLayoutEffect} from 'react';
+import {useCallback, useId, useLayoutEffect} from 'react';
 import {ScrollArea} from '@mantine/core';
 import {Modal} from '@greenbone/ui-lib';
 import styled from 'styled-components';
@@ -89,7 +89,8 @@ const Dialog = ({
   const [_] = useTranslation();
   // Suricatoos: the dialog on top, by the stack of the mounted dialogs: only it
   // closes on Esc and traps the focus (§6.2 of the design)
-  const isTopDialog = useIsTopDialog();
+  const dialogId = useId();
+  const isTopDialog = useIsTopDialog(dialogId);
   const handleClose = useCallback(() => {
     if (isDefined(onClose)) {
       onClose();
@@ -98,18 +99,19 @@ const Dialog = ({
 
   useLayoutEffect(() => {
     const applyStyles = () => {
-      const modalRoots = document.querySelectorAll(
-        '[data-portal="true"] > div > .mantine-Modal-root',
-      );
+      const modalRoots = document.querySelectorAll('.mantine-Modal-root');
       modalRoots.forEach((modalRoot, index) => {
         const overlay = modalRoot.querySelector<HTMLElement>(
           '.mantine-Modal-overlay',
         );
         if (overlay) {
           const isTopmostModal = index === modalRoots.length - 1;
-          overlay.style.backgroundColor = isTopmostModal
+          const color = isTopmostModal
             ? 'rgba(0, 0, 0, 0.6)'
             : 'transparent';
+          if (overlay.style.backgroundColor !== color) {
+            overlay.style.backgroundColor = color;
+          }
         }
       });
     };
@@ -117,8 +119,7 @@ const Dialog = ({
     applyStyles();
 
     const observer = new MutationObserver(() => {
-      const portals = document.querySelectorAll('[data-portal="true"]');
-      if (portals.length > 0) {
+      if (document.querySelector('.mantine-Modal-root')) {
         applyStyles();
       }
     });
@@ -144,6 +145,7 @@ const Dialog = ({
       closeButtonProps={{'aria-label': _('Close')}}
       // Suricatoos: only the dialog on top closes on Esc (§6.2 of the design)
       closeOnEscape={isTopDialog}
+      data-suricatoos-dialog-id={dialogId}
       data-testid={testId}
       height={height}
       opened={true}

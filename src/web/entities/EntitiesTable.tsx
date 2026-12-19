@@ -393,7 +393,7 @@ function EntitiesTable<
       {footnote ? (
         // Suricatoos: the theme hides the text of the filter and keeps the
         // pagination on the right (§6.2)
-        <Layout align="space-between" data-testid="entities-table-footer" data-sur-rodape-tabela="">
+        <Layout align="space-between" data-sur-rodape-tabela="" data-testid="entities-table-footer">
           <FootNote data-sur-filtro="">
             {_('(Applied filter: {{- filter}})', {filter: filterString})}
           </FootNote>

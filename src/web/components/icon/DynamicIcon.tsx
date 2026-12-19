@@ -58,7 +58,7 @@ export function DynamicIcon<TValue = string | undefined>({
   const isMounted = useRef(true);
   const {width, height} = useIconSize(size);
   const inToolbarOfList = useContext(SurToolbarContext);
-  const color = colorProp ?? 'black';
+  const color = colorProp ?? Theme.text;
   // Suricatoos: the icon of lucide in the default color (the black of the
   // upstream) carries a mark, by which the theme paints it in the dark scheme
   // only (§6.2 of the design); an icon with a color of its own does not

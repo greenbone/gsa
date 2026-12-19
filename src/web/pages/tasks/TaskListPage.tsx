@@ -5,7 +5,8 @@
 
 import {useEffect, useRef} from 'react';
 import {useLocation} from 'react-router';
-import Filter, {TASKS_FILTER_FILTER} from 'gmp/models/filter';
+import {TASKS_FILTER_FILTER} from 'gmp/models/filter';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import type Task from 'gmp/models/task';
 import DashboardControlsContainer from 'web/components/dashboard/DashboardControlsContainer';
 import {TaskIcon} from 'web/components/icon';
@@ -172,7 +173,7 @@ export const taskReloadInterval = ({entities = []}: {entities: Task[]}) =>
 
 // O dialogo de filtro desta pagina oferece o campo QoD, mas a lista nao
 // declarava filtro padrao — o campo abria vazio. Alinha com as demais telas.
-const fallbackFilter = Filter.fromString('min_qod=1 sort=name first=1 rows=10');
+const fallbackFilter = QueryFilter.fromString('min_qod=1 sort=name first=1 rows=10');
 
 export default withEntitiesContainer('task', {
   entitiesSelector,

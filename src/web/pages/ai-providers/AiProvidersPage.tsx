@@ -863,7 +863,8 @@ const GenericProviders = ({
   // A provider deleted while being edited leaves the form.
   useEffect(() => {
     if (form.id !== '' && !providers.some(p => p.id === form.id)) {
-      setForm({...EMPTY});
+      const id = setTimeout(() => setForm({...EMPTY}), 0);
+      return () => clearTimeout(id);
     }
   }, [providers, form.id]);
 
@@ -1068,6 +1069,7 @@ const AiProvidersPage: React.FC = () => {
 
   const load = useCallback(
     async (signal: AbortSignal) => {
+      await Promise.resolve();
       setLoading(true);
       setLoadError('');
       try {
@@ -1112,7 +1114,11 @@ const AiProvidersPage: React.FC = () => {
   // must not overwrite the state of the page that replaced it.
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) {
+        void load(controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [load]);
 

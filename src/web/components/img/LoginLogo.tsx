@@ -10,7 +10,8 @@ import useGmp from 'web/hooks/useGmp';
 
 const OPENVAS_LOGO = 'openvasHorizontal.svg';
 const OPENVAS_SCAN_LOGO = 'openvasHorizontal-scan.svg';
-const DARK_LOGO = 'openvasHorizontal-dark.svg';
+const OPENVAS_DARK_LOGO = 'openvasHorizontal-dark.svg';
+const OPENVAS_SCAN_DARK_LOGO = 'openvasHorizontal-scan-dark.svg';
 
 const StyledImage = styled(Image)`
   display: flex;
@@ -19,19 +20,20 @@ const StyledImage = styled(Image)`
 
 const LoginLogo = () => {
   const gmp = useGmp();
-  const colorScheme = useComputedColorScheme('light');
-  const loginTopLogo =
-    colorScheme === 'dark'
-      ? DARK_LOGO
-      : gmp?.settings?.vendorLabel
-        ? OPENVAS_SCAN_LOGO
-        : OPENVAS_LOGO;
+  const isDark = useComputedColorScheme('light') === 'dark';
+  const isScanLogo = Boolean(gmp?.settings?.vendorLabel);
+  const loginTopLogo = isScanLogo
+    ? isDark
+      ? OPENVAS_SCAN_DARK_LOGO
+      : OPENVAS_SCAN_LOGO
+    : isDark
+      ? OPENVAS_DARK_LOGO
+      : OPENVAS_LOGO;
 
   // The wordmark is the product's own (GSA_VENDOR_TITLE, as in the page title);
   // without a configured title the text stays what the upstream shows.
   const alt =
-    gmp.settings.vendorTitle ??
-    (gmp.settings.vendorLabel ? 'OPENVAS SCAN' : 'OPENVAS');
+    gmp?.settings?.vendorTitle ?? (isScanLogo ? 'OPENVAS SCAN' : 'OPENVAS');
 
   return <StyledImage alt={alt} data-testid="login-logo" src={loginTopLogo} />;
 };

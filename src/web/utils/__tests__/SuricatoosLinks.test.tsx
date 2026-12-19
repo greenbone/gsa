@@ -106,7 +106,7 @@ describe('the help of Greenbone, hidden by the theme', () => {
 });
 
 describe('the links of Mantine against the links of the GSA', () => {
-  // The GlobalStyles.jsx of the GSA paints every link (a:link, a:visited, a:hover
+  // The GlobalStyles.tsx of the GSA paints every link (a:link, a:visited, a:hover
   // and a:focus) with specificity 0,1,1, which beats the class of the Anchor and
   // of the item of the Menu of Mantine (0,1,0): the links of the fork (the About
   // of the login and the two of its page, the links of the user menu) would come
@@ -117,7 +117,7 @@ describe('the links of Mantine against the links of the GSA', () => {
   // the CSS of the createGlobalStyle, without its interpolations
   const gsa = cssRules(
     (
-      readCss('src/web/components/layout/GlobalStyles.jsx').match(
+      readCss('src/web/components/layout/GlobalStyles.tsx').match(
         /createGlobalStyle`([^`]*)`/,
       )?.[1] ?? ''
     ).replace(/\$\{[^}]*\}/g, 'x'),

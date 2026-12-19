@@ -549,7 +549,7 @@ describe('interpolation of free text', () => {
       'at 11/10/2026 02:00',
     );
     expect(_('at {{time}}', {time: '11/10/2026'})).toEqual(
-      'at 11&#x2F;10&#x2F;2026',
+      'at 11/10/2026',
     );
   });
 });

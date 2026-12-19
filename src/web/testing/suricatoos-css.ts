@@ -13,6 +13,12 @@ export interface CssRule {
   declarations: CssDeclaration[];
 }
 
+interface Weight {
+  important: boolean;
+  spec: number[];
+  order: number;
+}
+
 // Splits a declaration block at the semicolons that are not inside parentheses
 // or quotes (a url(data:...;base64,...) has one).
 const splitDeclarations = (block: string): string[] => {
@@ -160,12 +166,6 @@ export const specificity = (selector: string): [number, number, number] => {
     (bare.match(/(?:^|[\s>+~])[a-z][\w-]*/gi)?.length ?? 0);
   return count;
 };
-
-interface Weight {
-  important: boolean;
-  spec: number[];
-  order: number;
-}
 
 // The cascade of the CSS between two declarations: the !important one, then the
 // more specific, then the later in the file.

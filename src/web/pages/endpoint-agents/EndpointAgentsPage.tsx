@@ -222,7 +222,7 @@ const EndpointAgentsPage = () => {
   };
 
   return (
-    <React.Fragment>
+    <>
       <PageTitle title={_('Endpoint Agents')} />
       <Layout flex="column">
         <Section title={_('Endpoint Agents')} />
@@ -374,7 +374,7 @@ const EndpointAgentsPage = () => {
           )}
         </Layout>
       </Layout>
-    </React.Fragment>
+    </>
   );
 };
 

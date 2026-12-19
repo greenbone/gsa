@@ -30,7 +30,7 @@ const json = (status: number, body: unknown) =>
 
 const serve = (policy: unknown, providers: unknown[]) => {
   fetchMock.mockImplementation(async input => {
-    const url = new URL(String(input), 'http://localhost');
+    const url = new URL(String(input as string), 'http://localhost');
     if (url.pathname === '/ai-providers/api/policy') {
       return json(200, policy);
     }

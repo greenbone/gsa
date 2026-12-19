@@ -3,10 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-export const BROWSER_LANGUAGE = 'Browser Language';
-
-export const LANGUAGE_CODES = ['en', 'es', 'pt_BR'] as const;
-
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
 export type Language = {
@@ -15,6 +11,10 @@ export type Language = {
 };
 
 export type LanguagesType = Record<LanguageCode, Language>;
+
+export const BROWSER_LANGUAGE = 'Browser Language';
+
+export const LANGUAGE_CODES = ['en', 'es', 'pt_BR'] as const;
 
 export const isLanguageCode = (value: string): value is LanguageCode =>
   LANGUAGE_CODES.includes(value as LanguageCode);

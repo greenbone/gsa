@@ -84,7 +84,7 @@ describe('Header tests', () => {
 
       const logoLink = screen.getByTestId('header-logo-link');
       expect(logoLink).toHaveAttribute('href', '/dashboards');
-      expect(logoLink.querySelector('svg')).toHaveAttribute('width', '150px');
+      expect(logoLink.querySelector('svg')).toHaveAttribute('width', '170px');
       expect(logoLink.querySelector('svg')).toHaveAttribute('height', '40px');
     });
 

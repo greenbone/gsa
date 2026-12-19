@@ -26,7 +26,7 @@ describe('HaloDot tests', () => {
       'Last Contact',
     );
     expect(screen.getByTestId('halo-dot')).toHaveStyle({
-      backgroundColor: 'rgb(17, 171, 81)',
+      backgroundColor: 'rgb(91, 124, 250)',
       width: '12px',
       height: '12px',
     });

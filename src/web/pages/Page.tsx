@@ -15,6 +15,7 @@ import useTranslation from 'web/hooks/useTranslation';
 
 interface PageProps {
   children: React.ReactNode;
+  contentLayout?: 'fill';
 }
 
 const Page = ({children}: PageProps) => {

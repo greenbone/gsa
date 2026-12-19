@@ -50,7 +50,7 @@ const manualUrl = 'test/';
 const emptyCollectionResponse = () => ({
   data: [],
   meta: {
-    filter: Filter.fromString(),
+    filter: QueryFilter.fromString(),
     counts: new CollectionCounts(),
   },
 });
@@ -61,9 +61,9 @@ const emptyCollectionMock = () =>
 const loadTaskListStore = (store: ReturnType<typeof rendererWith>['store']) => {
   store.dispatch(loadingActions.success({rowsperpage: {value: '2'}}));
   store.dispatch(
-    defaultFilterLoadingActions.success('task', Filter.fromString('foo=bar')),
+    defaultFilterLoadingActions.success('task', QueryFilter.fromString('foo=bar')),
   );
-  const filter = Filter.fromString('first=1 rows=10');
+  const filter = QueryFilter.fromString('first=1 rows=10');
   store.dispatch(
     entitiesLoadingActions.success(
       [task],

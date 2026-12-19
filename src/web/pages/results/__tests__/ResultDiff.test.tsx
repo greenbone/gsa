@@ -44,7 +44,7 @@ describe('ResultDiff tests', () => {
     expect(items[2]).toHaveTextContent(
       '+Remote SSH server banner: SSH-2.0-OpenSSH_7.6p1 Ubuntu-4ubuntu0.3',
     );
-    expect(items[2]).toHaveStyle('background-color: rgb(161, 221, 186)');
-    expect(items[2]).toHaveStyle('color: rgb(7, 67, 32)');
+    expect(items[2]).toHaveStyle('background-color: rgb(169, 184, 255)');
+    expect(items[2]).toHaveStyle('color: rgb(42, 58, 122)');
   });
 });

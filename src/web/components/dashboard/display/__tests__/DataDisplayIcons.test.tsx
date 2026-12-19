@@ -17,7 +17,7 @@ describe('DataDisplayIcons component tests', () => {
 
     expect(screen.getByTitle('Select Filter')).toBeInTheDocument();
     expect(screen.getByTitle('Download SVG')).toBeInTheDocument();
-    expect(screen.getByTitle('Download CSV')).toBeInTheDocument();
+    expect(screen.queryByTitle('Download CSV')).not.toBeInTheDocument();
     expect(screen.getByTitle('Toggle Legend')).toBeInTheDocument();
   });
 
@@ -41,13 +41,11 @@ describe('DataDisplayIcons component tests', () => {
   test('should call action handlers and toggle the legend state', () => {
     const onSelectFilterClick = testing.fn();
     const onDownloadSvgClick = testing.fn();
-    const onDownloadCsvClick = testing.fn();
     const setState = testing.fn();
 
     render(
       <DataDisplayIcons
         setState={setState}
-        onDownloadCsvClick={onDownloadCsvClick}
         onDownloadSvgClick={onDownloadSvgClick}
         onSelectFilterClick={onSelectFilterClick}
       />,
@@ -55,12 +53,10 @@ describe('DataDisplayIcons component tests', () => {
 
     fireEvent.click(screen.getByTitle('Select Filter'));
     fireEvent.click(screen.getByTitle('Download SVG'));
-    fireEvent.click(screen.getByTitle('Download CSV'));
     fireEvent.click(screen.getByTitle('Toggle Legend'));
 
     expect(onSelectFilterClick).toHaveBeenCalledTimes(1);
     expect(onDownloadSvgClick).toHaveBeenCalledTimes(1);
-    expect(onDownloadCsvClick).toHaveBeenCalledTimes(1);
     expect(setState).toHaveBeenCalledTimes(1);
 
     const updateLegend = setState.mock.calls[0][0] as (

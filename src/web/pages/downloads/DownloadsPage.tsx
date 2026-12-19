@@ -194,9 +194,12 @@ const DownloadsPage = () => {
     }
     // Deprecated, but it still works in a page without a secure context, from
     // the click that asked for the copy, with the command selected.
+    const legacyExecCommand = (
+      document as unknown as {execCommand?: (command: string) => boolean}
+    ).execCommand;
     let done = false;
     try {
-      done = document.execCommand('copy');
+      done = legacyExecCommand?.('copy') ?? false;
     } catch {
       done = false;
     }
@@ -226,7 +229,7 @@ const DownloadsPage = () => {
       : undefined;
 
   return (
-    <React.Fragment>
+    <>
       <PageTitle title={_('Activate Agent')} />
       <Layout flex="column">
         <Section title={_('Activate a Suricatoos Agent')} />
@@ -355,7 +358,7 @@ const DownloadsPage = () => {
           ) : null}
         </Layout>
       </Layout>
-    </React.Fragment>
+    </>
   );
 };
 

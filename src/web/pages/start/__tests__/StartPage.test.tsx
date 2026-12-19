@@ -12,7 +12,6 @@ import {
   fireEvent,
   waitFor,
 } from 'web/testing';
-import Capabilities from 'gmp/capabilities/capabilities';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import StartPage from 'web/pages/start/StartPage';
@@ -77,7 +76,7 @@ describe('StartPage tests', () => {
     const gmp = createGmp(getSetting);
 
     const {render} = rendererWith({
-      gmp: createGmp(),
+      gmp,
       capabilities: true,
       router: true,
     });

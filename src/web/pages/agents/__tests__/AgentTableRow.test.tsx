@@ -51,7 +51,7 @@ describe('AgentTableRow tests', () => {
       screen.getByRole('img', {
         name: 'Operating system support status: supported',
       }),
-    ).toHaveStyle({backgroundColor: '#11ab51'});
+    ).toHaveStyle({backgroundColor: '#5b7cfa'});
 
     expect(osName).toHaveAttribute('title', cpe);
   });

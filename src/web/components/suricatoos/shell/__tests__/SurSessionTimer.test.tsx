@@ -33,6 +33,7 @@ describe('SurSessionTimer', () => {
       .fn()
       .mockResolvedValue({data: NOW.add(10, 'minutes')});
     const gmp = {
+      isLoggingOut: () => false,
       session: createSession({sessionTimeout: NOW.add(5, 'minutes')}),
       user: {renewSession},
     };

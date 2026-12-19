@@ -14,7 +14,7 @@ import {rendererWith, screen, within} from 'web/testing';
 import fs from 'node:fs';
 import path from 'node:path';
 import CollectionCounts from 'gmp/collection/collection-counts';
-import Filter from 'gmp/models/filter';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import type Model from 'gmp/models/model';
 import Role from 'gmp/models/role';
 import {createSession} from 'gmp/testing';
@@ -209,7 +209,7 @@ const renderRoles = ({
     <RoleTable
       entities={entities}
       entitiesCounts={counts}
-      filter={Filter.fromString('name=x')}
+      filter={QueryFilter.fromString('name=x')}
     />,
   );
 };
@@ -367,7 +367,7 @@ const renderExpandedRow = (rowsBefore: number) => {
             <TableData>{`Row ${index + 1}`}</TableData>
           </TableRow>
         ))}
-        <Details entity={{id: 't1'} as unknown as Model} links={false} />
+        <Details detailsExpanded entity={{id: 't1'} as unknown as Model} links={false} />
       </TableBody>
     </StripedTable>,
   );

@@ -5,12 +5,7 @@
 
 import {_} from 'gmp/locale/lang';
 import {type DisplaySetStateFunc} from 'web/components/dashboard/display';
-import {
-  DownloadSvgIcon,
-  DownloadCsvIcon,
-  FilterIcon,
-  LegendIcon,
-} from 'web/components/icon';
+import {DownloadIcon, FilterIcon, LegendIcon} from 'web/components/icon';
 
 interface DataDisplayIconsState {
   showLegend?: boolean;
@@ -29,26 +24,30 @@ export interface DataDisplayIconsProps<TState extends DataDisplayIconsState> {
 
 const DataDisplayIcons = <TState extends DataDisplayIconsState>({
   setState,
-  showCsvDownload = true,
   showSvgDownload = true,
   showFilterSelection = true,
   showToggleLegend = true,
-  onDownloadCsvClick,
   onDownloadSvgClick,
   onSelectFilterClick,
 }: DataDisplayIconsProps<TState>) => (
   <>
     {showFilterSelection && (
-      <FilterIcon title={_('Select Filter')} onClick={onSelectFilterClick} />
+      <FilterIcon
+        aria-label={_('Select Filter')}
+        title={_('Select Filter')}
+        onClick={onSelectFilterClick}
+      />
     )}
     {showSvgDownload && (
-      <DownloadSvgIcon title={_('Download SVG')} onClick={onDownloadSvgClick} />
-    )}
-    {showCsvDownload && (
-      <DownloadCsvIcon title={_('Download CSV')} onClick={onDownloadCsvClick} />
+      <DownloadIcon
+        aria-label={_('Download SVG')}
+        title={_('Download SVG')}
+        onClick={onDownloadSvgClick}
+      />
     )}
     {showToggleLegend && (
       <LegendIcon
+        aria-label={_('Toggle Legend')}
         title={_('Toggle Legend')}
         onClick={() => {
           setState(

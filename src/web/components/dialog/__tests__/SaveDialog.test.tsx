@@ -5,6 +5,7 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, render, fireEvent, waitFor} from 'web/testing';
+import {cssRules, winningValue} from 'web/testing/suricatoos-css';
 import SaveDialog from 'web/components/dialog/SaveDialog';
 
 describe('SaveDialog tests', () => {
@@ -371,7 +372,14 @@ describe('SaveDialog tests', () => {
     );
 
     const dialog = screen.getDialog();
-    expect(dialog).toHaveStyle('width: 409.6px');
+    const styles = cssRules(
+      [...document.head.querySelectorAll('style')]
+        .map(style => style.textContent ?? '')
+        .join('\n'),
+    );
+    expect(winningValue(styles, dialog, 'width', {hover: false})).toBe(
+      'var(--modal-size-xl)',
+    );
   });
 
   test('should merge default and controlled values', () => {

@@ -62,7 +62,7 @@ const json = (status: number, body: unknown) =>
 // Answers by path; whatever has no route is a 404 that names the path.
 const serve = (routes: Record<string, Handler>) => {
   fetchMock.mockImplementation(async (input, init) => {
-    const url = new URL(String(input), 'http://localhost');
+    const url = new URL(String(input as string), 'http://localhost');
     const handler = routes[url.pathname];
     return handler
       ? handler(url, init)
@@ -74,7 +74,7 @@ const never = () => new Promise<Response>(() => {});
 
 const calls = (path: string) =>
   fetchMock.mock.calls.filter(
-    ([input]) => new URL(String(input), 'http://localhost').pathname === path,
+    ([input]) => new URL(String(input as string), 'http://localhost').pathname === path,
   );
 
 const createGmp = (settings: Record<string, unknown> = {}) => ({
@@ -199,7 +199,7 @@ describe('Endpoint Agents', () => {
     await tabTo(userEvent, scan);
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(calls('/agents/scan')).toHaveLength(1));
-    expect(String(calls('/agents/scan')[0][0])).toBe(
+    expect(calls('/agents/scan')[0][0]).toBe(
       '/agents/scan?id=srv-web-01&token=tok',
     );
     expect(calls('/agents/scan')[0][1]?.method).toBe('POST');
@@ -316,7 +316,7 @@ describe('Activate Agent', () => {
     await tabTo(userEvent, docker);
     await userEvent.keyboard('{Enter}');
     await screen.findByText(ENROLL.command);
-    expect(String(calls('/agent/provision/enroll-command')[0][0])).toBe(
+    expect(calls('/agent/provision/enroll-command')[0][0]).toBe(
       '/agent/provision/enroll-command?tenant=acme&target=docker&token=tok',
     );
   });
@@ -421,10 +421,10 @@ describe('Feed update', () => {
       screen.getByRole('switch', {name: 'Enable automatic update'}),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('textbox', {name: 'Frequency'}),
+      screen.getByRole('combobox', {name: 'Frequency'}),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('textbox', {name: 'Day of week'}),
+      screen.getByRole('combobox', {name: 'Day of week'}),
     ).toBeInTheDocument();
   });
 
@@ -574,7 +574,7 @@ describe('AI Providers', () => {
         'type',
         'password',
       );
-      expect(inside.getByRole('textbox', {name: 'Model'})).toBeInTheDocument();
+      expect(inside.getByRole('combobox', {name: 'Model'})).toBeInTheDocument();
       expect(
         inside.getByRole('checkbox', {name: /Free models may log/}),
       ).toBeInTheDocument();
@@ -595,7 +595,7 @@ describe('AI Providers', () => {
     expect(
       screen.getByLabelText('API key (leave blank to keep the current one)'),
     ).toHaveAttribute('type', 'password');
-    expect(screen.getByRole('textbox', {name: 'Type'})).toBeInTheDocument();
+    expect(screen.getByRole('combobox', {name: 'Type'})).toBeInTheDocument();
     for (const label of ['EU region', 'Zero data retention (ZDR)', 'Enabled']) {
       expect(screen.getByRole('switch', {name: label})).toBeInTheDocument();
     }
@@ -653,7 +653,7 @@ describe('AI Providers', () => {
     const {render} = rendererWith({gmp: createGmp()});
     const {userEvent} = render(<AiProvidersPage />);
     const card = within(await screen.findByRole('group', {name: 'OpenRouter'}));
-    const model = card.getByRole('textbox', {name: 'Model'});
+    const model = card.getByRole('combobox', {name: 'Model'});
 
     await userEvent.click(model);
     await waitFor(() => expect(model).toHaveAttribute('aria-invalid', 'true'));

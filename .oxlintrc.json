@@ -52,7 +52,8 @@
         "allow": [
           "dayjs/**",
           "whatwg-fetch",
-          "@testing-library/jest-dom/vitest"
+          "@testing-library/jest-dom/vitest",
+          "@fontsource/**"
         ]
       }
     ],

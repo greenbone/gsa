@@ -69,7 +69,7 @@ const parseColor = (text: string): Rgba => {
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(value);
   if (hex) {
     const h =
-      hex[1].length === 3 ? [...hex[1]].map(c => c + c).join('') : hex[1];
+      hex[1].length === 3 ? hex[1].split('').map(c => c + c).join('') : hex[1];
     return [
       parseInt(h.slice(0, 2), 16),
       parseInt(h.slice(2, 4), 16),
@@ -351,7 +351,7 @@ describe('the tokens of the severities', () => {
   // the light ones are fills, not text (#D4DAE1 is 1.4:1 on white).
   test('are the colors of Theme.tsx', () => {
     const themeTsx = fs.readFileSync(
-      path.join(process.cwd(), 'src/web/utils/Theme.tsx'),
+      path.join(process.cwd(), 'src/web/utils/theme.ts'),
       'utf8',
     );
     const root = customProperties('light');
@@ -361,7 +361,7 @@ describe('the tokens of the severities', () => {
       )
         .exec(themeTsx)?.[1]
         ?.toLowerCase();
-      expect(declared, `severityClass${name} in Theme.tsx`).toBeDefined();
+      expect(declared, `severityClass${name} in theme.ts`).toBeDefined();
       expect(
         root.get(`--sur-sev-${name.toLowerCase()}`)?.toLowerCase(),
         name,

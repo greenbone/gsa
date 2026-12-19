@@ -33,7 +33,7 @@ interface SaveDialogProps<TValues, TDefaultValues> {
   isLoading?: boolean; // for loading state controlled from parent. disables the save button
   title: string;
   values?: TValues; // should be used for controlled values handles outside of the SaveDialog. They are expected to be updated via separate handler functions.
-  width?: string; // width of the dialog, default is '40vw'
+  width?: string; // width of the dialog; without it, the default of the Dialog
   onClose?: () => void; // function to call when dialog is closed
   onError?: (error: Error) => void; // function to call when an error occurs
   onErrorClose?: () => void; // function to call when error dialog is closed
@@ -69,7 +69,8 @@ const SaveDialog = <TValues, TDefaultValues = {}>({
   isLoading = false,
   title,
   values,
-  width = '40vw',
+  // Suricatoos: no default width of its own, the one of the Dialog (§6.2)
+  width,
   onClose,
   onError,
   onErrorClose,

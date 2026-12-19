@@ -59,7 +59,7 @@ const json = (status: number, body: unknown) =>
 // Answers by path; whatever has no route is a 404 that names the path.
 const serve = (routes: Record<string, Handler>) => {
   fetchMock.mockImplementation(async (input, init) => {
-    const url = new URL(String(input), 'http://localhost');
+    const url = new URL(String(input as string), 'http://localhost');
     const handler = routes[url.pathname];
     return handler
       ? handler(url, init)
@@ -69,7 +69,7 @@ const serve = (routes: Record<string, Handler>) => {
 
 const calls = (path: string) =>
   fetchMock.mock.calls.filter(
-    ([input]) => new URL(String(input), 'http://localhost').pathname === path,
+    ([input]) => new URL(String(input as string), 'http://localhost').pathname === path,
   );
 
 const createGmp = (settings: Record<string, unknown> = {}) => ({
@@ -988,6 +988,8 @@ describe('the information panel', () => {
     expect(fromTheme(notice.close, 'color')).toBeUndefined();
     // the measured cascade sees the CSS of the upstream: without it, the tests
     // of the dark scheme would set the theme against nothing
-    expect(cascade(info.panel, 'background-color')).toBe('#fff');
+    expect(cascade(info.panel, 'background-color')).toBe(
+      'var(--gsa-surface, #fff)',
+    );
   });
 });

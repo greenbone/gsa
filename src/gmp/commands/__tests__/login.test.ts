@@ -55,7 +55,7 @@ describe('LoginCommand tests', () => {
     [500, 'GMP error during authentication'],
     [
       503,
-      'The Greenbone Vulnerability Manager service is not responding. This could be due to system maintenance. Please try again later, check the system status, or contact your system administrator.',
+      'The Suricatoos Vulnerability Manager service is not responding. This could be due to system maintenance. Please try again later, check the system status, or contact your system administrator.',
     ],
   ])(
     'should translate a %s response rejection',

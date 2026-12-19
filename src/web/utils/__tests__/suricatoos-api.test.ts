@@ -729,8 +729,8 @@ describe('usePolling', () => {
 
     await flush(60000);
     await act(() => result.current.refresh());
-    await setHidden(true);
-    await setHidden(false);
+    setHidden(true);
+    setHidden(false);
     await flush(60000);
 
     expect(poll).toHaveBeenCalledTimes(1);
@@ -785,12 +785,12 @@ describe('usePolling', () => {
     await flush();
     expect(poll).toHaveBeenCalledTimes(1);
 
-    await setHidden(true);
+    setHidden(true);
     await flush(10000);
     expect(poll).toHaveBeenCalledTimes(1);
 
     // The next poll is long overdue: it runs as soon as the tab shows.
-    await setHidden(false);
+    setHidden(false);
     await flush();
     expect(poll).toHaveBeenCalledTimes(2);
     await flush(1000);
@@ -801,8 +801,8 @@ describe('usePolling', () => {
     const {poll, calls} = controlledPoll();
 
     renderHook(() => usePolling(poll, 1000));
-    await setHidden(true);
-    await setHidden(false);
+    setHidden(true);
+    setHidden(false);
     expect(poll).toHaveBeenCalledTimes(1);
 
     await act(async () => calls[0].done.resolve());
@@ -816,14 +816,14 @@ describe('usePolling', () => {
     const {poll, calls} = controlledPoll();
 
     const {result} = renderHook(() => usePolling(poll, 60000));
-    await setHidden(true);
+    setHidden(true);
     await act(() => result.current.refresh());
     // The poll in flight started before the refresh: it does not answer it.
     await act(async () => calls[0].done.resolve());
     await flush(1000);
     expect(poll).toHaveBeenCalledTimes(1);
 
-    await setHidden(false);
+    setHidden(false);
     expect(poll).toHaveBeenCalledTimes(2);
   });
 
@@ -831,12 +831,12 @@ describe('usePolling', () => {
     const {poll, calls} = controlledPoll();
 
     renderHook(() => usePolling(poll, 1000));
-    await setHidden(true);
+    setHidden(true);
     await act(async () => calls[0].done.resolve());
     await flush(10000);
     expect(poll).toHaveBeenCalledTimes(1);
 
-    await setHidden(false);
+    setHidden(false);
     await flush();
     expect(poll).toHaveBeenCalledTimes(2);
   });
@@ -848,9 +848,9 @@ describe('usePolling', () => {
 
     renderHook(() => usePolling(poll, 1000));
     await flush(200);
-    await setHidden(true);
+    setHidden(true);
     await flush(300);
-    await setHidden(false);
+    setHidden(false);
     await flush();
     expect(poll).toHaveBeenCalledTimes(1);
 
@@ -870,7 +870,7 @@ describe('usePolling', () => {
     await flush(10000);
     expect(poll).not.toHaveBeenCalled();
 
-    await setHidden(false);
+    setHidden(false);
     await flush();
     expect(poll).toHaveBeenCalledTimes(1);
   });
@@ -975,11 +975,11 @@ describe('usePolling', () => {
 
     const {result} = renderHook(() => usePolling(poll, 60000));
     await flush();
-    await setHidden(true);
+    setHidden(true);
     await act(() => result.current.refresh());
     expect(poll).toHaveBeenCalledTimes(1);
 
-    await setHidden(false);
+    setHidden(false);
     await flush();
     expect(poll).toHaveBeenCalledTimes(2);
   });

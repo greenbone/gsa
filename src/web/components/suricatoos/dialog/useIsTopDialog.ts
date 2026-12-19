@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useId, useLayoutEffect, useSyncExternalStore} from 'react';
+import {useLayoutEffect, useSyncExternalStore} from 'react';
 
 // The stack: the identifiers of the mounted dialogs, in the order they mounted;
 // the last one is the dialog on top. The order is the one of mounting, and a
@@ -57,8 +57,20 @@ const change = (next: string[]) => {
  * one. When the last dialog leaves the stack, the hook also gives the focus
  * back to the element of origin (see origin, above).
  */
-const useIsTopDialog = (): boolean => {
-  const id = useId();
+const rootIndex = (id: string) =>
+  [...document.querySelectorAll('.mantine-Modal-root')].findIndex(
+    root => root.getAttribute('data-suricatoos-dialog-id') === id,
+  );
+
+const byDocumentOrder = (a: string, b: string) => {
+  const indexA = rootIndex(a);
+  const indexB = rootIndex(b);
+  const orderA = indexA === -1 ? Number.MAX_SAFE_INTEGER : indexA;
+  const orderB = indexB === -1 ? Number.MAX_SAFE_INTEGER : indexB;
+  return orderA - orderB;
+};
+
+const useIsTopDialog = (id: string): boolean => {
   useLayoutEffect(() => {
     if (stack.length === 0) {
       const active = document.activeElement;
@@ -67,7 +79,7 @@ const useIsTopDialog = (): boolean => {
           ? active
           : null;
     }
-    change([...stack, id]);
+    change([...stack, id].sort(byDocumentOrder));
     return () => {
       change(stack.filter(other => other !== id));
       if (stack.length === 0) {
@@ -79,7 +91,10 @@ const useIsTopDialog = (): boolean => {
       }
     };
   }, [id]);
-  return useSyncExternalStore(subscribe, () => stack[stack.length - 1] === id);
+  return useSyncExternalStore(
+    subscribe,
+    () => stack[stack.length - 1] === id,
+  );
 };
 
 export default useIsTopDialog;

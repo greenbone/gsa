@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {Children, forwardRef, type ReactNode, useEffect, useState} from 'react';
+import {Children, forwardRef, type ReactNode, useCallback, useState} from 'react';
 
 interface LiveRegionProps {
   children?: ReactNode;
@@ -29,17 +29,26 @@ interface LiveRegionProps {
 const LiveRegion = forwardRef<HTMLDivElement, LiveRegionProps>(
   function LiveRegion({children, role, tabIndex}, ref) {
     const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
+    const setNode = useCallback(
+      (node: HTMLDivElement | null) => {
+        if (node) {
+          setMounted(true);
+        }
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref],
+    );
 
     const content = mounted ? children : null;
     const empty = Children.toArray(content).every(child => child === '');
 
     return (
       <div
-        ref={ref}
+        ref={setNode}
         role={role}
         style={{position: empty ? 'absolute' : 'static'}}
         tabIndex={tabIndex}

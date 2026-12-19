@@ -37,7 +37,7 @@ const HaloDot = styled.span<HaloDotProps>`
   width: ${({$size: size = '12px'}) => size};
   height: ${({$size: size = '12px'}) => size};
   border-radius: 50%;
-  background: ${({$color: color = Theme.green}) => color};
+  background-color: ${({$color: color = Theme.green}) => color};
   animation: ${({$animated: animated = true}) =>
     animated ? css`${pulse} 2.2s ease-out infinite` : 'none'};
   will-change: transform, box-shadow, opacity;

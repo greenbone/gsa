@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Features from 'gmp/capabilities/features';
 import CollectionCounts from 'gmp/collection/collection-counts';
-import Filter from 'gmp/models/filter';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import {createSession} from 'gmp/testing';
 import SurToolbarContext from 'web/components/suricatoos/toolbar/sur-toolbar-context';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
@@ -31,8 +31,8 @@ import CredentialListPageToolBarIcons from 'web/pages/credentials/CredentialList
 import FiltersListPage from 'web/pages/filters/ListPage';
 import GroupsListPage from 'web/pages/groups/ListPage';
 import {ToolBarIcons as HostsToolBarIcons} from 'web/pages/hosts/ListPage';
-import {ToolBarIcons as NotesToolBarIcons} from 'web/pages/notes/NoteListPage';
-import {ToolBarIcons as OverridesToolBarIcons} from 'web/pages/overrides/OverrideListPage';
+import NotesToolBarIcons from 'web/pages/notes/NoteListPageToolBarIcons';
+import OverridesToolBarIcons from 'web/pages/overrides/OverrideListPageToolBarIcons';
 import PermissionListPageToolBarIcons from 'web/pages/permissions/PermissionListPageToolBarIcons';
 import {ToolBarIcons as PoliciesToolBarIcons} from 'web/pages/policies/ListPage';
 import PortListListPageToolBarIcons from 'web/pages/portlists/PortListListPageToolBarIcons';
@@ -44,7 +44,7 @@ import {ToolBarIcons as SchedulesToolBarIcons} from 'web/pages/schedules/ListPag
 import TagListPage from 'web/pages/tags/TagListPage';
 import TargetListPageToolBarIcons from 'web/pages/targets/TargetListPageToolBarIcons';
 import TaskListPageToolBarIcons from 'web/pages/tasks/icons/TaskListPageToolBarIcons';
-import {UsersListPageToolBarIcons} from 'web/pages/users/UsersListPage';
+import UsersListPageToolBarIcons from 'web/pages/users/UsersListPageToolBarIcons';
 import WebApplicationTargetsListPage from 'web/pages/web-application-targets/WebApplicationTargetsListPage';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
@@ -146,7 +146,7 @@ const PAGES: [string, string, AnyComponent, string, string][] = [
 const emptyList = () =>
   testing.fn().mockResolvedValue({
     data: [],
-    meta: {filter: Filter.fromString(), counts: new CollectionCounts()},
+    meta: {filter: QueryFilter.fromString(), counts: new CollectionCounts()},
   });
 
 // the gmp of the tests of these list pages in the upstream (TagListPage.test.tsx and
@@ -217,7 +217,7 @@ describe('the visible text of the New of each list', () => {
       });
       store.dispatch(loadingActions.success({rowsperpage: {value: '10'}}));
       store.dispatch(
-        defaultFilterLoadingActions.success(entityType, Filter.fromString()),
+        defaultFilterLoadingActions.success(entityType, QueryFilter.fromString()),
       );
       render(<Page />);
       await wait();
