@@ -84,8 +84,17 @@ checkout de produção.
 9. Verificar o workflow `Suricatoos CI`
    (`.github/workflows/suricatoos-ci.yml`) na PR contra `main`: Node 22,
    `npm ci`, lint, type-check, build e testes alterados face ao commit base.
-   Os workflows upstream existentes podem falhar no fork por usarem ações
-   ou segredos da Greenbone; não são o gate mínimo do fork.
+   Este é o gate mínimo do fork. Os workflows herdados do upstream falham no
+   fork por permissões e não contam para esse gate:
+   - `dependency-review` falha com `Forbidden` da API do GitHub, porque o
+     fork não tem permissão para rever dependências.
+   - `Conventional Commits` e `Auto-merge rebase` terminam com
+     `startup_failure` (`pull_request_target` sem as permissões da
+     Greenbone).
+
+   Não corrigir esses três no código nem os tratar como bloqueio. Os
+   restantes workflows upstream (formatação, traduções, lint, typecheck,
+   testes por versão de Node) devem passar.
 
 10. Depois de validar a PR, remover a branch de backup quando já não for
     precisa.
