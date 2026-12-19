@@ -53,7 +53,7 @@ const Arc2d = <TData extends Arc2dData = Arc2dData>({
     d3arc<unknown, DefaultArcObject>()
       .innerRadius(innerRadius ?? 0)
       .outerRadius(radius)
-      .padAngle(0.03)
+      .padAngle(0.035)
       .cornerRadius(4)({
       innerRadius: 0,
       outerRadius: radius,

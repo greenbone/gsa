@@ -7,6 +7,7 @@ import {useCallback, useMemo} from 'react';
 import {showSuccessNotification} from '@greenbone/ui-lib';
 import type CollectionCounts from 'gmp/collection/collection-counts';
 import {VULNS_FILTER_FILTER} from 'gmp/models/filter';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import type Vulnerability from 'gmp/models/vulnerability';
 import {getEntityType, pluralizeType} from 'gmp/utils/entity-type';
 import DashboardControlsContainer from 'web/components/dashboard/DashboardControlsContainer';
@@ -38,6 +39,10 @@ import {getUserSettingsDefaults} from 'web/store/usersettings/defaults/selectors
 import {generateFilename} from 'web/utils/Render';
 import resolveBulkInput from 'web/utils/resolve-bulk-input';
 
+const FALLBACK_VULNS_LIST_FILTER = QueryFilter.fromString(
+  'min_qod=1 sort-reverse=severity first=1',
+);
+
 const ToolBarIcons = () => {
   const [_] = useTranslation();
   return (
@@ -63,7 +68,9 @@ const VulnerabilitiesPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
 
   const [filter, isFilterLoading, {changeFilter, resetFilter, removeFilter}] =
-    usePageFilter('vulnerability', 'vulnerability');
+    usePageFilter('vulnerability', 'vulnerability', {
+      fallbackFilter: FALLBACK_VULNS_LIST_FILTER,
+    });
 
   const {
     data: vulnsData,

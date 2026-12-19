@@ -37,7 +37,7 @@ export interface DonutChartProps<TData extends DonutChartData> {
 
 const LEGEND_MARGIN = 20;
 const MIN_WIDTH = 200;
-const DEFAULT_INNER_RADIUS = 0.65;
+const DEFAULT_INNER_RADIUS = 0.7;
 
 const StyledLayout = styled(Layout)`
   overflow: hidden;
@@ -110,7 +110,7 @@ const DonutChart = <TData extends DonutChartData = DonutChartData>({
   const pie = d3pie<TData>()
     .sortValues(null)
     .value(d => d.value)
-    .padAngle(0.03);
+    .padAngle(0.035);
   const arcs = pie(data).sort((a, b) => (a.startAngle > b.startAngle ? -1 : 1));
   const arc = d3arc<unknown, PieArcDatum<TData>>()
     .innerRadius(innerRadiusX)

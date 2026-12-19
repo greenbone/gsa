@@ -26,13 +26,13 @@ export const CvesCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total CVEs')}
         y2Line={{
-          color: Theme.chartTrend,
+          color: Theme.lightGreen,
           dashArray: '3, 2',
           label: _('Total CVEs'),
         }}
         yAxisLabel={_('# of created CVEs')}
         yLine={{
-          color: Theme.chartTrend,
+          color: Theme.green,
           label: _('Created CVEs'),
         }}
       />
