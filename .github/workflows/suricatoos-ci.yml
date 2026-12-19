@@ -1,0 +1,50 @@
+name: Suricatoos CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, type-check, build and changed tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # 7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check
+        run: npm run type-check
+      - name: Build
+        run: npm run build
+      - name: Run changed tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          mapfile -t TEST_FILES < <(git diff --name-only --diff-filter=ACMR "$BASE_SHA...HEAD" -- '*.test.ts' '*.test.tsx' '*.test.js' '*.test.jsx')
+          if [ ${#TEST_FILES[@]} -eq 0 ]; then
+            echo "No test files changed."
+            exit 0
+          fi
+          printf 'Running %d changed test file(s):\n' "${#TEST_FILES[@]}"
+          printf ' - %s\n' "${TEST_FILES[@]}"
+          npx vitest run --maxWorkers=4 "${TEST_FILES[@]}"
