@@ -342,11 +342,17 @@ const AckCheckbox = ({checked, description, onChange}: AckCheckboxProps) => {
 // same feedback.
 const providerStatus = (_: TranslateFunc, p: Provider) => {
   if (p.enabled && p.has_key) {
-    return {color: 'green', label: _('Ready to use'), hint: null};
+    return {
+      color: 'green',
+      hintColor: 'dimmed',
+      label: _('Ready to use'),
+      hint: null,
+    };
   }
   if (p.enabled) {
     return {
       color: 'red',
+      hintColor: 'red',
       label: _('Enabled, API key missing'),
       hint: _('Add an API key and enable this provider to use it.'),
     };
@@ -354,12 +360,14 @@ const providerStatus = (_: TranslateFunc, p: Provider) => {
   if (p.has_key) {
     return {
       color: 'gray',
+      hintColor: 'dimmed',
       label: _('Disabled, key configured'),
       hint: _('Enable this provider to use it.'),
     };
   }
   return {
     color: 'gray',
+    hintColor: 'dimmed',
     label: _('Disabled, API key missing'),
     hint: _('Add an API key and enable this provider to use it.'),
   };
@@ -390,7 +398,7 @@ const ProviderSummary = ({provider: p}: ProviderSummaryProps) => {
         {p.has_key ? '····' + (p.key_last4 ?? '') : _('no key')}
       </Text>
       {status.hint !== null && (
-        <Text c={p.enabled && !p.has_key ? 'red' : 'dimmed'} size="xs">
+        <Text c={status.hintColor} size="xs">
           {status.hint}
         </Text>
       )}
@@ -646,7 +654,7 @@ const PresetCard = ({provider: p, token, onSaved}: PresetCardProps) => {
         </Group>
 
         {status.hint !== null && (
-          <Text c={p.enabled && !p.has_key ? 'red' : 'dimmed'} size="xs">
+          <Text c={status.hintColor} size="xs">
             {status.hint}
           </Text>
         )}
@@ -1202,8 +1210,20 @@ const AiProvidersPage: React.FC = () => {
     }
   }
 
-  const enabledCount = providers.filter(p => p.enabled).length;
-  const keyCount = providers.filter(p => p.has_key).length;
+  // With only free models, the planner uses only the presets: the read-only
+  // providers do not count in the summary or in the warning.
+  const counted =
+    policy?.free_models_only === true
+      ? providers.filter(
+          p => policy.presets.includes(p.id) && FREE_KINDS.includes(p.kind),
+        )
+      : providers;
+  const enabledCount = counted.filter(p => p.enabled).length;
+  const keyCount = counted.filter(p => p.has_key).length;
+  const totalCount =
+    policy?.free_models_only === true
+      ? policy.presets.length
+      : providers.length;
 
   return (
     <Stack
@@ -1236,7 +1256,7 @@ const AiProvidersPage: React.FC = () => {
           <Badge color={enabledCount > 0 ? 'green' : 'yellow'} variant="light">
             {_('{{enabled}} of {{total}} providers enabled', {
               enabled: enabledCount,
-              total: providers.length,
+              total: totalCount,
             })}
           </Badge>
           <Badge color={keyCount > 0 ? 'blue' : 'yellow'} variant="light">

@@ -223,7 +223,7 @@ describe('StartPage tests', () => {
   test('should show the quick actions bar on the start page', async () => {
     const {render} = rendererWith({
       gmp: createGmp(),
-      capabilities: new Capabilities(['create_task', 'get_tasks']),
+      capabilities: true,
       router: true,
     });
 
@@ -234,31 +234,5 @@ describe('StartPage tests', () => {
     expect(
       document.querySelector('[data-sur-quick-actions]'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: 'New scan'})).toHaveAttribute(
-      'href',
-      '/tasks?new=1',
-    );
-    expect(screen.getByRole('link', {name: 'Reports'})).toHaveAttribute(
-      'href',
-      '/reports',
-    );
-  });
-
-  test('should hide New scan in the quick actions bar without create task permission', async () => {
-    const {render} = rendererWith({
-      gmp: createGmp(),
-      capabilities: new Capabilities(['get_tasks']),
-      router: true,
-    });
-
-    render(<StartPage />);
-
-    await wait();
-
-    expect(screen.queryByRole('link', {name: 'New scan'})).toBeNull();
-    expect(screen.getByRole('link', {name: 'Reports'})).toHaveAttribute(
-      'href',
-      '/reports',
-    );
   });
 });

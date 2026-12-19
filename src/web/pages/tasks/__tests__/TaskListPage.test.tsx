@@ -170,6 +170,18 @@ const createGmp = ({
   user: {currentSettings, getSetting: getUserSetting},
 });
 
+const renderTaskList = (route: string, capabilities: Capabilities) => {
+  const {render, store} = rendererWith({
+    gmp: createGmp(),
+    capabilities,
+    store: true,
+    router: true,
+    route,
+  });
+  loadTaskListStore(store);
+  return render(<TaskListPage />);
+};
+
 describe('TaskListPage tests', () => {
   test('should render full page', async () => {
     const gmp = createGmp();
@@ -291,54 +303,24 @@ describe('TaskListPage tests', () => {
   });
 
   test('should not open the new task dialog from ?new=1 without create task permission', async () => {
-    const gmp = createGmp();
-
-    const {render, store} = rendererWith({
-      gmp,
-      capabilities: new Capabilities(['get_tasks']),
-      store: true,
-      router: true,
-      route: '/tasks?new=1',
-    });
-    loadTaskListStore(store);
-
-    render(<TaskListPage />);
+    renderTaskList('/tasks?new=1', new Capabilities(['get_tasks']));
 
     expect(await screen.findByTestId('entities-table')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   test('should open the new task dialog from ?new=1 with create task permission', async () => {
-    const gmp = createGmp();
-
-    const {render, store} = rendererWith({
-      gmp,
-      capabilities: new Capabilities(['create_task', 'get_tasks']),
-      store: true,
-      router: true,
-      route: '/tasks?new=1',
-    });
-    loadTaskListStore(store);
-
-    render(<TaskListPage />);
+    renderTaskList(
+      '/tasks?new=1',
+      new Capabilities(['create_task', 'get_tasks']),
+    );
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', {name: 'New Task'})).toBeInTheDocument();
   });
 
   test('should not open the new task dialog without ?new=1', async () => {
-    const gmp = createGmp();
-
-    const {render, store} = rendererWith({
-      gmp,
-      capabilities: new Capabilities(['create_task', 'get_tasks']),
-      store: true,
-      router: true,
-      route: '/tasks',
-    });
-    loadTaskListStore(store);
-
-    render(<TaskListPage />);
+    renderTaskList('/tasks', new Capabilities(['create_task', 'get_tasks']));
 
     expect(await screen.findByTestId('entities-table')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();

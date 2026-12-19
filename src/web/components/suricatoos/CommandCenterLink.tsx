@@ -6,19 +6,15 @@
 import {Anchor} from '@mantine/core';
 import {ShieldCheck} from 'lucide-react';
 import useTranslation from 'web/hooks/useTranslation';
-import {COMMAND_CENTER_URL} from 'web/utils/suricatoos-links';
 
-interface CommandCenterLinkProps {
-  label?: string;
-}
+const COMMAND_CENTER_URL = 'https://reports.suricatoos.com/frota';
 
 /**
  * Link to the Command Center of Reports. It opens in a new tab so the operator
  * keeps the scanner page where it was.
  */
-const CommandCenterLink = ({label}: CommandCenterLinkProps) => {
+const CommandCenterLink = () => {
   const [_] = useTranslation();
-  const text = label ?? _('Central de Comandos');
   return (
     <Anchor
       data-sur-command-center=""
@@ -35,7 +31,7 @@ const CommandCenterLink = ({label}: CommandCenterLinkProps) => {
       target="_blank"
     >
       <ShieldCheck aria-hidden="true" size={16} />
-      {text}
+      {_('Central de Comandos')}
     </Anchor>
   );
 };
