@@ -337,26 +337,37 @@ const AckCheckbox = ({checked, description, onChange}: AckCheckboxProps) => {
   );
 };
 
+// Saved state of a provider: the badge, its color, and what the operator has to
+// do next when it is not ready. The summary rows and the preset cards use the
+// same feedback.
+const providerStatus = (_: TranslateFunc, p: Provider) => {
+  if (p.enabled && p.has_key) {
+    return {color: 'green', label: _('Ready to use'), hint: null};
+  }
+  if (p.enabled) {
+    return {
+      color: 'red',
+      label: _('Enabled, API key missing'),
+      hint: _('Add an API key and enable this provider to use it.'),
+    };
+  }
+  if (p.has_key) {
+    return {
+      color: 'gray',
+      label: _('Disabled, key configured'),
+      hint: _('Enable this provider to use it.'),
+    };
+  }
+  return {
+    color: 'gray',
+    label: _('Disabled, API key missing'),
+    hint: _('Add an API key and enable this provider to use it.'),
+  };
+};
+
 const ProviderSummary = ({provider: p}: ProviderSummaryProps) => {
   const [_] = useTranslation();
-  const ready = p.enabled && p.has_key;
-  const statusColor = ready
-    ? 'green'
-    : p.enabled && !p.has_key
-      ? 'red'
-      : 'gray';
-  const statusLabel = ready
-    ? _('Ready to use')
-    : p.enabled && !p.has_key
-      ? _('Enabled, API key missing')
-      : p.has_key
-        ? _('Disabled, key configured')
-        : _('Disabled, API key missing');
-  const hint = ready
-    ? null
-    : !p.has_key
-      ? _('Add an API key and enable this provider to use it.')
-      : _('Enable this provider to use it.');
+  const status = providerStatus(_, p);
   return (
     <Stack gap={4}>
       <Group align="center" gap="xs" wrap="wrap">
@@ -366,8 +377,8 @@ const ProviderSummary = ({provider: p}: ProviderSummaryProps) => {
             ({p.kind})
           </Text>
         </Text>
-        <Badge color={statusColor} data-provider-status="" variant="light">
-          {statusLabel}
+        <Badge color={status.color} data-provider-status="" variant="light">
+          {status.label}
         </Badge>
       </Group>
       <Text c="dimmed" size="xs">
@@ -378,9 +389,9 @@ const ProviderSummary = ({provider: p}: ProviderSummaryProps) => {
         {' · '}
         {p.has_key ? '····' + (p.key_last4 ?? '') : _('no key')}
       </Text>
-      {hint !== null && (
+      {status.hint !== null && (
         <Text c={p.enabled && !p.has_key ? 'red' : 'dimmed'} size="xs">
-          {hint}
+          {status.hint}
         </Text>
       )}
     </Stack>
@@ -576,15 +587,7 @@ const PresetCard = ({provider: p, token, onSaved}: PresetCardProps) => {
     }
   };
 
-  let badge = _('Disabled');
-  let badgeColor = 'gray';
-  if (!p.has_key) {
-    badge = _('No key');
-    badgeColor = 'yellow';
-  } else if (p.enabled) {
-    badge = _('Enabled');
-    badgeColor = 'green';
-  }
+  const status = providerStatus(_, p);
 
   // "Recorded on…" describes the saved acknowledgement, so it shows only while
   // the box is still checked: unchecking it means saving will withdraw it. The
@@ -637,10 +640,16 @@ const PresetCard = ({provider: p, token, onSaved}: PresetCardProps) => {
               {p.base_url}
             </Text>
           </div>
-          <Badge color={badgeColor} variant="light">
-            {badge}
+          <Badge color={status.color} data-provider-status="" variant="light">
+            {status.label}
           </Badge>
         </Group>
+
+        {status.hint !== null && (
+          <Text c={p.enabled && !p.has_key ? 'red' : 'dimmed'} size="xs">
+            {status.hint}
+          </Text>
+        )}
 
         <TextInput
           autoComplete="new-password"

@@ -13,7 +13,7 @@ import {
   test,
   testing,
 } from '@gsa/testing';
-import {rendererWith, screen} from 'web/testing';
+import {rendererWith, screen, within} from 'web/testing';
 import i18next from 'i18next';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,6 +82,85 @@ afterEach(async () => {
   testing.unstubAllGlobals();
   await i18next.changeLanguage('en');
   i18next.removeResourceBundle('pt_BR', 'gsa');
+});
+
+describe('AiProvidersPage preset cards in free-models mode', () => {
+  const FREE = {free_models_only: true, presets: ['openrouter', 'unorouter']};
+
+  test('each preset shows its saved status and next step', async () => {
+    serve(FREE, [
+      provider({has_key: false, data_policy_ack: true}),
+      provider({
+        id: 'unorouter',
+        name: 'UnoRouter',
+        kind: 'unorouter',
+        enabled: false,
+        has_key: true,
+        key_last4: '1234',
+        data_policy_ack: true,
+      }),
+    ]);
+
+    const {render} = rendererWith({gmp: createGmp()});
+    render(<AiProvidersPage />);
+
+    const openRouter = within(
+      await screen.findByRole('group', {name: 'OpenRouter'}),
+    );
+    expect(
+      openRouter.getByText('Disabled, API key missing'),
+    ).toBeInTheDocument();
+    expect(
+      openRouter.getByText(
+        'Add an API key and enable this provider to use it.',
+      ),
+    ).toBeInTheDocument();
+
+    const unoRouter = within(
+      await screen.findByRole('group', {name: 'UnoRouter'}),
+    );
+    expect(unoRouter.getByText('Disabled, key configured')).toBeInTheDocument();
+    expect(
+      unoRouter.getByText('Enable this provider to use it.'),
+    ).toBeInTheDocument();
+  });
+
+  test('a ready preset has no next step and an enabled one without key warns', async () => {
+    serve(FREE, [
+      provider({enabled: true, has_key: true, key_last4: 'abcd'}),
+      provider({
+        id: 'unorouter',
+        name: 'UnoRouter',
+        kind: 'unorouter',
+        enabled: true,
+        has_key: false,
+      }),
+    ]);
+
+    const {render} = rendererWith({gmp: createGmp()});
+    render(<AiProvidersPage />);
+
+    const openRouter = within(
+      await screen.findByRole('group', {name: 'OpenRouter'}),
+    );
+    expect(openRouter.getByText('Ready to use')).toBeInTheDocument();
+    expect(
+      openRouter.queryByText(
+        'Add an API key and enable this provider to use it.',
+      ),
+    ).toBeNull();
+    expect(
+      openRouter.queryByText('Enable this provider to use it.'),
+    ).toBeNull();
+
+    const unoRouter = within(
+      await screen.findByRole('group', {name: 'UnoRouter'}),
+    );
+    expect(unoRouter.getByText('Enabled, API key missing')).toBeInTheDocument();
+    expect(
+      unoRouter.getByText('Add an API key and enable this provider to use it.'),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('AiProvidersPage summary in pt-BR', () => {
