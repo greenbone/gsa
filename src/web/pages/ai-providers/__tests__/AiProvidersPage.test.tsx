@@ -273,3 +273,12 @@ describe('AiProvidersPage summary in pt-BR', () => {
     );
   });
 });
+
+test('overrides --text-color with the primary text color of the theme', async () => {
+  renderProviders(OPEN, []);
+  const heading = await screen.findByRole('heading', {name: 'AI Providers'});
+
+  expect(heading.parentElement?.style.getPropertyValue('--text-color')).toBe(
+    'var(--mantine-color-text)',
+  );
+});
