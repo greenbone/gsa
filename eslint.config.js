@@ -59,7 +59,7 @@ const commonRules = {
     'block',
     [
       {
-        pattern: ' SPDX-FileCopyrightText: \\d{4} Greenbone AG',
+        pattern: ' SPDX-FileCopyrightText: \\d{4} (Greenbone AG|Suricatoos)',
         template: ` SPDX-FileCopyrightText: ${year} Greenbone AG`,
       },
       ' *',
