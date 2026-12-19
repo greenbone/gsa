@@ -29,7 +29,7 @@ import {
 import {SurColors} from 'web/utils/suricatoos-colors';
 import {formatApiDate} from 'web/utils/suricatoos-date';
 import LiveRegion from 'web/utils/SuricatoosLive';
-import Theme from 'web/utils/Theme';
+import Theme from 'web/utils/theme';
 
 interface EnrollResponse {
   tenant: string;

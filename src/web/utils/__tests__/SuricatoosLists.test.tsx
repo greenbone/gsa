@@ -19,7 +19,7 @@ import type Model from 'gmp/models/model';
 import Role from 'gmp/models/role';
 import {createSession} from 'gmp/testing';
 import {TaskIcon} from 'web/components/icon';
-import SectionHeader from 'web/components/section/Header';
+import SectionHeader from 'web/components/section/SectionHeader';
 import StripedTable from 'web/components/table/StripedTable';
 import TableBody from 'web/components/table/TableBody';
 import TableData from 'web/components/table/TableData';

@@ -31,8 +31,8 @@ import CredentialListPageToolBarIcons from 'web/pages/credentials/CredentialList
 import FiltersListPage from 'web/pages/filters/ListPage';
 import GroupsListPage from 'web/pages/groups/ListPage';
 import {ToolBarIcons as HostsToolBarIcons} from 'web/pages/hosts/ListPage';
-import {ToolBarIcons as NotesToolBarIcons} from 'web/pages/notes/ListPage';
-import {ToolBarIcons as OverridesToolBarIcons} from 'web/pages/overrides/ListPage';
+import {ToolBarIcons as NotesToolBarIcons} from 'web/pages/notes/NoteListPage';
+import {ToolBarIcons as OverridesToolBarIcons} from 'web/pages/overrides/OverrideListPage';
 import PermissionListPageToolBarIcons from 'web/pages/permissions/PermissionListPageToolBarIcons';
 import {ToolBarIcons as PoliciesToolBarIcons} from 'web/pages/policies/ListPage';
 import PortListListPageToolBarIcons from 'web/pages/portlists/PortListListPageToolBarIcons';
