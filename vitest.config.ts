@@ -1,7 +1,25 @@
 import {defineConfig} from 'vitest/config';
 
+// `vitest run` exits 1 on any unhandled error, even when every test
+// passes. One kind is let through, and only it: the timer that a Mantine Transition
+// leaves behind (closed in the frame that opened it), which fires after the test
+// file ended and the jsdom window is gone. The reason, and what must still be
+// reported, is in src/web/testing/__tests__/unhandled-errors.test.ts.
+const isMantineTransitionAfterTeardown = (error: {
+  name?: string;
+  message?: string;
+  stack?: string;
+}) =>
+  error.name === 'ReferenceError' &&
+  error.message === 'window is not defined' &&
+  /@mantine\/core\/esm\/components\/Transition\/use-transition\.mjs/.test(
+    error.stack ?? '',
+  );
+
 export default defineConfig({
   test: {
+    onUnhandledError: error =>
+      isMantineTransitionAfterTeardown(error) ? false : undefined,
     projects: [
       {
         extends: './vite.config.ts',
