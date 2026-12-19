@@ -7,6 +7,7 @@ import {describe, expect, test} from '@gsa/testing';
 import {rendererWith, screen} from 'web/testing';
 import Capabilities from 'gmp/capabilities/capabilities';
 import QuickActionsBar from 'web/components/suricatoos/QuickActionsBar';
+import {cssRules, selectorItems} from 'web/testing/suricatoos-css';
 
 type Capability = NonNullable<
   ConstructorParameters<typeof Capabilities>[0]
@@ -53,5 +54,30 @@ describe('QuickActionsBar', () => {
     renderBar('get_tasks');
 
     expect(document.querySelector('[data-sur-quick-actions]')).toBeNull();
+  });
+
+  test('uses the anchor text color in every link state', () => {
+    renderBar('create_task', 'get_tasks', 'get_reports');
+    const link = screen.getByRole('link', {name: 'New scan'});
+    const rules = cssRules(
+      [...document.head.querySelectorAll('style')]
+        .map(style => style.textContent ?? '')
+        .join('\n'),
+    );
+    const colorsFor = (state: string) =>
+      rules.flatMap(rule => {
+        const matches = selectorItems(rule.selector).some(item =>
+          [...link.classList].some(name => item === `.${name}${state}`),
+        );
+        return matches
+          ? rule.declarations
+              .filter(declaration => declaration.prop === 'color')
+              .map(declaration => declaration.value)
+          : [];
+      });
+
+    for (const state of [':link', ':visited', ':hover', ':focus']) {
+      expect(colorsFor(state), state).toContain('var(--mantine-color-anchor)');
+    }
   });
 });
