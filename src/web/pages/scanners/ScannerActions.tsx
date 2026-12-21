@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type Scanner from 'gmp/models/scanner';
+import {
+  type default as Scanner,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import {isDefined} from 'gmp/utils/identity';
 import {DownloadKeyIcon, VerifyIcon} from 'web/components/icon';
 import ExportIcon from 'web/components/icon/ExportIcon';
@@ -77,16 +80,18 @@ const ScannerActions = ({
           value={entity}
           onClick={onScannerDownloadClick}
         />
-        <VerifyIcon<Scanner>
-          disabled={!capabilities.mayOp('verify_scanner')}
-          title={
-            capabilities.mayOp('verify_scanner')
-              ? _('Verify Scanner')
-              : _('Permissions to verify Scanner denied')
-          }
-          value={entity}
-          onClick={onScannerVerifyClick}
-        />
+        {entity.scannerType !== SCAN_CLUSTER_OPENVASD_SCANNER_TYPE && (
+          <VerifyIcon<Scanner>
+            disabled={!capabilities.mayOp('verify_scanner')}
+            title={
+              capabilities.mayOp('verify_scanner')
+                ? _('Verify Scanner')
+                : _('Permissions to verify Scanner denied')
+            }
+            value={entity}
+            onClick={onScannerVerifyClick}
+          />
+        )}
         {isDefined(entity.credential) && (
           <DownloadKeyIcon<Scanner>
             title={_('Download Client Certificate')}
