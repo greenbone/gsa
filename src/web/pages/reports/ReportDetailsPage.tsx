@@ -43,6 +43,7 @@ import {buildReportExportRequest} from 'web/report-export/build-report-export-re
 import {useReportExportActions} from 'web/report-export/ReportExportManager';
 import {ROUTES} from 'web/route-paths';
 import {createPEMCertificate} from 'web/utils/certificates';
+import {productName} from 'web/utils/product-name';
 
 interface ReportComposerDefaults {
   defaultReportConfigId?: string;
@@ -167,6 +168,8 @@ const ReportDetailsPage = () => {
     void loadReportComposerDefaults();
   }, [gmp]);
 
+  const product = productName(gmp.settings);
+
   // Set initial report format ID from available formats
   useEffect(() => {
     if (isDefined(reportFormats) && reportFormats.length > 0) {
@@ -174,15 +177,16 @@ const ReportDetailsPage = () => {
       if (!isDefined(reportFormatId)) {
         const noReportFormatError = _(
           'The report cannot be displayed because' +
-            ' no Greenbone Vulnerability Manager report format is available.' +
+            ' no {{product}} report format is available.' +
             ' This could be due to a missing gvmd data feed. Please update' +
             ' the gvmd data feed, check the "feed import owner" setting, or' +
             ' contact your system administrator.',
+          {product},
         );
         throw new Error(noReportFormatError);
       }
     }
-  }, [reportFormats, _]);
+  }, [reportFormats, _, product]);
 
   // Derive counts from report entity
   const report = entity?.report;

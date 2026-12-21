@@ -8,7 +8,7 @@ import {rendererWith, fireEvent, screen, within, waitFor} from 'web/testing';
 import {showErrorNotification} from '@greenbone/ui-lib';
 import type * as UiLib from '@greenbone/ui-lib';
 import {Route, Routes} from 'react-router';
-import {vi} from 'vitest';
+import {afterEach, beforeEach, vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import {ROWS_PER_PAGE_SETTING_ID} from 'gmp/commands/user';
 import type FilterType from 'gmp/models/filter/filter-type';
@@ -18,6 +18,7 @@ import ReportFormat from 'gmp/models/report-format';
 import {OPENVASD_SCANNER_TYPE} from 'gmp/models/scanner';
 import {TASK_STATUS} from 'gmp/models/task';
 import {createSession} from 'gmp/testing';
+import ErrorBoundary from 'web/components/error/ErrorBoundary';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
 import {getMockReport} from 'web/pages/reports/__fixtures__/MockReport';
 import ReportDetailsPage from 'web/pages/reports/ReportDetailsPage';
@@ -62,12 +63,13 @@ const createGetSettingMock = () =>
     });
   });
 
-const createGmp = () => ({
+const createGmp = (settings: {vendorTitle?: string} = {}) => ({
   settings: {
     manualUrl,
     reportResultsThreshold: 100,
     reloadInterval: 15000,
     reloadIntervalActive: 3000,
+    ...settings,
   },
   session: createSession({
     token: 'test-token',
@@ -181,14 +183,21 @@ const setupRenderer = (gmp = createGmp()) => {
   return {render, store};
 };
 
-const renderPage = (render: ReturnType<typeof setupRenderer>['render']) =>
-  render(
+const renderPage = (
+  render: ReturnType<typeof setupRenderer>['render'],
+  {withErrorBoundary = false} = {},
+) => {
+  const page = (
     <ReportExportManager>
       <Routes>
         <Route element={<ReportDetailsPage />} path="/report/:id" />
       </Routes>
-    </ReportExportManager>,
+    </ReportExportManager>
   );
+  return render(
+    withErrorBoundary ? <ErrorBoundary>{page}</ErrorBoundary> : page,
+  );
+};
 
 describe('ReportDetailsPage tests', () => {
   describe('Loading state', () => {
@@ -317,6 +326,52 @@ describe('ReportDetailsPage tests', () => {
       await screen.findByRole('row', {name: /^Task Name/});
       expect(screen.getByRole('row', {name: /^Task Name/})).toHaveTextContent(
         'foo',
+      );
+    });
+  });
+
+  describe('Missing report format', () => {
+    const formatWithoutId = {
+      id: undefined,
+      name: 'XML',
+    } as unknown as ReportFormat;
+
+    beforeEach(() => {
+      // React reports errors caught by an error boundary on the console
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    const renderMissingFormat = (settings: {vendorTitle?: string} = {}) => {
+      const gmp = createGmp(settings);
+      gmp.reportformats.get.mockResolvedValue({
+        data: [formatWithoutId],
+        meta: emptyCollectionResponse.meta,
+      });
+      const {render} = setupRenderer(gmp);
+      renderPage(render, {withErrorBoundary: true});
+    };
+
+    test('should show the message with the product name from vendorTitle', async () => {
+      renderMissingFormat({vendorTitle: 'Example Product'});
+
+      fireEvent.click(await screen.findByTestId('errorpanel-toggle'));
+
+      expect(screen.getByTestId('errorpanel-heading')).toHaveTextContent(
+        'Error: The report cannot be displayed because no Example Product report format is available. This could be due to a missing gvmd data feed. Please update the gvmd data feed, check the "feed import owner" setting, or contact your system administrator.',
+      );
+    });
+
+    test('should use OPENVAS in the message when vendorTitle is not set', async () => {
+      renderMissingFormat();
+
+      fireEvent.click(await screen.findByTestId('errorpanel-toggle'));
+
+      expect(screen.getByTestId('errorpanel-heading')).toHaveTextContent(
+        'Error: The report cannot be displayed because no OPENVAS report format is available. This could be due to a missing gvmd data feed. Please update the gvmd data feed, check the "feed import owner" setting, or contact your system administrator.',
       );
     });
   });

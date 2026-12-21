@@ -49,13 +49,15 @@ describe('LoginCommand tests', () => {
     testing.useRealTimers();
   });
 
+  const vendorTitle = 'Example Product';
+
   test.each([
     [401, 'Bad login information'],
     [404, 'Could not connect to server'],
     [500, 'GMP error during authentication'],
     [
       503,
-      'The Greenbone Vulnerability Manager service is not responding. This could be due to system maintenance. Please try again later, check the system status, or contact your system administrator.',
+      `The ${vendorTitle} service is not responding. This could be due to system maintenance. Please try again later, check the system status, or contact your system administrator.`,
     ],
   ])(
     'should translate a %s response rejection',
@@ -69,6 +71,7 @@ describe('LoginCommand tests', () => {
           apiProtocol: 'https',
           apiServer: 'example.com',
         }),
+        vendorTitle,
       );
 
       await expect(cmd.login('user', 'pass')).rejects.toMatchObject({
@@ -76,6 +79,24 @@ describe('LoginCommand tests', () => {
       });
     },
   );
+
+  test('should use OPENVAS in the 503 message when vendorTitle is not set', async () => {
+    const rejection = new ResponseRejection(
+      {status: 503} as XMLHttpRequest,
+      'original error',
+    );
+    const cmd = new LoginCommand(
+      createHttpError(rejection, {
+        apiProtocol: 'https',
+        apiServer: 'example.com',
+      }),
+    );
+
+    await expect(cmd.login('user', 'pass')).rejects.toMatchObject({
+      message:
+        'The OPENVAS service is not responding. This could be due to system maintenance. Please try again later, check the system status, or contact your system administrator.',
+    });
+  });
 
   test('should preserve the original message for an unmapped response status', async () => {
     const rejection = new ResponseRejection(
