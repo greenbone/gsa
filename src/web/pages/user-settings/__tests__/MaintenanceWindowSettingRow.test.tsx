@@ -6,6 +6,7 @@
 import {describe, expect, test, testing} from '@gsa/testing';
 import {
   fireEvent,
+  openSelectElement,
   rendererWithTableBody,
   screen,
   wait,
@@ -169,6 +170,30 @@ describe('MaintenanceWindowSettingRow', () => {
     expect(datePickers[1]).not.toBeDisabled();
   });
 
+  test('selecting a repeat turns off Open End until Once is selected', async () => {
+    const {render} = rendererWithTableBody(rendererOptions());
+    render(
+      <MaintenanceWindowSettingRow
+        maintenanceWindow={{...defaultSetting, value: ICAL_OPEN_END}}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('edit-icon'));
+    const checkbox = await screen.findByTestId('opensight-checkbox');
+    const repeat = screen.getByTestId('repeat-select') as HTMLSelectElement;
+    await openSelectElement(repeat);
+    fireEvent.click(screen.getByRole('option', {name: 'Daily'}));
+
+    expect(checkbox).not.toBeChecked();
+    expect(checkbox).toBeDisabled();
+    expect(screen.getAllByTestId('datepicker-input')[1]).not.toBeDisabled();
+
+    await openSelectElement(repeat);
+    fireEvent.click(screen.getByRole('option', {name: 'Once'}));
+
+    expect(checkbox).toBeEnabled();
+  });
+
   test('cancel restores original view', async () => {
     const {render} = rendererWithTableBody(rendererOptions());
     render(
@@ -188,25 +213,27 @@ describe('MaintenanceWindowSettingRow', () => {
     expect(screen.queryByText('Start')).toBeNull();
   });
 
-  test('calls saveSetting with built iCal on save', async () => {
+  test('saves a daily 22:00 to 06:00 window by default', async () => {
     const gmp = createGmp();
     const {render} = rendererWithTableBody(rendererOptions(gmp));
-    render(
-      <MaintenanceWindowSettingRow
-        maintenanceWindow={{...defaultSetting, value: ICAL_DAILY}}
-      />,
-    );
+    render(<MaintenanceWindowSettingRow maintenanceWindow={defaultSetting} />);
 
     const row = screen.getByRole('row');
     fireEvent.click(within(row).getByTestId('edit-icon'));
     await screen.findByText('Start');
+    expect(screen.getByDisplayValue('22:00')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('06:00')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('save-icon'));
     await wait();
 
     expect(gmp.user.saveSetting).toHaveBeenCalledWith(
       'mw-setting-id',
-      expect.stringContaining('BEGIN:VCALENDAR'),
+      expect.stringContaining('RRULE:FREQ=DAILY'),
+    );
+    expect(gmp.user.saveSetting).toHaveBeenCalledWith(
+      'mw-setting-id',
+      expect.stringContaining('DURATION:PT8H'),
     );
   });
 
