@@ -73,7 +73,7 @@ interface UseReportStateParams {
 const log = logger.getLogger('web.pages.report.deltadetailspage');
 
 const DEFAULT_FILTER = QueryFilter.fromString(
-  'levels=chml rows=100 min_qod=70 first=1 sort-reverse=severity',
+  'levels=chmlgf rows=100 min_qod=1 first=1 sort-reverse=severity',
 );
 
 const REPORT_FORMATS_FILTER = QueryFilter.fromString(

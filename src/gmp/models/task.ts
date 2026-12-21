@@ -262,7 +262,10 @@ export const HOSTS_ORDERING_REVERSE = 'reverse';
 
 export const DEFAULT_MAX_CHECKS = 4;
 export const DEFAULT_MAX_HOSTS = 20;
-export const DEFAULT_MIN_QOD = 70;
+// 1 instead of 70: the minimum QoD of the task decides which results enter its
+// report; with 70 low-confidence findings are discarded at the source and
+// cannot be recovered later, even by changing the filter of the page.
+export const DEFAULT_MIN_QOD = 1;
 
 export const SCAN_MODE_ACTIVE = 'active';
 export const SCAN_MODE_SAFE = 'safe';
