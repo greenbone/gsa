@@ -85,7 +85,8 @@ describe('withDialogNotification tests', () => {
     click('show-message');
     expect(screen.queryDialog()).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', {name: 'Close'}));
+    const [closeButton] = screen.getAllByRole('button', {name: 'Close'});
+    fireEvent.click(closeButton);
 
     expect(screen.queryDialog()).not.toBeInTheDocument();
   });
