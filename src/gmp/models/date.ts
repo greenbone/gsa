@@ -18,6 +18,7 @@ import utc from 'dayjs/plugin/utc';
 import 'dayjs/locale/af';
 import 'dayjs/locale/ar';
 import 'dayjs/locale/de';
+import 'dayjs/locale/es';
 import 'dayjs/locale/fr';
 import 'dayjs/locale/it';
 import 'dayjs/locale/ja';
