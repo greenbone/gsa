@@ -71,7 +71,8 @@ const MaintenanceWindowSettingRow = ({
   >('DAILY');
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [endOpen, setEndOpen] = useState(true);
+  const [endOpen, setEndOpen] = useState(false);
+  const isRepeating = freq !== undefined;
 
   const applyIcal = (icalValue: string, tz: string): void => {
     const event = Event.fromIcal(icalValue, tz);
@@ -97,7 +98,7 @@ const MaintenanceWindowSettingRow = ({
     setEndTime('06:00');
     setEndDate(undefined);
     setFreq('DAILY');
-    setEndOpen(true);
+    setEndOpen(false);
   };
 
   useEffect(() => {
@@ -234,6 +235,9 @@ const MaintenanceWindowSettingRow = ({
       return;
     }
     setFreq(value as keyof typeof RecurrenceFrequency);
+    if (endOpen) {
+      handleEndOpenChange(false);
+    }
   };
 
   const handleTimezoneChange = (value: string): void => {
@@ -320,6 +324,7 @@ const MaintenanceWindowSettingRow = ({
         <SectionLabel>{_('End')}</SectionLabel>
         <Checkbox
           checked={endOpen}
+          disabled={isRepeating && !endOpen}
           name="maintenanceWindowEndOpen"
           title={_('Open End')}
           onChange={handleEndOpenChange}
