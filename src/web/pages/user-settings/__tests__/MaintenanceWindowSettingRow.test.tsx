@@ -152,6 +152,37 @@ describe('MaintenanceWindowSettingRow', () => {
     expect(datePickers[1]).toBeDisabled();
   });
 
+  test('editing a saved daily Open End window enables the end controls', async () => {
+    const gmp = createGmp();
+    const {render} = rendererWithTableBody(rendererOptions(gmp));
+    const value = ICAL_DAILY.replace('DURATION:PT8H\r\n', '');
+    render(
+      <MaintenanceWindowSettingRow
+        maintenanceWindow={{...defaultSetting, value}}
+      />,
+    );
+
+    expect(screen.getByRole('row')).toHaveTextContent(
+      '22:00 - Open End (daily)',
+    );
+    fireEvent.click(screen.getByTestId('edit-icon'));
+
+    const checkbox = await screen.findByTestId('opensight-checkbox');
+    expect(checkbox).not.toBeChecked();
+    expect(checkbox).toBeDisabled();
+    expect(screen.getAllByTestId('datepicker-input')[1]).toBeEnabled();
+    expect(screen.getByDisplayValue('06:00')).toBeEnabled();
+    expect(gmp.user.saveSetting).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('save-icon'));
+    await wait();
+
+    expect(gmp.user.saveSetting).toHaveBeenCalledWith(
+      'mw-setting-id',
+      expect.stringContaining('DURATION:PT8H'),
+    );
+  });
+
   test('unchecking Open End enables end date/time pickers', async () => {
     const {render} = rendererWithTableBody(rendererOptions());
     render(

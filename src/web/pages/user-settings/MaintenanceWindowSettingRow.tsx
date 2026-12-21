@@ -77,6 +77,7 @@ const MaintenanceWindowSettingRow = ({
   const applyIcal = (icalValue: string, tz: string): void => {
     const event = Event.fromIcal(icalValue, tz);
     const start = event.startDate;
+    const frequency = event.recurrence.freq;
     setStartDate(start.clone());
     setStartTime(toTimeString(start));
     if (event.durationInSeconds > 0) {
@@ -87,9 +88,9 @@ const MaintenanceWindowSettingRow = ({
     } else {
       setEndTime('06:00');
       setEndDate(undefined);
-      setEndOpen(true);
+      setEndOpen(frequency === undefined);
     }
-    setFreq(event.recurrence.freq);
+    setFreq(frequency);
   };
 
   const resetToDefaults = (): void => {
@@ -324,7 +325,7 @@ const MaintenanceWindowSettingRow = ({
         <SectionLabel>{_('End')}</SectionLabel>
         <Checkbox
           checked={endOpen}
-          disabled={isRepeating && !endOpen}
+          disabled={isRepeating}
           name="maintenanceWindowEndOpen"
           title={_('Open End')}
           onChange={handleEndOpenChange}
