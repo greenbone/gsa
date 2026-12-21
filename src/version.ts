@@ -13,7 +13,7 @@ const getMajorMinorVersion = () => {
   return `${major}.${minor}`;
 };
 
-export const VERSION = '28.8.2-dev1';
+export const VERSION = '28.9.0';
 
 export const RELEASE_VERSION = getMajorMinorVersion();
 
