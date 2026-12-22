@@ -43,7 +43,7 @@ const AgentInstallerListPage = () => {
   >();
   const [isTagsDialogVisible, setIsTagsDialogVisible] = useState(false);
   const [filter, isFilterLoading, {changeFilter, resetFilter, removeFilter}] =
-    usePageFilter('agentinstallers', 'agentinstallers');
+    usePageFilter('agentinstallers', 'agentinstaller');
   const [sortBy, sortDir, handleSortChange] = useFilterSortBy(
     filter,
     changeFilter,

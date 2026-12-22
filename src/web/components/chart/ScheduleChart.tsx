@@ -17,6 +17,7 @@ import Svg, {type SvgRef} from 'web/components/chart/base/Svg';
 import ToolTip from 'web/components/chart/base/ToolTip';
 import path from 'web/components/chart/utils/Path';
 import Layout from 'web/components/layout/Layout';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import Theme from 'web/utils/theme';
 import {formattedUserSettingDateTimeWithTimeZone} from 'web/utils/user-setting-time-date-formatters';
@@ -174,6 +175,7 @@ const ScheduleChart = ({
   endDate,
 }: ScheduleChartProps) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
   const [hoveredScheduleIndex, setHoveredScheduleIndex] = useState<number>();
 
   const resolvedEndDate = endDate ?? startDate.clone().add(7, 'days');

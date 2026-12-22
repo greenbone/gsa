@@ -8,13 +8,13 @@ import {screen, within, rendererWith, wait} from 'web/testing';
 import {vi} from 'vitest';
 import Capabilities from 'gmp/capabilities/capabilities';
 import Features from 'gmp/capabilities/features';
+import {DEFAULT_FILTER_SETTINGS} from 'gmp/commands/user';
 import Filter from 'gmp/models/filter';
 import Setting from 'gmp/models/setting';
 import {createSession} from 'gmp/testing';
 import UserSettingsPage, {
   ToolBarIcons,
 } from 'web/pages/user-settings/UserSettingsPage';
-import {USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS} from 'web/store/usersettings/defaultfilters/actions';
 import {USER_SETTINGS_DEFAULTS_LOADING_SUCCESS} from 'web/store/usersettings/defaults/actions';
 
 vi.mock(
@@ -693,9 +693,25 @@ describe('UserSettingsPage', () => {
     });
 
     test('displays filter settings headers and links in the Filters tab', async () => {
-      const gmp = createGmp();
+      const getSetting = testing.fn().mockImplementation(async (id: string) => {
+        const entry = Object.entries(DEFAULT_FILTER_SETTINGS).find(
+          ([, settingId]) => settingId === id,
+        );
+        return {data: entry ? {value: `${entry[0]}-filter-uuid`} : undefined};
+      });
+      const gmp = {
+        ...createGmp({getSetting}),
+        filter: {
+          get: testing.fn().mockImplementation(async ({id}: {id: string}) => ({
+            data: new Filter({
+              id,
+              name: id.replace('-filter-uuid', ' Filter'),
+            }),
+          })),
+        },
+      };
 
-      const {render, store} = rendererWith({
+      const {render} = rendererWith({
         capabilities: true,
         router: true,
         gmp,
@@ -704,7 +720,6 @@ describe('UserSettingsPage', () => {
 
       const entityTypeToDisplayName = {
         agentgroup: 'Agent Groups',
-        agentinstaller: 'Agent Installers',
         agent: 'Agents',
         alert: 'Alerts',
         audit: 'Audits',
@@ -742,19 +757,6 @@ describe('UserSettingsPage', () => {
       };
 
       const entityTypes = Object.keys(entityTypeToDisplayName);
-
-      entityTypes.forEach(entityType => {
-        const filter = new Filter({
-          id: `${entityType}-filter-uuid`,
-          name: `${entityType} Filter`,
-        });
-
-        store.dispatch({
-          type: USER_SETTINGS_DEFAULT_FILTER_LOADING_SUCCESS,
-          entityType,
-          filter,
-        });
-      });
 
       render(<UserSettingsPage />);
       const filtersTab = await screen.findByText(

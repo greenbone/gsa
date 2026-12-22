@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {useLayoutEffect, useSyncExternalStore} from 'react';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -11,20 +12,76 @@ import {
   redirect,
   useMatches,
 } from 'react-router';
+import {SYSTEM_DEFAULT} from 'gmp/locale/date';
 import Authorized from 'web/Authorized';
 import Loading from 'web/components/loading/Loading';
 import SessionObserver from 'web/components/observer/SessionObserver';
 import SessionTracker from 'web/components/observer/SessionTracker';
+import useGmp from 'web/hooks/useGmp';
 import useUserIsLoggedIn from 'web/hooks/useUserIsLoggedIn';
 import LoginPageRoute from 'web/pages/login/LoginPageRoute';
 import Page from 'web/pages/Page';
 import {ROUTES} from 'web/route-paths';
+import {
+  DATE_FORMAT_STORAGE_KEY,
+  dateTimeFormatsBelongTo,
+  getDateTimeFormatRevision,
+  initializeDateTimeFormats,
+  setDateTimeFormatPreference,
+  subscribeToDateTimeFormats,
+  syncDateTimeFormatsFromStorage,
+  TIME_FORMAT_STORAGE_KEY,
+} from 'web/utils/user-setting-time-date-formatters';
 
 // Layout components
 const LoggedOutLayout = () => <Outlet />;
 
-const LoggedInLayout = () => {
-  const isLoggedIn = useUserIsLoggedIn();
+const LoggedInContent = ({username}: {username: string | undefined}) => {
+  const gmp = useGmp();
+  const formatsInitialized = useSyncExternalStore(
+    subscribeToDateTimeFormats,
+    () => dateTimeFormatsBelongTo(username),
+  );
+  useLayoutEffect(() => {
+    let active = true;
+    const {session} = gmp;
+    const isCurrentAccount = () =>
+      session.isLoggedIn() && session.username === username;
+    initializeDateTimeFormats(username);
+
+    const syncFormats = (event: StorageEvent) => {
+      if (isCurrentAccount()) syncDateTimeFormatsFromStorage(event);
+    };
+    window.addEventListener('storage', syncFormats);
+    const timeRevision = getDateTimeFormatRevision(TIME_FORMAT_STORAGE_KEY);
+    const dateRevision = getDateTimeFormatRevision(DATE_FORMAT_STORAGE_KEY);
+    const loadFormats = async () => {
+      const settings = await gmp.user.currentSettings().then(
+        response => response.data,
+        () => undefined,
+      );
+      if (!active || !settings || !isCurrentAccount()) return;
+
+      if (getDateTimeFormatRevision(TIME_FORMAT_STORAGE_KEY) === timeRevision) {
+        setDateTimeFormatPreference(
+          TIME_FORMAT_STORAGE_KEY,
+          String(settings.userinterfacetimeformat?.value ?? SYSTEM_DEFAULT),
+        );
+      }
+      if (getDateTimeFormatRevision(DATE_FORMAT_STORAGE_KEY) === dateRevision) {
+        setDateTimeFormatPreference(
+          DATE_FORMAT_STORAGE_KEY,
+          String(settings.userinterfacedateformat?.value ?? SYSTEM_DEFAULT),
+        );
+      }
+    };
+    void loadFormats();
+    return () => {
+      active = false;
+      window.removeEventListener('storage', syncFormats);
+    };
+  }, [gmp, username]);
+
   const fillContent = useMatches().some(
     ({handle}) =>
       typeof handle === 'object' &&
@@ -32,6 +89,20 @@ const LoggedInLayout = () => {
       'contentLayout' in handle &&
       handle.contentLayout === 'fill',
   );
+  return formatsInitialized ? (
+    <Page contentLayout={fillContent ? 'fill' : undefined}>
+      <Outlet />
+    </Page>
+  ) : null;
+};
+
+const LoggedInLayout = () => {
+  const {session} = useGmp();
+  const username = useSyncExternalStore(
+    listener => session.subscribeToChanges(listener),
+    () => session.username,
+  );
+  const isLoggedIn = useUserIsLoggedIn();
   if (!isLoggedIn) {
     return <Navigate replace to={ROUTES.login.url} />;
   }
@@ -39,9 +110,7 @@ const LoggedInLayout = () => {
     <Authorized>
       <SessionTracker />
       <SessionObserver />
-      <Page contentLayout={fillContent ? 'fill' : undefined}>
-        <Outlet />
-      </Page>
+      <LoggedInContent key={username} username={username} />
     </Authorized>
   );
 };

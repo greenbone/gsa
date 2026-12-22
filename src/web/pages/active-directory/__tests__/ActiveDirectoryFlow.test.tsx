@@ -338,6 +338,11 @@ describe('Active Directory two-page flow', () => {
     );
     renderPages();
     fireEvent.click(await openAdministration());
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Show only computers without an AD scan target',
+      }),
+    ).toBeDisabled();
     fireEvent.click(await screen.findByRole('checkbox', {name: 'Clients'}));
     await screen.findByText('5 hosts selected');
     expect(

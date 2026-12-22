@@ -35,7 +35,7 @@ import AgentsFilterDialog from 'web/pages/agents/AgentFilterDialog';
 import AgentListPageToolBarIcons from 'web/pages/agents/AgentListPageToolBarIcons';
 import AgentSupportBundleDialog from 'web/pages/agents/AgentSupportBundleDialog';
 import AgentTable from 'web/pages/agents/AgentTable';
-import SelectionType from 'web/utils/selection-type';
+import resolveBulkInput from 'web/utils/resolve-bulk-input';
 
 const AgentListPage = () => {
   const [_] = useTranslation();
@@ -59,7 +59,7 @@ const AgentListPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
 
   const [filter, isFilterLoading, {changeFilter, resetFilter, removeFilter}] =
-    usePageFilter('agents', 'agents');
+    usePageFilter('agents', 'agent');
 
   const {
     data: agentsData,
@@ -111,14 +111,12 @@ const AgentListPage = () => {
   });
 
   const handleBulkDelete = useCallback(async () => {
-    let input: Agent[] | FilterType;
-    if (selectionType === SelectionType.SELECTION_USER) {
-      input = selectedEntities;
-    } else if (selectionType === SelectionType.SELECTION_FILTER) {
-      input = filter.all();
-    } else {
-      input = agents ?? [];
-    }
+    const input = resolveBulkInput(
+      selectionType,
+      selectedEntities,
+      filter,
+      agents ?? [],
+    );
 
     try {
       await bulkDelete.mutateAsync(input);
@@ -128,63 +126,80 @@ const AgentListPage = () => {
   }, [selectionType, selectedEntities, filter, agents, bulkDelete, showError]);
 
   const handleBulkAuthorize = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    const input = resolveBulkInput(
+      selectionType,
+      selectedEntities,
+      filter,
+      agents ?? [],
+    );
     try {
-      await bulkAuthorize.mutateAsync(selectedAgents);
-    } catch (error) {
-      showError(error as Error);
-    }
-  }, [selectionType, selectedEntities, agents, showError, bulkAuthorize]);
-
-  const handleBulkRevoke = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
-
-    try {
-      await bulkRevoke.mutateAsync(selectedAgents);
-    } catch (error) {
-      showError(error as Error);
-    }
-  }, [selectionType, selectedEntities, agents, showError, bulkRevoke]);
-
-  const handleBulkEnableUpdateToLatest = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
-
-    try {
-      await bulkEnableUpdateToLatest.mutateAsync(selectedAgents);
+      await bulkAuthorize.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
   }, [
     selectionType,
     selectedEntities,
+    filter,
+    agents,
+    showError,
+    bulkAuthorize,
+  ]);
+
+  const handleBulkRevoke = useCallback(async () => {
+    const input = resolveBulkInput(
+      selectionType,
+      selectedEntities,
+      filter,
+      agents ?? [],
+    );
+
+    try {
+      await bulkRevoke.mutateAsync(input);
+    } catch (error) {
+      showError(error as Error);
+    }
+  }, [selectionType, selectedEntities, filter, agents, showError, bulkRevoke]);
+
+  const handleBulkEnableUpdateToLatest = useCallback(async () => {
+    const input = resolveBulkInput(
+      selectionType,
+      selectedEntities,
+      filter,
+      agents ?? [],
+    );
+
+    try {
+      await bulkEnableUpdateToLatest.mutateAsync(input);
+    } catch (error) {
+      showError(error as Error);
+    }
+  }, [
+    selectionType,
+    selectedEntities,
+    filter,
     agents,
     showError,
     bulkEnableUpdateToLatest,
   ]);
 
   const handleBulkDisableUpdateToLatest = useCallback(async () => {
-    const selectedAgents =
-      selectionType === SelectionType.SELECTION_USER
-        ? selectedEntities
-        : (agents ?? []);
+    const input = resolveBulkInput(
+      selectionType,
+      selectedEntities,
+      filter,
+      agents ?? [],
+    );
 
     try {
-      await bulkDisableUpdateToLatest.mutateAsync(selectedAgents);
+      await bulkDisableUpdateToLatest.mutateAsync(input);
     } catch (error) {
       showError(error as Error);
     }
   }, [
     selectionType,
     selectedEntities,
+    filter,
     agents,
     showError,
     bulkDisableUpdateToLatest,
