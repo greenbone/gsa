@@ -14,6 +14,8 @@ import {isDefined, hasValue} from 'gmp/utils/identity';
 import useGmp from 'web/hooks/useGmp';
 import useSessionToken from 'web/hooks/useSessionToken';
 import {
+  createGmpQueryKey,
+  matchesGmpQueryKeyPrefix,
   resolveRefetchInterval,
   transformRefetchIntervalFn,
   type RefetchIntervalFn,
@@ -103,12 +105,12 @@ const useGetEntities = <
     status,
   } = useQuery<UseGetEntitiesReturn<TModel>>({
     enabled: enabled && Boolean(token),
-    queryKey: [
+    queryKey: createGmpQueryKey(
       queryId,
       token,
       filter?.toFilterString(),
       ...(queryKeyParts ?? []),
-    ],
+    ),
     queryFn: async () => {
       const response = await gmpMethod({filter} as TInput);
       const entities = response.data;
@@ -132,7 +134,10 @@ const useGetEntities = <
         ? Infinity
         : undefined),
     placeholderData: keepPreviousData
-      ? previousData => previousData
+      ? (previousData, previousQuery) =>
+          matchesGmpQueryKeyPrefix(previousQuery?.queryKey, queryId, token)
+            ? previousData
+            : undefined
       : undefined,
   });
   const normalizedError = hasValue(error) ? error : undefined;

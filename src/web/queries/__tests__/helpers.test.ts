@@ -13,6 +13,8 @@ import {
   USE_DEFAULT_RELOAD_INTERVAL_INACTIVE,
 } from 'web/components/loading/Reload';
 import {
+  createGmpQueryKey,
+  matchesGmpQueryKeyPrefix,
   resolveRefetchInterval,
   transformRefetchIntervalFn,
 } from 'web/queries/helpers';
@@ -22,6 +24,34 @@ const settings = {
   reloadIntervalActive: 5000,
   reloadIntervalInactive: 120000,
 };
+
+describe('GMP query keys', () => {
+  test('preserves the query ID, session token, and remaining key parts', () => {
+    expect(createGmpQueryKey('get_entities', 'token', undefined, 2)).toEqual([
+      'get_entities',
+      'token',
+      undefined,
+      2,
+    ]);
+  });
+
+  test('matches only the requested query and session prefix', () => {
+    const key = createGmpQueryKey('get_entity', 'token', 'id', 2);
+
+    expect(matchesGmpQueryKeyPrefix(key, 'get_entity', 'token')).toBe(true);
+    expect(matchesGmpQueryKeyPrefix(key, 'get_entity', 'token', 'id')).toBe(
+      true,
+    );
+    expect(
+      matchesGmpQueryKeyPrefix(key, 'get_entity', 'token', 'other-id'),
+    ).toBe(false);
+    expect(matchesGmpQueryKeyPrefix(key, 'get_entity', 'other-token')).toBe(
+      false,
+    );
+    expect(matchesGmpQueryKeyPrefix(key, 'other-query', 'token')).toBe(false);
+    expect(matchesGmpQueryKeyPrefix(key, 'get_entity', undefined)).toBe(false);
+  });
+});
 
 describe('resolveRefetchInterval', () => {
   test.each<[string, number | false | undefined, number | false]>([

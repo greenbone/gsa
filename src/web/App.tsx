@@ -55,7 +55,7 @@ class App extends React.Component<{}> {
   }
 
   handleLogout() {
-    // cleanup store
+    queryClient.clear();
     clearStore(store.dispatch);
   }
 
