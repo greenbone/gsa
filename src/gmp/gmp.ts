@@ -240,8 +240,6 @@ class Gmp {
 
     logger.init(this.settings);
 
-    log.debug('Using gmp settings', settings);
-
     this.log = logger;
 
     this.http = http ?? new Http(this.settings, this.session);
