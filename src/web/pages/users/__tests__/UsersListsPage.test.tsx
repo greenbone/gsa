@@ -452,6 +452,83 @@ describe('UsersListPage tests', () => {
   });
 });
 
+describe('UsersListPage deletion inheritance', () => {
+  const renderUsersList = () => {
+    const inheritor = User.fromElement({_id: '5678', name: 'user 2'});
+    const gmp = createGmp({
+      getUsersResponse: {
+        data: [user, inheritor],
+        meta: {filter: new QueryFilter(), counts: new CollectionCounts()},
+      },
+    });
+    const {render, store} = rendererWith({
+      gmp,
+      capabilities: true,
+      store: true,
+    });
+    store.dispatch(loadingActions.success({rowsperpage: {value: '2'}}));
+    render(<UsersListPage />);
+    return gmp;
+  };
+
+  const openDeleteDialog = async () => {
+    const row = await screen.findByRole('row', {name: /user 1/});
+    fireEvent.click(within(row).getByTitle('Delete User'));
+    return within(await screen.findByRole('dialog'));
+  };
+
+  test.each([
+    {label: 'user 2', options: {inheritor_id: '5678'}},
+    {label: 'Current User', options: {inheritor_id: 'self'}},
+  ])('should send the selected inheritor $label', async ({label, options}) => {
+    const gmp = renderUsersList();
+    const dialog = await openDeleteDialog();
+    await getSelectItemElementsForSelect(dialog.getSelectElement());
+    fireEvent.click(screen.getByRole('option', {name: label}));
+    fireEvent.click(dialog.getByRole('button', {name: 'Delete'}));
+
+    await waitFor(() => {
+      expect(gmp.users.delete).toHaveBeenCalledExactlyOnceWith([user], options);
+    });
+  });
+
+  test('should omit inheritor_id when no inheritor is selected', async () => {
+    const gmp = renderUsersList();
+    const dialog = await openDeleteDialog();
+    fireEvent.click(dialog.getByRole('button', {name: 'Delete'}));
+
+    await waitFor(() => {
+      expect(gmp.users.delete).toHaveBeenCalledExactlyOnceWith([user], {});
+    });
+  });
+
+  test('should clear the inheritor after canceling deletion', async () => {
+    const gmp = renderUsersList();
+    const dialog = await openDeleteDialog();
+    const select = dialog.getSelectElement();
+    await getSelectItemElementsForSelect(select);
+    fireEvent.click(screen.getByRole('option', {name: 'user 2'}));
+    expect(select).toHaveValue('user 2');
+    fireEvent.click(dialog.getByRole('button', {name: 'Cancel'}));
+    expect(gmp.users.delete).not.toHaveBeenCalled();
+
+    const reopenedDialog = await openDeleteDialog();
+    expect(reopenedDialog.getSelectElement()).toHaveValue('--');
+  });
+
+  test('should exclude the user being deleted from the inheritor options', async () => {
+    renderUsersList();
+    const dialog = await openDeleteDialog();
+    const items = await getSelectItemElementsForSelect(
+      dialog.getSelectElement(),
+    );
+
+    const labels = items.map(item => item.textContent);
+    expect(labels).toContain('user 2');
+    expect(labels).not.toContain('user 1');
+  });
+});
+
 describe('UsersListPage UsersListPageToolBarIcons test', () => {
   test('should render', () => {
     const handleUserCreateClick = testing.fn();

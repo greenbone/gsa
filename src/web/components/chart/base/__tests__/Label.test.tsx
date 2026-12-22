@@ -18,7 +18,7 @@ describe('Label', () => {
     const label = screen.getByText('Label text');
     expect(label).toHaveClass('pie-label');
     expect(label).toHaveAttribute('dy', '.33em');
-    expect(label).toHaveAttribute('fill', Theme.darkGray);
+    expect(label).toHaveAttribute('fill', Theme.textSubtle);
     expect(label).toHaveAttribute('font-family', 'Verdana, sans-serif');
     expect(label).toHaveAttribute('font-size', '11');
     expect(label).toHaveAttribute('font-weight', 'bold');

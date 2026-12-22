@@ -8,7 +8,7 @@ import {fireEvent, rendererWith, screen} from 'web/testing';
 import ToolTip from 'web/components/chart/base/ToolTip';
 
 const TestTarget = () => (
-  <ToolTip content="Tooltip content">
+  <ToolTip color="#000" content="Tooltip content">
     {({show, hide, targetRef}) => (
       <>
         <button
@@ -32,7 +32,11 @@ describe('ToolTip', () => {
 
     expect(screen.queryByText('Tooltip content')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('target'));
-    expect(screen.getByText('Tooltip content')).toBeVisible();
+    const content = screen.getByText('Tooltip content');
+    expect(content).toBeVisible();
+    const swatch = content.querySelector('[aria-hidden="true"]');
+    expect(swatch).toBeInTheDocument();
+    expect(swatch).toHaveStyle({backgroundColor: 'rgb(0, 0, 0)'});
     expect(screen.getByTestId('target')).toHaveStyle({cursor: 'pointer'});
   });
 

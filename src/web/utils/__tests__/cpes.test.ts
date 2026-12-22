@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, test, expect} from '@gsa/testing';
 import findCPE from 'web/utils/cpes';
 

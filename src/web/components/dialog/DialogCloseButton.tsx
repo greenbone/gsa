@@ -25,7 +25,7 @@ const StyledCloseButton = styled.div<StyledCloseButtonProps>`
   font-weight: bold;
   font-size: 12px;
   font-family: ${Theme.Font.default};
-  color: ${Theme.darkGreen};
+  color: ${Theme.accent};
   cursor: pointer;
   border-radius: 2px;
   padding: 0;
@@ -36,7 +36,7 @@ const StyledCloseButton = styled.div<StyledCloseButtonProps>`
   height: ${props => props.$height};
   line-height: ${props => props.$lineHeight};
   :hover {
-    border: 1px solid ${Theme.darkGreen};
+    border: 1px solid ${Theme.accent};
   }
   & * {
     height: inherit;

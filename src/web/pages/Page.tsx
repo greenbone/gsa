@@ -65,7 +65,7 @@ const MenuWrapper = styled.div`
 `;
 
 const Text = styled.div`
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   padding: 1rem;
   margin-top: auto;
 `;

@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {type ByRoleOptions} from '@testing-library/dom';
 import {
+  findByRole,
   getByRole,
   getByTestId,
   getElementError,
@@ -13,6 +15,32 @@ import {
   queryByTestId,
 } from '@testing-library/react';
 import {isDefined} from 'gmp/utils/identity';
+
+type TabName = NonNullable<ByRoleOptions['name']>;
+
+/**
+ * Finds a tab by accessible name within the page's tab list.
+ *
+ * @param container - The root element to search within.
+ * @param name - The accessible name of the tab.
+ * @returns A promise that resolves to the matching tab.
+ */
+export const findTab = async (container: HTMLElement, name: TabName) => {
+  const tablist = await findByRole(container, 'tablist');
+  return findByRole(tablist, 'tab', {name});
+};
+
+/**
+ * Gets a tab by accessible name within the page's tab list.
+ *
+ * @param container - The root element to search within.
+ * @param name - The accessible name of the tab.
+ * @returns The matching tab.
+ */
+export const getTab = (container: HTMLElement, name: TabName) => {
+  const tablist = getByRole(container, 'tablist');
+  return getByRole(tablist, 'tab', {name});
+};
 
 /**
  * Creates a query function that retrieves an element and throws an error if the element is not found.

@@ -41,9 +41,9 @@ const Header = styled.div`
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
-  background-color: ${Theme.lightGray};
-  border: 1px solid ${Theme.lightGray};
-  color: ${Theme.black};
+  background-color: ${Theme.surfaceHover};
+  border: 1px solid ${Theme.border};
+  color: ${Theme.text};
   text-overflow: ellipsis;
   padding: 0px 5px;
   user-select: none;
@@ -66,7 +66,7 @@ const DisplayView = styled.div`
   flex-grow: 1;
   flex-shrink: 1;
   flex-basis: 0;
-  background-color: ${Theme.white};
+  background-color: ${Theme.surface};
   position: relative;
   isolation: isolate;
   border-radius: 8px;
@@ -77,9 +77,9 @@ const DisplayContent = styled.div`
   display: flex;
   flex-grow: 1;
   flex-shrink: 1;
-  border-left: 1px solid ${Theme.lightGray};
-  border-right: 1px solid ${Theme.lightGray};
-  border-bottom: 1px solid ${Theme.lightGray};
+  border-left: 1px solid ${Theme.border};
+  border-right: 1px solid ${Theme.border};
+  border-bottom: 1px solid ${Theme.border};
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
   overflow: hidden;
@@ -91,7 +91,7 @@ const DisplayOverlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${Theme.white};
+  background: ${Theme.surface};
   z-index: ${Theme.Layers.aboveAll};
 `;
 

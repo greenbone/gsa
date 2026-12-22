@@ -29,7 +29,7 @@ const Pre = styled.pre`
 `;
 
 const BoxLayout = styled(Layout)`
-  border: 1px solid ${Theme.lightGray};
+  border: 1px solid ${Theme.border};
   padding: 5px;
   margin-bottom: 10px;
   width: 400px;

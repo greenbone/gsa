@@ -24,13 +24,18 @@ const log = logger.getLogger('web.login');
 const StyledLayout = styled(Layout)`
   background: radial-gradient(
     51.84% 102.52% at 58.54% 44.97%,
-    #a1ddba 0%,
-    ${Theme.green} 67.26%
+    ${Theme.loginGradientStart} 0%,
+    ${Theme.loginGradientEnd} 67.26%
   );
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
+
+  footer,
+  footer a:is(:link, :visited, :hover, :focus) {
+    color: ${Theme.loginFooter};
+  }
 `;
 
 const BackgroundTopImage = styled(Image)`
@@ -60,21 +65,6 @@ const LoginPage = () => {
     } catch (error) {
       log.error(error);
       setError(error as Error);
-    }
-
-    try {
-      const {data: userSettings} = await gmp.user.currentSettings();
-
-      localStorage.setItem(
-        'userInterfaceTimeFormat',
-        userSettings.userinterfacetimeformat?.value as string,
-      );
-      localStorage.setItem(
-        'userInterfaceDateFormat',
-        userSettings.userinterfacedateformat?.value as string,
-      );
-    } catch (error) {
-      log.error(error);
     }
   };
 

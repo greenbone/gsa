@@ -19,7 +19,7 @@ interface SchedulerCronGroupProps {
 
 const Description = styled.p`
   margin: 0;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   font-size: var(--mantine-font-size-xs);
 `;
 

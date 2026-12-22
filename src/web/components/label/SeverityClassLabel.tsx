@@ -17,7 +17,7 @@ const CriticalLabel = createLabel(
 const HighLabel = createLabel(
   Theme.severityClassHigh,
   Theme.severityClassHigh,
-  Theme.white,
+  Theme.black,
   'severity-class-High',
   _l('High'),
 );
@@ -31,21 +31,21 @@ const MediumLabel = createLabel(
 const LowLabel = createLabel(
   Theme.severityClassLow,
   Theme.severityClassLow,
-  Theme.white,
+  Theme.black,
   'severity-class-Low',
   _l('Low'),
 );
 const LogLabel = createLabel(
   Theme.severityClassLog,
   Theme.severityClassLog,
-  Theme.white,
+  Theme.black,
   'severity-class-Log',
   _l('Log'),
 );
 const FalsePositiveLabel = createLabel(
   Theme.mediumGray,
   Theme.mediumGray,
-  Theme.white,
+  Theme.black,
   'severity-class-False-Positive',
   _l('False Pos.'),
 );

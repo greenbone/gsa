@@ -3,12 +3,90 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {type DirectoryComputer} from 'gmp/models/active-directory';
+import {
+  type DirectoryComputer,
+  type DirectoryNode,
+} from 'gmp/models/active-directory';
 import {
   type DirectoryGraph,
   getDirectoryMembers,
 } from 'gmp/models/directory-graph';
 import {isDefined} from 'gmp/utils/identity';
+
+export type DirectorySelection = Map<
+  string,
+  {computer: DirectoryComputer; path: string[]}
+>;
+
+export type DirectoryComputerDetails = ReadonlyMap<
+  string,
+  Pick<DirectoryComputer, 'hostname' | 'disabled'>
+>;
+
+export const rememberDirectoryComputerDetails = (
+  previous: DirectoryComputerDetails,
+  nodes: readonly DirectoryNode[],
+): DirectoryComputerDetails => {
+  let updated:
+    | Map<string, Pick<DirectoryComputer, 'hostname' | 'disabled'>>
+    | undefined;
+  for (const node of nodes) {
+    if (node.kind !== 'computer') continue;
+    const details = (updated ?? previous).get(node.id);
+    if (
+      details &&
+      details.hostname === node.hostname &&
+      details.disabled === node.disabled
+    )
+      continue;
+    updated ??= new Map(previous);
+    updated.set(node.id, {hostname: node.hostname, disabled: node.disabled});
+  }
+  return updated ?? previous;
+};
+
+export const applyDirectoryComputerDetails = (
+  computer: DirectoryComputer,
+  latest: DirectoryComputerDetails,
+): DirectoryComputer => {
+  const details = latest.get(computer.id);
+  if (
+    !details ||
+    (details.hostname === computer.hostname &&
+      details.disabled === computer.disabled)
+  )
+    return computer;
+  return {...computer, ...details};
+};
+
+/** Reconcile only computers present in an accepted listing. */
+export const reconcileDirectorySelection = (
+  selection: DirectorySelection,
+  nodes: readonly DirectoryNode[],
+) => {
+  let updated = selection;
+  for (const computer of nodes) {
+    if (computer.kind !== 'computer') continue;
+    const entry = selection.get(computer.id);
+    if (!entry || entry.computer === computer) continue;
+
+    if (updated === selection) updated = new Map(selection);
+    if (computer.hostname) updated.set(computer.id, {...entry, computer});
+    else updated.delete(computer.id);
+  }
+  return updated;
+};
+
+/** Parent DN suffixes use the same spelling as the directory object's ID. */
+export const getDirectoryAncestorDns = (parentDn: string) => {
+  if (!parentDn) return [];
+  const ancestors = [parentDn];
+  for (let index = 0; index < parentDn.length; index += 1) {
+    if (parentDn[index] === '\\') index += 1;
+    else if (parentDn[index] === ',') ancestors.push(parentDn.slice(index + 1));
+  }
+  return ancestors;
+};
 
 export const getBranchesByComputer = (
   graph: DirectoryGraph,

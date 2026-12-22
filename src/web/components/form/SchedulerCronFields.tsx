@@ -37,10 +37,10 @@ const AddScheduleButton = styled.button`
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid ${Theme.inputBorderGray};
+  border: 1px solid ${Theme.inputBorder};
   border-radius: 4px;
-  background: ${Theme.white};
-  color: ${Theme.darkGray};
+  background: ${Theme.surface};
+  color: ${Theme.textSubtle};
   font: inherit;
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;
@@ -51,18 +51,18 @@ const AddScheduleButton = styled.button`
 
   &:hover {
     border-color: ${Theme.green};
-    background: ${Theme.dialogGray};
+    background: ${Theme.surfaceSubtle};
   }
 
   &:focus-visible {
-    outline: 2px solid ${Theme.blue};
+    outline: 2px solid ${Theme.infoText};
     outline-offset: 2px;
   }
 
   &:disabled {
-    border-color: ${Theme.lightGray};
-    background: ${Theme.dialogGray};
-    color: ${Theme.mediumGray};
+    border-color: ${Theme.border};
+    background: ${Theme.surfaceSubtle};
+    color: ${Theme.textMuted};
     cursor: not-allowed;
   }
 `;

@@ -26,12 +26,12 @@ export const COMPOSER_CONTENT_DEFAULTS = {
 const FilterField = styled.div`
   display: block;
   min-height: 22px;
-  color: ${Theme.darkGray};
-  border: 1px solid ${Theme.inputBorderGray};
+  color: ${Theme.textSubtle};
+  border: 1px solid ${Theme.inputBorder};
   border-radius: 2px;
   padding: 3px 8px;
   cursor: not-allowed;
-  background-color: ${Theme.dialogGray};
+  background-color: ${Theme.surfaceSubtle};
   width: 100%;
 `;
 

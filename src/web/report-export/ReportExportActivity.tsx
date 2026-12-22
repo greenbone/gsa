@@ -71,7 +71,7 @@ export const ReportExportActivity = () => {
               {visibleJobs.some(isReportExportJobFinished) && (
                 <TrashcanIcon
                   aria-label={_('Clear completed')}
-                  color={Theme.darkGray}
+                  color={Theme.textSubtle}
                   data-testid="report-export-clear-completed"
                   title={_('Clear completed')}
                   onClick={() => clearFinished()}

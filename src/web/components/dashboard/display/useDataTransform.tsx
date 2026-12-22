@@ -4,6 +4,7 @@
  */
 
 import {useMemo} from 'react';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 
 export type TransformFunc<
   TInputData extends object,
@@ -36,9 +37,12 @@ const useDataTransform = <
   transform: TransformFunc<TInputData, TOutputData, TTransformProps>,
   transformProps?: TTransformProps,
 ): TOutputData | undefined => {
+  // Some transforms put formatted dates into their memoized output.
+  const dateTimeFormatRevision = useDateTimeFormatPreferences();
   return useMemo(
     () => transform(data, transformProps),
-    [data, transform, transformProps],
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- Date formatting reads preferences through the formatter.
+    [data, transform, transformProps, dateTimeFormatRevision],
   );
 };
 

@@ -24,7 +24,7 @@ describe('ToggleButton tests', () => {
 
     const button = screen.getByTestId('toggle-button');
     expect(button).toHaveComputedStyle('cursor', 'default');
-    expect(button).toHaveColor(Theme.mediumGray);
+    expect(button).toHaveColor('#666666');
     expect(button).toHaveBackgroundColor(Theme.lightGray);
   });
 
@@ -33,7 +33,7 @@ describe('ToggleButton tests', () => {
 
     const button = screen.getByTestId('toggle-button');
     expect(button).toHaveComputedStyle('cursor', 'pointer');
-    expect(button).toHaveColor(Theme.white);
+    expect(button).toHaveColor(Theme.darkGreen);
     expect(button).toHaveBackgroundColor(Theme.lightGreen);
   });
 

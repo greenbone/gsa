@@ -5,7 +5,9 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {
+  act,
   fireEvent,
+  openSelectElement,
   rendererWith,
   screen,
   userEvent,
@@ -15,13 +17,21 @@ import {
 } from 'web/testing';
 import {createActionResultResponse} from 'gmp/commands/testing';
 import Response from 'gmp/http/response';
+import Credential, {
+  SNMP_CREDENTIAL_TYPE,
+  USERNAME_PASSWORD_CREDENTIAL_TYPE,
+} from 'gmp/models/credential';
 import type Model from 'gmp/models/model';
+import PortList from 'gmp/models/port-list';
 import Setting from 'gmp/models/setting';
 import Target, {SCAN_CONFIG_DEFAULT} from 'gmp/models/target';
 import {createSession} from 'gmp/testing';
 import Button from 'web/components/form/Button';
 import TargetComponent from 'web/pages/targets/TargetComponent';
-import {DEFAULT_PORT_LIST_ID} from 'web/pages/targets/TargetDialog';
+import {
+  DEFAULT_PORT_LIST_ID,
+  DEFAULT_PORT_LIST_NAME,
+} from 'web/pages/targets/TargetDialog';
 
 type CreateGmpParams = {
   credentials?: Model[];
@@ -34,9 +44,14 @@ type CreateGmpParams = {
   createPortList?: ReturnType<typeof testing.fn>;
 };
 
+const builtInPortList = new PortList({
+  id: DEFAULT_PORT_LIST_ID,
+  name: DEFAULT_PORT_LIST_NAME,
+});
+
 const createGmp = ({
   credentials = [],
-  portlists = [],
+  portlists = [builtInPortList],
   create = testing
     .fn()
     .mockResolvedValue(createActionResultResponse({id: 'new-id'})),
@@ -91,31 +106,139 @@ const createGmp = ({
 };
 
 describe('TargetComponent tests', () => {
-  test('should prefill hosts only for new target creation without saving', async () => {
-    const gmp = createGmp();
+  test.each([
+    {
+      scenario: 'selectable defaults',
+      portLists: [
+        new PortList({id: 'saved-port-list', name: 'Saved port list'}),
+      ],
+      credentials: [
+        new Credential({
+          id: 'saved-snmp',
+          name: 'Saved credential',
+          credentialType: SNMP_CREDENTIAL_TYPE,
+        }),
+      ],
+      portListId: 'saved-port-list',
+      snmpCredentialId: 'saved-snmp',
+    },
+    {
+      scenario: 'missing defaults',
+      portLists: [builtInPortList],
+      credentials: [],
+      portListId: DEFAULT_PORT_LIST_ID,
+      snmpCredentialId: undefined,
+    },
+    {
+      scenario: 'an incompatible credential default',
+      portLists: [builtInPortList],
+      credentials: [
+        new Credential({
+          id: 'saved-snmp',
+          name: 'Password credential',
+          credentialType: USERNAME_PASSWORD_CREDENTIAL_TYPE,
+        }),
+      ],
+      portListId: DEFAULT_PORT_LIST_ID,
+      snmpCredentialId: undefined,
+    },
+  ])(
+    'prefills selected hosts and submits only usable defaults with $scenario',
+    async ({portLists, credentials, portListId, snmpCredentialId}) => {
+      const gmp = createGmp({portlists: portLists, credentials});
+      gmp.user.currentSettings.mockResolvedValue(
+        new Response({
+          defaultportlist: new Setting({
+            _id: 'port-list-setting',
+            name: 'Default Port List',
+            value: 'saved-port-list',
+          }),
+          defaultsnmpcredential: new Setting({
+            _id: 'snmp-setting',
+            name: 'Default SNMP Credential',
+            value: 'saved-snmp',
+          }),
+        }),
+      );
+      const {render} = rendererWith({gmp, capabilities: true});
+      render(
+        <TargetComponent>
+          {({create}) => (
+            <Button
+              title="Create from AD"
+              onClick={() =>
+                create({
+                  hosts: ['pc-042.domain.local', 'fs-01.domain.local'],
+                  source: 'active_directory',
+                  targetSource: 'manual',
+                })
+              }
+            />
+          )}
+        </TargetComponent>,
+      );
+      fireEvent.click(screen.getByRole('button', {name: 'Create from AD'}));
+      await wait();
+      const dialog = within(screen.getDialog());
+      expect(dialog.getByName('hosts')).toHaveValue(
+        'pc-042.domain.local,fs-01.domain.local',
+      );
+      expect(dialog.getByName('portListId')).toHaveValue(portListId);
+      expect(dialog.getByName('snmpCredentialId')).toHaveValue(
+        snmpCredentialId ?? '',
+      );
+      fireEvent.click(screen.getDialogSaveButton());
+      await waitFor(() =>
+        expect(gmp.target.create).toHaveBeenCalledWith(
+          expect.objectContaining({portListId, snmpCredentialId}),
+        ),
+      );
+    },
+  );
+
+  test('keeps an explicit SNMP clear when a saved default arrives late', async () => {
+    const credential = new Credential({
+      id: 'saved-snmp',
+      name: 'Saved SNMP',
+      credentialType: SNMP_CREDENTIAL_TYPE,
+    });
+    const gmp = createGmp({credentials: [credential]});
+    const pending = Promise.withResolvers<Response<Record<string, Setting>>>();
+    gmp.user.currentSettings.mockReturnValue(pending.promise);
     const {render} = rendererWith({gmp, capabilities: true});
     render(
       <TargetComponent>
-        {({create}) => (
-          <Button
-            title="Create from AD"
-            onClick={() =>
-              create({
-                hosts: ['pc-042.domain.local', 'fs-01.domain.local'],
-                source: 'active_directory',
-                targetSource: 'manual',
-              })
-            }
-          />
-        )}
+        {({create}) => <Button title="New Target" onClick={() => create()} />}
       </TargetComponent>,
     );
-    fireEvent.click(screen.getByRole('button', {name: 'Create from AD'}));
-    await wait();
-    expect(within(screen.getDialog()).getByName('hosts')).toHaveValue(
-      'pc-042.domain.local,fs-01.domain.local',
-    );
-    expect(gmp.target.create).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'New Target'}));
+    const dialog = within(await screen.findByRole('dialog'));
+    const group = dialog
+      .getByText('SNMP')
+      .closest<HTMLElement>('[data-testid="form-group"]');
+    if (!group) throw new Error('Missing SNMP field');
+    const select = within(group).getByRole('combobox') as HTMLSelectElement;
+    await waitFor(() => expect(select).toBeEnabled());
+    await openSelectElement(select);
+    fireEvent.click(screen.getByRole('option', {name: 'Saved SNMP'}));
+    expect(dialog.getByName('snmpCredentialId')).toHaveValue('saved-snmp');
+    await openSelectElement(select);
+    fireEvent.click(screen.getByRole('option', {name: 'Saved SNMP'}));
+    expect(dialog.getByName('snmpCredentialId')).toHaveValue('0');
+
+    await act(async () => {
+      pending.resolve(
+        new Response({
+          defaultsnmpcredential: new Setting({
+            _id: 'snmp-setting',
+            name: 'Default SNMP Credential',
+            value: 'saved-snmp',
+          }),
+        }),
+      );
+    });
+    expect(dialog.getByName('snmpCredentialId')).toHaveValue('0');
   });
 
   test.each([

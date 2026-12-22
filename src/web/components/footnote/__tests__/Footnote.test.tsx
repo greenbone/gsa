@@ -6,13 +6,12 @@
 import {describe, test, expect} from '@gsa/testing';
 import {render, screen} from 'web/testing';
 import FootNote from 'web/components/footnote/Footnote';
-import Theme from 'web/utils/theme';
 
 describe('Footnote tests', () => {
-  test('should apply mediumGray text color', () => {
+  test('uses a readable muted color in light mode', () => {
     render(<FootNote data-testid="footnote" />);
 
-    expect(screen.getByTestId('footnote')).toHaveColor(Theme.mediumGray);
+    expect(screen.getByTestId('footnote')).toHaveColor('#666666');
   });
 
   test('should render children', () => {

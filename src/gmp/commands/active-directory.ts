@@ -230,6 +230,7 @@ class ActiveDirectoryCommand extends HttpCommand {
     return this.getObjects({
       ...params,
       tasks: true,
+      targets: true,
     });
   }
 
@@ -274,6 +275,7 @@ class ActiveDirectoryCommand extends HttpCommand {
         ? {groupDn: branchId, scope: 'subtree' as const}
         : {baseDn: branchId}),
       tasks: true,
+      targets: true,
     });
   }
 

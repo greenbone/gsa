@@ -111,6 +111,7 @@ export type TargetDialogData = TargetDialogValues & TargetDialogDefaultValues;
 
 interface TargetDialogProps {
   aliveTests?: AliveTest[];
+  targetDefaults?: {portListId?: string; snmpCredentialId?: string};
   allowSimultaneousIPs?: boolean;
   comment?: string;
   esxiCredentialId?: string;
@@ -174,7 +175,7 @@ const TargetDialog = ({
   inUse = false,
   name,
   port = DEFAULT_PORT,
-  portListId = DEFAULT_PORT_LIST_ID,
+  portListId,
   reverseLookupOnly = false,
   reverseLookupUnify = false,
   smbCredentialId,
@@ -183,6 +184,7 @@ const TargetDialog = ({
   sshElevateCredentialId,
   krb5CredentialId,
   targetSource = 'manual',
+  targetDefaults,
   targetExcludeSource = 'manual',
   title,
   onClose,
@@ -207,7 +209,10 @@ const TargetDialog = ({
   const portListQuery = useGetAllPortLists();
   const credentialsQuery = useGetAllCredentials();
 
-  const portLists = portListQuery.data?.entities ?? DEFAULT_PORT_LISTS;
+  const availablePortLists = portListQuery.data?.entities ?? [];
+  const portLists = isDefined(id)
+    ? (portListQuery.data?.entities ?? DEFAULT_PORT_LISTS)
+    : availablePortLists;
   const credentials = credentialsQuery.data?.entities ?? [];
 
   // Feature flag configuration
@@ -372,6 +377,40 @@ const TargetDialog = ({
     'krb5',
   );
 
+  const canBrowsePortLists = capabilities.mayAccess('portlist');
+  const validatePortList = !isDefined(id) && canBrowsePortLists;
+  const savedPortListId = targetDefaults?.portListId;
+  const savedSnmpId = capabilities.mayAccess('credential')
+    ? targetDefaults?.snmpCredentialId
+    : undefined;
+  const selectedPortListId =
+    portListId ??
+    (validatePortList
+      ? (availablePortLists.find(list => list.id === savedPortListId)?.id ??
+        availablePortLists.find(list => list.id === DEFAULT_PORT_LIST_ID)?.id ??
+        '')
+      : DEFAULT_PORT_LIST_ID);
+  const selectedSnmpId =
+    snmpCredentialId ??
+    (snmpCredentials.some(credential => credential.id === savedSnmpId)
+      ? savedSnmpId
+      : undefined);
+  const handleSave = (values: TargetDialogData) => {
+    if (
+      validatePortList &&
+      !availablePortLists.some(list => list.id === values.portListId)
+    ) {
+      return Promise.reject(
+        new Error(
+          availablePortLists.length === 0
+            ? _('No port lists available')
+            : _('Please select a port list.'),
+        ),
+      );
+    }
+    return onSave?.(values);
+  };
+
   const handleCustomAliveTestsChange = (values: string[]) => {
     setAliveTests(values as AliveTest[]);
   };
@@ -400,20 +439,21 @@ const TargetDialog = ({
         targetExcludeSource,
         targetSource,
       }}
+      isLoading={validatePortList && !portListId && portListQuery.isLoading}
       title={title}
       values={{
         aliveTests,
         esxiCredentialId,
         id,
         krb5CredentialId,
-        portListId,
+        portListId: selectedPortListId,
         smbCredentialId,
-        snmpCredentialId,
+        snmpCredentialId: selectedSnmpId,
         sshCredentialId,
         sshElevateCredentialId,
       }}
       onClose={onClose}
-      onSave={onSave}
+      onSave={handleSave}
     >
       {({values: state, onValueChange}) => {
         return (
@@ -542,7 +582,7 @@ const TargetDialog = ({
               />
             </FormGroup>
 
-            {capabilities.mayAccess('portlist') && (
+            {canBrowsePortLists && (
               <FormGroup direction="row" title={_('Port List')}>
                 <Select
                   disabled={inUse}

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing, onTestFinished} from '@gsa/testing';
 import ScanConfigCommand, {
   convert,
   convertPreferences,
@@ -18,6 +18,7 @@ import {
   createActionResultResponse,
   createResponse,
 } from 'gmp/commands/testing';
+import logger from 'gmp/log';
 import {
   SCANCONFIG_TREND_STATIC,
   SCANCONFIG_TREND_DYNAMIC,
@@ -291,7 +292,15 @@ describe('ScanConfigCommand tests', () => {
     });
   });
 
-  test('should save a config nvt', async () => {
+  test('should save a config nvt and log only its identifiers', async () => {
+    const debug = testing.spyOn(
+      logger.getLogger('gmp.commands.scanconfigs'),
+      'debug',
+    );
+    onTestFinished(() => {
+      debug.mockRestore();
+    });
+
     const response = createActionResultResponse();
     const fakeHttp = createHttp(response);
     const preferenceValues = {
@@ -312,6 +321,11 @@ describe('ScanConfigCommand tests', () => {
       oid: '1.2.3',
       timeout: 123,
       preferenceValues,
+    });
+
+    expect(debug).toHaveBeenCalledWith('Saving scan config nvt', {
+      id: 'c1',
+      oid: '1.2.3',
     });
     expect(fakeHttp.request).toHaveBeenCalledWith('post', {
       data: {

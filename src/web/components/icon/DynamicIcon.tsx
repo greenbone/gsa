@@ -32,8 +32,6 @@ export interface DynamicIconProps<TValue = string | undefined> extends Omit<
   onClick?: (value: TValue) => void | Promise<void>;
 }
 
-const inheritColor = undefined;
-
 export function DynamicIcon<TValue = string | undefined>({
   icon: Icon,
   ariaLabel,
@@ -41,7 +39,7 @@ export function DynamicIcon<TValue = string | undefined>({
   active = true,
   title,
   loadingTitle,
-  color = 'black',
+  color = Theme.text,
   value,
   variant = 'transparent',
   dataTestId,
@@ -103,7 +101,7 @@ export function DynamicIcon<TValue = string | undefined>({
         disabled={!active || loading}
         loaderProps={{
           type: 'bars',
-          color: Theme.darkGray,
+          color: Theme.textSubtle,
           size: width,
         }}
         loading={loading}
@@ -160,10 +158,6 @@ export function DynamicIcon<TValue = string | undefined>({
    * - SVG icons not from Lucide package
    */
 
-  const svgIconsStyle = !isLucide
-    ? {fill: !active ? 'var(--mantine-color-gray-5)' : inheritColor}
-    : inheritColor;
-
   if (forceStatic || (active && !isDefined(onClick))) {
     return renderSpanIcon(
       <Icon
@@ -177,7 +171,11 @@ export function DynamicIcon<TValue = string | undefined>({
   }
 
   return renderActionIcon(
-    <Icon height={height} style={svgIconsStyle} width={width} />,
+    <Icon
+      height={height}
+      style={{fill: active ? 'currentColor' : 'var(--mantine-color-gray-5)'}}
+      width={width}
+    />,
   );
 }
 export default DynamicIcon;
