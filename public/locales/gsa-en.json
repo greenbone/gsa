@@ -132,7 +132,6 @@
   "12h": "12h",
   "24h": "24h",
   "A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.": "A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.",
-  "A timeout for the request to url {{- url}} occurred.": "A timeout for the request to url {{- url}} occurred.",
   "About computers without an AD scan target": "About computers without an AD scan target",
   "About disabled Active Directory objects": "About disabled Active Directory objects",
   "Accept Invalid Certificates": "Accept Invalid Certificates",

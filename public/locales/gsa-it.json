@@ -132,7 +132,6 @@
   "12h": "12h",
   "24h": "24h",
   "A disabled Active Directory account does not mean that the computer is offline or harmless. Only computers registered in Active Directory can be discovered.": "Un account Active Directory disabilitato non implica che il computer sia offline o innocuo. È possibile rilevare solo i computer registrati in Active Directory.",
-  "A timeout for the request to url {{- url}} occurred.": "Si è verificato un timeout per la richiesta all'URL {{- url}}.",
   "About computers without an AD scan target": "Informazioni sui computer senza una destinazione di scansione AD",
   "About disabled Active Directory objects": "Informazioni sugli oggetti Active Directory disabilitati",
   "Accept Invalid Certificates": "Accetta certificati non validi",
