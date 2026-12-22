@@ -93,7 +93,7 @@ class ScannerCommand extends EntityCommand<Scanner, ScannerElement> {
       scanner_host: host,
       scanner_type: type,
     };
-    log.debug('Creating new scanner', data);
+    log.debug('Creating new scanner');
     return this.entityAction(data);
   }
 
@@ -120,7 +120,7 @@ class ScannerCommand extends EntityCommand<Scanner, ScannerElement> {
       scanner_host: host,
       scanner_type: type,
     };
-    log.debug('Saving scanner', data);
+    log.debug('Saving scanner', {id});
     return this.action(data);
   }
 
@@ -189,7 +189,7 @@ class ScannerCommand extends EntityCommand<Scanner, ScannerElement> {
       data.update_to_latest = updateToLatest;
     }
 
-    log.debug('Modifying scanner agent control config', data);
+    log.debug('Modifying scanner agent control config', {id});
     return this.action(data);
   }
 }

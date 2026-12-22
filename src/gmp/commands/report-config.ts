@@ -88,7 +88,7 @@ export class ReportConfigCommand extends EntityCommand<ReportConfig> {
       }
     }
 
-    log.debug('Creating new report config', args);
+    log.debug('Creating new report config');
     return this.action(data);
   }
 
@@ -129,7 +129,7 @@ export class ReportConfigCommand extends EntityCommand<ReportConfig> {
       data['param:' + prefName] = value;
     }
 
-    log.debug('Saving report config', args, data);
+    log.debug('Saving report config', {id});
     return this.action(data);
   }
 

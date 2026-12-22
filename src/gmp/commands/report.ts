@@ -59,7 +59,7 @@ class ReportCommand extends EntityCommand<Report, ReportElement> {
 
   import(args: ReportCommandImportParams) {
     const {task_id, in_assets = 1, xml_file} = args;
-    log.debug('Creating report', args);
+    log.debug('Importing report');
     return this.httpPostWithTransform({
       cmd: 'create_report',
       task_id,
