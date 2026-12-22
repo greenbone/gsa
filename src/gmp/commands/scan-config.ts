@@ -158,7 +158,7 @@ class ScanConfigCommand extends EntityCommand<ScanConfig, ScanConfigElement> {
       cmd: 'import_config',
       xml_file,
     };
-    log.debug('Importing scan config', data);
+    log.debug('Importing scan config');
     return this.httpPostWithTransform(data);
   }
 
@@ -201,7 +201,7 @@ class ScanConfigCommand extends EntityCommand<ScanConfig, ScanConfigElement> {
       name,
       trend: familyTrend,
     };
-    log.debug('Saving scan config', data);
+    log.debug('Saving scan config', {id});
     return this.action(data);
   }
 

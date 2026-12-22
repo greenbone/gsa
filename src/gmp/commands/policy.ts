@@ -74,7 +74,7 @@ class PolicyCommand extends EntityCommand<Policy> {
       cmd: 'import_config',
       xml_file,
     };
-    log.debug('Importing policy', data);
+    log.debug('Importing policy');
     return await this.httpPostWithTransform(data);
   }
 
@@ -117,7 +117,7 @@ class PolicyCommand extends EntityCommand<Policy> {
       name,
     };
 
-    log.debug('Saving policy', data);
+    log.debug('Saving policy', {id});
     return await this.action(data);
   }
 
