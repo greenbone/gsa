@@ -20,19 +20,25 @@ describe('xml base transform tests', () => {
   });
 
   test('should throw rejection in case of success transform errors', () => {
+    const cause = new Error('test-secret-response');
     const fakeTransform = testing.fn(() => {
-      throw new Error('foo');
+      throw cause;
     });
     const xhr = {};
     const response = {
       xhr,
     } as unknown as Response<string, Meta>;
-    const options = {url: 'http://foo'};
+    const options = {url: 'https://example.com/gmp?token=test-token'};
     const transform = success(fakeTransform);
 
     expect(() => {
       transform(response, options);
-    }).toThrow();
+    }).toThrow(
+      expect.objectContaining({
+        message: 'An error occurred while converting gmp response',
+        error: cause,
+      }),
+    );
     expect(fakeTransform).toHaveBeenCalledWith(response);
   });
 

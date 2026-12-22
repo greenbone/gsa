@@ -73,7 +73,7 @@ class AuditCommand extends EntityCommand<Audit, TaskElement> {
       log.debug('Started audit');
       return await this.get({id});
     } catch (err) {
-      log.error('An error occurred while starting the audit', id, err);
+      log.error(`An error occurred while starting the audit ${id}`, err);
       throw err;
     }
   }
@@ -89,7 +89,7 @@ class AuditCommand extends EntityCommand<Audit, TaskElement> {
       log.debug('Stopped audit');
       return await this.get({id});
     } catch (err) {
-      log.error('An error occurred while stopping the audit', id, err);
+      log.error(`An error occurred while stopping the audit ${id}`, err);
       throw err;
     }
   }
@@ -103,7 +103,7 @@ class AuditCommand extends EntityCommand<Audit, TaskElement> {
       log.debug('Resumed audit');
       return await this.get({id});
     } catch (err) {
-      log.error('An error occurred while resuming the audit', id, err);
+      log.error(`An error occurred while resuming the audit ${id}`, err);
       throw err;
     }
   }

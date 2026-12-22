@@ -40,13 +40,15 @@ type EntityCloneFunction<TCloneResponse> = (
  *
  * @example
  * ```typescript
+ * import logger from 'gmp/log';
+ *
+ * const log = logger.getLogger('web.entities.clone');
  * const cloneEntity = useEntityClone(myCloneMethod, {
- *   onCloneError: (error) => console.error('Clone failed:', error),
- *   onCloned: (response) => console.log('Clone succeeded:', response),
+ *   onCloneError: (error) => log.error('Clone failed', error),
+ *   onCloned: () => log.info('Clone succeeded'),
  * });
  *
  * await cloneEntity(myEntity);
- * console.log('Cloning completed');
  * ```
  */
 const useEntityClone = <

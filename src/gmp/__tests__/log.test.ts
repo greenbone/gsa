@@ -11,6 +11,7 @@ import {
   test,
   testing,
 } from '@gsa/testing';
+import {ResponseRejection} from 'gmp/http/rejection';
 import {DEFAULT_LOG_LEVEL, LogLevels, RootLogger} from 'gmp/log.js';
 import {isFunction} from 'gmp/utils/identity';
 
@@ -40,6 +41,58 @@ describe('log tests', () => {
   test('should init with defaults', () => {
     const logger = getRootLogger();
     expect(logger.level).toEqual(DEFAULT_LOG_LEVEL);
+  });
+
+  test('logs only the operation and HTTP status from a response rejection', () => {
+    const log = getRootLogger().getLogger('test');
+    const error = new ResponseRejection(
+      {
+        status: 403,
+        responseURL: 'https://example.com/gmp?token=test-token',
+        response: '<envelope>test-private-data</envelope>',
+      } as XMLHttpRequest,
+      'test-private-message',
+    );
+
+    log.error('Request rejected', error);
+
+    expect(testConsole.error.mock.calls).toStrictEqual([
+      ['%ctest', expect.any(String), 'Request rejected', {status: 403}],
+    ]);
+  });
+
+  test('omits other error details and ignores status getters', () => {
+    const log = getRootLogger().getLogger('test');
+    const getStatus = testing.fn<() => number>().mockReturnValue(403);
+    const error = Object.defineProperty(
+      new Error('test-private-message'),
+      'status',
+      {get: getStatus},
+    );
+
+    log.error('No error');
+    log.error('Application error', new Error('test-private-message'));
+    log.error('Plain object', {status: 403, data: 'test-private-data'});
+    log.error('Status getter', error);
+    log.error('Invalid status', Object.assign(new Error(), {status: 200.5}));
+
+    expect(
+      testConsole.error.mock.calls.map((call: unknown[]) => call.slice(2)),
+    ).toStrictEqual([
+      ['No error'],
+      ['Application error'],
+      ['Plain object'],
+      ['Status getter'],
+      ['Invalid status'],
+    ]);
+    expect(getStatus).not.toHaveBeenCalled();
+  });
+
+  test('does not log errors at the silent level', () => {
+    const log = getRootLogger().getLogger('test');
+    log.setLevel('silent');
+    log.error('Request failed', new Error('test-private-message'));
+    expect(testConsole.error).not.toHaveBeenCalled();
   });
 
   test('should init logLevel', () => {

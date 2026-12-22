@@ -3,12 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import Rejection, {type ResponseRejection} from 'gmp/http//rejection';
+import Rejection, {type ResponseRejection} from 'gmp/http/rejection';
 import {type default as Response, type Meta} from 'gmp/http/response';
-import {
-  type TransformOptions,
-  type TransformSuccess,
-} from 'gmp/http/transform/transform';
+import {type TransformSuccess} from 'gmp/http/transform/transform';
 import {_} from 'gmp/locale/lang';
 import logger from 'gmp/log';
 import {isDefined} from 'gmp/utils/identity';
@@ -46,20 +43,13 @@ export const success =
   >(
     transform: SuccessTransformFunc<TDataIn, TMetaIn, TDataOut, TMetaOut>,
   ): TransformSuccess<TDataIn, TMetaIn, TDataOut, TMetaOut> =>
-  (
-    response: Response<TDataIn, TMetaIn>,
-    options: TransformOptions = {},
-  ): Response<TDataOut, TMetaOut> => {
+  (response: Response<TDataIn, TMetaIn>): Response<TDataOut, TMetaOut> => {
     try {
       return transform(response);
     } catch (error) {
-      log.error('An error occurred while converting gmp response', error);
+      log.error('An error occurred while converting gmp response');
       throw new Rejection(
-        _(
-          'An error occurred while converting gmp response to js for ' +
-            'url {{- url}}',
-          {url: options.url as string},
-        ),
+        _('An error occurred while converting gmp response'),
         error as Error,
       );
     }

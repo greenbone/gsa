@@ -344,7 +344,7 @@ const DeltaReportDetails = () => {
   const handleChanged = () => load(lastFilter);
 
   const handleError = (error: Error) => {
-    log.error(error);
+    log.error('Delta report operation failed', error);
     showError(error);
   };
 

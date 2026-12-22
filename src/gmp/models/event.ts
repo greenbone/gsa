@@ -412,11 +412,7 @@ class Event {
           // a new date. Fail after 5 unsuccessful attempts
           retries++;
           if (retries >= 5) {
-            log.error(
-              'Error raised while calculating next date.',
-              'ical event was:\n' + this.event + '\n',
-              err,
-            );
+            log.error('Error raised while calculating next date.', err);
           }
         }
       }
