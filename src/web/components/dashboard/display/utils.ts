@@ -102,7 +102,7 @@ export const activeDaysColorScale = scaleOrdinal<number, string>()
 export const riskFactorColorScale = scaleOrdinal<string, string>()
   .domain([ERROR, DEBUG, FALSE_POSITIVE, NA, LOG, LOW, MEDIUM, HIGH, CRITICAL])
   .range([
-    '#800000',
+    Theme.chartError,
     '#008080',
     '#808080',
     'silver',
@@ -110,7 +110,7 @@ export const riskFactorColorScale = scaleOrdinal<string, string>()
     Theme.severityClassLow,
     Theme.severityClassMedium,
     Theme.severityClassHigh,
-    Theme.severityClassCritical,
+    Theme.chartCritical,
   ]);
 
 export const vulnsByHostsColorScale = scaleLinear<string>()

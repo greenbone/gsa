@@ -29,8 +29,8 @@ const NoMatchesMessage = styled.p`
   font-weight: bold;
   text-align: center;
   margin-top: 1rem;
-  background-color: ${Theme.lightRed};
-  color: ${Theme.darkRed};
+  background-color: ${Theme.errorSurface};
+  color: ${Theme.errorText};
   padding: 0.5rem;
   border-radius: 0.25rem;
 `;

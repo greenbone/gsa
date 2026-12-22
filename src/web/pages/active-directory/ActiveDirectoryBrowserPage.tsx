@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {useState} from 'react';
 import {showSuccessNotification} from '@greenbone/ui-lib';
 import {useParams} from 'react-router';
 import styled from 'styled-components';
@@ -67,6 +68,7 @@ const ConnectionHeader = styled(Column)`
 
 const BrowserContent = ({credentialId}: {credentialId: string}) => {
   const [_] = useTranslation();
+  const [targetRevision, setTargetRevision] = useState(0);
   const tlsModeLabel = useTlsModeLabel();
   const {
     data: credential,
@@ -127,11 +129,14 @@ const BrowserContent = ({credentialId}: {credentialId: string}) => {
               </tbody>
             </ConnectionMetadata>
           </ConnectionHeader>
-          <TargetComponent>
+          <TargetComponent
+            onCreated={() => setTargetRevision(revision => revision + 1)}
+          >
             {({create}) => (
               <DirectoryBrowser
                 key={credentialId}
                 sourceId={credentialId}
+                targetRevision={targetRevision}
                 onApply={hosts => {
                   create({
                     hosts,

@@ -8,6 +8,7 @@ import {rendererWith, screen, waitFor} from 'web/testing';
 import {createSession} from 'gmp/testing';
 import useGetInstallInstructions from 'web/hooks/use-query/agent-install-instructions';
 import {type InstallInstructionsData} from 'web/pages/agent-remote-installer/types';
+import {TestingLanguageProvider} from 'web/testing/Components';
 
 const instructions: InstallInstructionsData = {
   _version: '1.0',
@@ -59,6 +60,61 @@ describe('useGetInstallInstructions', () => {
       lang: 'de',
       scannerId: 'scanner-1',
       originUrl: globalThis.location.origin,
+    });
+  });
+
+  test.each(['en-GB', 'it', 'sv', 'ja', 'zh_CN', 'zh_TW'])(
+    'should fetch English installation instructions for %s',
+    async language => {
+      const gmp = createGmp();
+      const {render} = rendererWith({gmp, language});
+
+      render(<InstructionsComponent scannerId="scanner-1" />);
+
+      await screen.findByText('Agent Installation');
+      expect(
+        gmp.agentinstallersinstructions.getInstructions,
+      ).toHaveBeenCalledWith({
+        lang: 'en',
+        scannerId: 'scanner-1',
+        originUrl: globalThis.location.origin,
+      });
+    },
+  );
+
+  test('should switch from German to English instructions when the UI changes to Italian', async () => {
+    const gmp = createGmp();
+    const getInstructions = gmp.agentinstallersinstructions.getInstructions;
+    getInstructions.mockResolvedValueOnce({
+      data: {...instructions, title: 'Agenteninstallation'},
+    });
+    getInstructions.mockResolvedValueOnce({
+      data: {...instructions, lang: 'en'},
+    });
+    const {render} = rendererWith({gmp});
+    const withLanguage = (language: string) => (
+      <TestingLanguageProvider language={{language}}>
+        <InstructionsComponent scannerId="scanner-1" />
+      </TestingLanguageProvider>
+    );
+
+    const {rerender} = render(withLanguage('de'));
+    await screen.findByText('Agenteninstallation');
+
+    rerender(withLanguage('it'));
+    await screen.findByText('Agent Installation');
+
+    const requestContext = {
+      scannerId: 'scanner-1',
+      originUrl: globalThis.location.origin,
+    };
+    expect(getInstructions).toHaveBeenNthCalledWith(1, {
+      ...requestContext,
+      lang: 'de',
+    });
+    expect(getInstructions).toHaveBeenNthCalledWith(2, {
+      ...requestContext,
+      lang: 'en',
     });
   });
 

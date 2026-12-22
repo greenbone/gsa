@@ -58,7 +58,7 @@ const StyledLegend = styled.div<StyledLegendProps>`
   overflow-y: ${({$maxHeight}) => isDefined($maxHeight) && 'auto'};
   user-select: none;
   white-space: nowrap;
-  color: ${Theme.black};
+  color: ${Theme.text};
   opacity: 0.75;
 `;
 
@@ -95,7 +95,11 @@ const Legend = <TData extends LegendData = LegendData>({
 }: LegendProps<TData>) => (
   <StyledLegend ref={legendRef as Ref<HTMLDivElement>} $maxHeight={maxHeight}>
     {data.map(d => (
-      <ToolTip key={String(d.label)} content={d.toolTip}>
+      <ToolTip
+        key={String(d.label)}
+        color={String(d.color)}
+        content={d.toolTip}
+      >
         {({targetRef, hide, show}) =>
           isDefined(children) ? (
             children({

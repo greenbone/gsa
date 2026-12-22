@@ -5,12 +5,19 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {changeInputValue, screen, rendererWith, fireEvent} from 'web/testing';
+import {vi} from 'vitest';
 import Capabilities from 'gmp/capabilities/capabilities';
 import Response from 'gmp/http/response';
 import date from 'gmp/models/date';
 import Task from 'gmp/models/task';
 import {createSession} from 'gmp/testing';
+import {shortTimezones} from 'web/testing/timezone-fixture';
 import ModifyTaskWizard from 'web/wizard/ModifyTaskWizard';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const alertCapabilities = new Capabilities(['create_alert', 'get_alerts']);
 const scheduleCapabilities = new Capabilities([
@@ -37,17 +44,10 @@ const getRadioTitles = () => {
   return document.body.querySelectorAll('.mantine-Radio-label');
 };
 
-const mockedTimezones = [
-  'UTC',
-  'Europe/Berlin',
-  'America/New_York',
-  'Asia/Tokyo',
-];
-
 const createGmp = () => ({
   session: createSession({token: 'token'}),
   timezones: {
-    get: testing.fn().mockResolvedValue(new Response(mockedTimezones, {})),
+    get: testing.fn().mockResolvedValue(new Response(shortTimezones, {})),
   },
 });
 

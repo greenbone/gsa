@@ -5,12 +5,18 @@
 
 import {describe, expect, test, testing} from '@gsa/testing';
 import {fireEvent, rendererWith, screen} from 'web/testing';
+import {vi} from 'vitest';
 import date, {duration} from 'gmp/models/date';
 import Event from 'gmp/models/event';
 import Schedule from 'gmp/models/schedule';
 import {createSession} from 'gmp/testing';
 import Button from 'web/components/form/Button';
 import ScheduleComponent from 'web/pages/schedules/ScheduleComponent';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const createGmp = ({
   currentSettings = testing.fn().mockResolvedValue({}),

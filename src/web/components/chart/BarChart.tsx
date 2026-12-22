@@ -164,7 +164,11 @@ const BarChart = <TData extends BarChartDataPoint>({
               top={maxHeight}
             />
             {data.map((d, index) => (
-              <ToolTip key={`${String(d.x)}-${index}`} content={d.toolTip}>
+              <ToolTip
+                key={`${String(d.x)}-${index}`}
+                color={String(d.color)}
+                content={d.toolTip}
+              >
                 {({targetRef, hide, show}) => (
                   <Group
                     onClick={

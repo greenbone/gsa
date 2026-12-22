@@ -27,6 +27,7 @@ import {createSession} from 'gmp/testing';
 import ActiveDirectoryBrowserPage from 'web/pages/active-directory/ActiveDirectoryBrowserPage';
 import ActiveDirectoryPage from 'web/pages/active-directory/ActiveDirectoryPage';
 import {ROUTES} from 'web/route-paths';
+import {loadingActions} from 'web/store/usersettings/defaults/actions';
 
 const BrowserHistory = () => {
   const navigate = useNavigate();
@@ -37,6 +38,7 @@ const setup = (
   route = '/active-directory',
   capabilities: boolean | Capabilities = true,
   features = new Features(['ENABLE_AD_INTEGRATION']),
+  rowsPerPage = 5,
 ) => {
   const http = createDirectoryHttp();
   const command = new ActiveDirectoryCommand(http);
@@ -54,12 +56,15 @@ const setup = (
       resolveSubtree: testing.fn(command.resolveSubtree.bind(command)),
     },
   };
-  const {render} = rendererWith({
+  const {render, store} = rendererWith({
     route,
     capabilities,
     features,
     gmp,
   });
+  store.dispatch(
+    loadingActions.success({rowsperpage: {value: String(rowsPerPage)}}),
+  );
   const renderPages = () =>
     render(
       <>
@@ -86,7 +91,7 @@ const openAdministration = () =>
 
 describe('Active Directory two-page flow', () => {
   test('shows metadata and pagination without discovering directory objects', async () => {
-    const {gmp, renderPages} = setup();
+    const {gmp, renderPages} = setup('/active-directory', true, undefined, 50);
     renderPages();
     const table = await screen.findByRole('table', {
       name: 'Active Directory connections',
@@ -333,6 +338,11 @@ describe('Active Directory two-page flow', () => {
     );
     renderPages();
     fireEvent.click(await openAdministration());
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Show only computers without an AD scan target',
+      }),
+    ).toBeDisabled();
     fireEvent.click(await screen.findByRole('checkbox', {name: 'Clients'}));
     await screen.findByText('5 hosts selected');
     expect(

@@ -332,8 +332,8 @@ describe('AuditReportDetailsPage', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await screen.findByRole('tab', {name: /^Hosts/});
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      await screen.findTab(/^Hosts/);
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -344,8 +344,8 @@ describe('AuditReportDetailsPage', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await screen.findByRole('tab', {name: /^Error Messages/});
-      fireEvent.click(screen.getByRole('tab', {name: /^Error Messages/}));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -542,8 +542,8 @@ describe('AuditReportDetailsPage', () => {
       renderPage(render);
 
       // Navigate to Error Messages tab
-      await screen.findByRole('tab', {name: /^Error Messages/});
-      fireEvent.click(screen.getByRole('tab', {name: /^Error Messages/}));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       // Click on the sort button for the "Error Message" column
       const sortButton = await screen.findByTestId(
@@ -561,8 +561,8 @@ describe('AuditReportDetailsPage', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await screen.findByRole('tab', {name: /^Error Messages/});
-      fireEvent.click(screen.getByRole('tab', {name: /^Error Messages/}));
+      await screen.findTab(/^Error Messages/);
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       const sortButton = await screen.findByTestId(
         'table-header-sort-by-error',
@@ -584,13 +584,11 @@ describe('AuditReportDetailsPage', () => {
       const {render} = setupRenderer();
       renderPage(render);
 
-      await screen.findByRole('tab', {name: /^TLS Certificates/});
-      fireEvent.click(screen.getByRole('tab', {name: /^TLS Certificates/}));
+      await screen.findTab(/^TLS Certificates/);
+      fireEvent.click(screen.getTab(/^TLS Certificates/));
 
       // Tab should be selected
-      expect(
-        screen.getByRole('tab', {name: /^TLS Certificates/}),
-      ).toBeInTheDocument();
+      expect(screen.getTab(/^TLS Certificates/)).toBeInTheDocument();
     });
   });
 });

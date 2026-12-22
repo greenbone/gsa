@@ -305,7 +305,7 @@ class HostsTopologyChart extends React.Component<
   hostFillColor(host: Host): string {
     return isDefined(host.uuid) && isDefined(host.severity)
       ? this.colorScale(host.severity)
-      : Theme.white;
+      : Theme.surface;
   }
 
   hostStrokeColor(host: Host): string {
@@ -315,10 +315,10 @@ class HostsTopologyChart extends React.Component<
     if (isDefined(host.uuid) && isDefined(host.severity)) {
       const rgbColor = this.colorScale(host.severity);
       const darkerColor = color(rgbColor)?.darker();
-      return String(darkerColor) || Theme.lightGray;
+      return darkerColor?.formatRgb() ?? Theme.borderStrong;
     }
 
-    return Theme.lightGray;
+    return Theme.borderStrong;
   }
 
   /**
@@ -579,7 +579,7 @@ class HostsTopologyChart extends React.Component<
                       <text
                         dominantBaseline="hanging"
                         fill={
-                          isDefined(host.uuid) ? Theme.black : Theme.lightGray
+                          isDefined(host.uuid) ? Theme.text : Theme.textMuted
                         }
                         fontSize="6px"
                         fontWeight="normal"

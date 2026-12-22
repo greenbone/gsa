@@ -6,6 +6,7 @@
 import {ensureDate} from 'gmp/locale/date';
 import {type Date} from 'gmp/models/date';
 import {isDefined, hasValue} from 'gmp/utils/identity';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
 import {
@@ -27,6 +28,7 @@ const DateTime = ({
   showTimezoneAsSeparateLine = false,
 }: DateTimeProps) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
   const [userTimezone] = useUserTimezone();
 
   date = ensureDate(date);

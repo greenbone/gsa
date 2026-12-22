@@ -11,23 +11,27 @@ const StripedTable = styled(Table)`
   & th,
   & td {
     padding: 4px 10px;
-    border-bottom: 1px solid ${Theme.lightGray};
+    border-bottom: 1px solid ${Theme.border};
   }
   & tfoot tr {
-    background: ${Theme.white};
+    background: ${Theme.surface};
   }
   & tfoot tr td {
-    border-bottom: 1px solid ${Theme.lightGray};
+    border-bottom: 1px solid ${Theme.border};
     padding: 15px 0;
   }
   @media screen {
     & > tbody:nth-of-type(even),
     & > tbody:only-of-type > tr:nth-of-type(even) {
-      background: ${Theme.dialogGray};
+      background: ${Theme.surfaceSubtle};
     }
     & > tbody:not(:only-of-type):hover,
     & > tbody:only-of-type > tr:hover {
-      background: ${Theme.lightGray};
+      background: ${Theme.surfaceHover};
+    }
+    :root[data-mantine-color-scheme='dark'] & > tbody:not(:only-of-type):hover,
+    :root[data-mantine-color-scheme='dark'] & > tbody:only-of-type > tr:hover {
+      --gsa-link: var(--link-color-hover);
     }
   }
 `;

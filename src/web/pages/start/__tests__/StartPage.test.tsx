@@ -110,9 +110,7 @@ describe('StartPage tests', () => {
     expect(screen.getByTitle('Help: Dashboards')).toBeInTheDocument();
 
     // Tabs
-    expect(screen.getByRole('tab', {name: /Overview/})).toHaveTextContent(
-      'Overview',
-    );
+    expect(screen.getTab(/Overview/)).toHaveTextContent('Overview');
     expect(screen.getByTitle('Add new Dashboard')).toBeInTheDocument();
 
     // Dashboard Controls

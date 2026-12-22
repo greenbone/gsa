@@ -8,6 +8,7 @@ import {isDefined} from 'gmp/utils/identity';
 import {ScheduleIcon} from 'web/components/icon';
 import {type ExtendedIconSize} from 'web/components/icon/DynamicIcon';
 import DetailsLink from 'web/components/link/DetailsLink';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
 import {formattedUserSettingDateTimeWithTimeZone} from 'web/utils/user-setting-time-date-formatters';
@@ -24,6 +25,7 @@ const TaskScheduleIcon = ({
   schedule,
 }: TaskScheduleIconProps) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
   const [timezone] = useUserTimezone();
 
   if (

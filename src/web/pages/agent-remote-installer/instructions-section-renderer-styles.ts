@@ -25,8 +25,8 @@ export const Pre = styled.pre`
 `;
 
 export const OsCard = styled.div`
-  background: ${Theme.white};
-  border: 1px solid ${Theme.inputBorderGray};
+  background: ${Theme.surface};
+  border: 1px solid ${Theme.inputBorder};
   border-radius: 8px;
   padding: 16px;
   margin: 8px 0 20px 0;
@@ -34,8 +34,8 @@ export const OsCard = styled.div`
 `;
 
 export const ChecksumBox = styled.div`
-  background: ${Theme.dialogGray};
-  border: 1px solid ${Theme.mediumDarkGray};
+  background: ${Theme.surfaceSubtle};
+  border: 1px solid ${Theme.borderStrong};
   border-radius: 4px;
   padding: 8px 12px;
   font-family: 'Monaco', 'Consolas', monospace;
@@ -51,8 +51,8 @@ export const ConfigValue = styled.span`
 `;
 
 export const StepsList = styled.ol`
-  background: ${Theme.dialogGray};
-  border: 1px solid ${Theme.lightGray};
+  background: ${Theme.surfaceSubtle};
+  border: 1px solid ${Theme.border};
   border-radius: 8px;
   padding: 16px 16px 16px 40px;
   margin: 8px 0;
@@ -64,8 +64,8 @@ export const StepsList = styled.ol`
 `;
 
 export const BulletList = styled.ul`
-  background: ${Theme.dialogGray};
-  border: 1px solid ${Theme.lightGray};
+  background: ${Theme.surfaceSubtle};
+  border: 1px solid ${Theme.border};
   border-radius: 8px;
   padding: 16px 16px 16px 36px;
   margin: 8px 0;
@@ -79,8 +79,8 @@ export const BulletList = styled.ul`
 export const InfoParagraph = styled.p`
   margin: 8px 0 16px 0;
   padding: 8px 12px;
-  border-left: 3px solid ${Theme.mediumDarkGray};
-  background: ${Theme.dialogGray};
-  color: ${Theme.darkGray};
+  border-left: 3px solid ${Theme.borderStrong};
+  background: ${Theme.surfaceSubtle};
+  color: ${Theme.textSubtle};
   line-height: 1.4;
 `;

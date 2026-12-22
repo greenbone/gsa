@@ -15,23 +15,32 @@ describe('ComplianceStateLabel tests', () => {
       'compliance-state-yes',
       ComplianceStateLabel.Yes,
       Theme.complianceYes,
+      Theme.black,
     ],
-    ['No', 'compliance-state-no', ComplianceStateLabel.No, Theme.complianceNo],
+    [
+      'No',
+      'compliance-state-no',
+      ComplianceStateLabel.No,
+      Theme.complianceNo,
+      Theme.white,
+    ],
     [
       'Incomplete',
       'compliance-state-incomplete',
       ComplianceStateLabel.Incomplete,
       Theme.complianceIncomplete,
+      Theme.black,
     ],
     [
       'Undefined',
       'compliance-state-undefined',
       ComplianceStateLabel.Undefined,
       Theme.complianceUndefined,
+      Theme.black,
     ],
   ])(
     'should render the %s label with the correct styles',
-    (text, testId, Label, color) => {
+    (text, testId, Label, color, textColor) => {
       render(<Label />);
 
       const label = screen.getByTestId(testId);
@@ -40,7 +49,7 @@ describe('ComplianceStateLabel tests', () => {
       expect(label).toHaveTextContent(text);
       expect(label).toHaveBackgroundColor(color);
       expect(label).toHaveBorderColor(color);
-      expect(label).toHaveColor(Theme.white);
+      expect(label).toHaveColor(textColor);
     },
   );
 });

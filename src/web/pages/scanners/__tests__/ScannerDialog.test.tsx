@@ -522,7 +522,11 @@ describe('ScannerDialog tests', () => {
     const {render} = rendererWith({
       gmp,
       capabilities: true,
-      features: new Features(['ENABLE_AGENTS', 'ENABLE_OPENVASD']),
+      features: new Features([
+        'ENABLE_AGENTS',
+        'ENABLE_OPENVASD',
+        'ENABLE_SCAN_CLUSTER',
+      ]),
     });
 
     render(<ScannerDialog />);
@@ -532,6 +536,7 @@ describe('ScannerDialog tests', () => {
     expect(scannerType).toHaveValue('');
     const scannerTypeItems = await getSelectItemElementsForSelect(scannerType);
     expect(scannerTypeItems.length).toBe(5); // OpenVAS Scanner, OpenVASD Scanner, OpenVASD Sensor, Agent Controller, Agent Sensor
+    expect(screen.queryByText('Scan Cluster Scanner')).not.toBeInTheDocument();
   });
 
   test('should not allow to change host, port and type if scanner is in use', () => {

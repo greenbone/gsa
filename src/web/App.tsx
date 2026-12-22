@@ -20,6 +20,7 @@ import LanguageProvider from 'web/components/provider/LanguageProvider';
 import Routes from 'web/Routes';
 import configureStore from 'web/store';
 import {clearStore} from 'web/store/actions';
+import {DEFAULT_COLOR_SCHEME} from 'web/utils/color-scheme';
 
 void initLocale();
 const queryClient = new QueryClient();
@@ -63,7 +64,7 @@ class App extends React.Component<{}> {
 
   render() {
     return (
-      <ThemeProvider defaultColorScheme="light">
+      <ThemeProvider defaultColorScheme={DEFAULT_COLOR_SCHEME}>
         <GlobalStyles />
         <ErrorBoundary message={_('An error occurred on this page')}>
           <GmpContext.Provider value={gmp}>

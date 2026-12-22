@@ -27,8 +27,8 @@ const StyledResizeContainer = styled.div`
 const StyledResizeIcon = styled.span`
   height: 2px;
   width: 20px;
-  border-top: 1px solid rgba(0, 0, 0, 0.3);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+  border-top: 1px solid ${Theme.borderStrong};
+  border-bottom: 1px solid ${Theme.borderStrong};
 `;
 
 class SortableResizer extends React.Component<SortableResizerProps> {
