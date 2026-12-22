@@ -10,6 +10,8 @@ import {isDefined} from 'gmp/utils/identity';
 import useGmp from 'web/hooks/useGmp';
 import useSessionToken from 'web/hooks/useSessionToken';
 import {
+  createGmpQueryKey,
+  matchesGmpQueryKeyPrefix,
   resolveRefetchInterval,
   transformRefetchIntervalFn,
   type RefetchIntervalFn,
@@ -55,7 +57,7 @@ const useGetEntity = <TModel>({
 
   return useQuery<TModel>({
     enabled: enabled && isDefined(token) && isDefined(id),
-    queryKey: [queryId, token, id, ...(queryKeyParts ?? [])],
+    queryKey: createGmpQueryKey(queryId, token, id, ...(queryKeyParts ?? [])),
     queryFn: async () => {
       const response = await gmpMethod({id: id as string});
       return response.data;
@@ -68,7 +70,9 @@ const useGetEntity = <TModel>({
     ...(!isDefined(refetchOnReconnect) ? {} : {refetchOnReconnect}),
     placeholderData: keepPreviousData
       ? (previousData, previousQuery) =>
-          previousQuery?.queryKey[2] === id ? previousData : undefined
+          matchesGmpQueryKeyPrefix(previousQuery?.queryKey, queryId, token, id)
+            ? previousData
+            : undefined
       : undefined,
   });
 };
