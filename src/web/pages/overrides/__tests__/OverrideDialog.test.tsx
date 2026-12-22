@@ -230,6 +230,45 @@ describe('OverrideDialog tests', () => {
     );
   });
 
+  test('should keep Any selected after changing a positive severity', () => {
+    const onSave = testing.fn();
+    const {render} = rendererWith({gmp: createGmp()});
+
+    render(
+      <OverrideDialog
+        fixed={true}
+        severity={0.1}
+        tasks={tasks}
+        onClose={testing.fn()}
+        onSave={onSave}
+      />,
+    );
+
+    const severityGroup = within(screen.getByTestId('group-severity'));
+    const anySeverity = severityGroup.getByRole('radio', {name: 'Any'});
+    const positiveSeverity = severityGroup.getByRole('radio', {name: '> 0.0'});
+    expect(positiveSeverity).toBeChecked();
+
+    fireEvent.click(anySeverity);
+    expect(anySeverity).toBeChecked();
+    expect(positiveSeverity).not.toBeChecked();
+
+    fireEvent.change(screen.getByName('text'), {
+      target: {value: 'Result text'},
+    });
+    expect(anySeverity).toBeChecked();
+
+    fireEvent.click(positiveSeverity);
+    expect(positiveSeverity).toBeChecked();
+    expect(anySeverity).not.toBeChecked();
+
+    fireEvent.click(anySeverity);
+    fireEvent.click(screen.getDialogSaveButton());
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({severity: '', text: 'Result text'}),
+    );
+  });
+
   test('should allow to change task selection', async () => {
     const onClose = testing.fn();
     const onSave = testing.fn();
