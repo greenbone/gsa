@@ -9,7 +9,6 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {Provider as StoreProvider} from 'react-redux';
 import Gmp from 'gmp/gmp';
 import {_, initLocale} from 'gmp/locale/lang';
-import {LOG_LEVEL_DEBUG} from 'gmp/log';
 import DefaultSession from 'gmp/session/default-session';
 import Settings from 'gmp/settings';
 import {isDefined} from 'gmp/utils/identity';
@@ -30,9 +29,7 @@ const session = new DefaultSession(globalThis.localStorage);
 const gmp = new Gmp({settings, session});
 
 const store = configureStore({
-  debug: isDefined(settings.enableStoreDebugLog)
-    ? settings.enableStoreDebugLog
-    : settings.logLevel === LOG_LEVEL_DEBUG,
+  debug: settings.enableStoreDebugLog,
 });
 
 // @ts-expect-error
