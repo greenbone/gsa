@@ -63,7 +63,7 @@ const LoginPage = () => {
     try {
       await gmp.login(username, password);
     } catch (error) {
-      log.error(error);
+      log.error('Login failed', error);
       setError(error as Error);
     }
   };

@@ -71,12 +71,7 @@ class Schedule extends Model {
       try {
         ret.event = Event.fromIcal(icalendar, timezone);
       } catch (error) {
-        log.error(
-          'Could not parse ical data of Schedule',
-          ret.id,
-          error,
-          icalendar,
-        );
+        log.error(`Could not parse ical data of schedule ${ret.id}`, error);
       }
     }
 

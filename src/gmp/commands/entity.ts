@@ -168,7 +168,7 @@ abstract class EntityCommand<
       log.debug('Cloned', this.name, id);
       return response;
     } catch (err) {
-      log.error('An error occurred while cloning', this.name, id, err);
+      log.error(`An error occurred while cloning ${this.name} ${id}`, err);
       throw err;
     }
   }

@@ -32,7 +32,7 @@ describe('dashboard registry', () => {
   let displayRegistry: DisplayRegistry<TestDisplayProps>;
   const log = Logger.getLogger(LOG_NAME);
   let originalDebug: (...args: unknown[]) => void;
-  let originalError: (...args: unknown[]) => void;
+  let originalError: typeof log.error;
 
   beforeEach(() => {
     testing.clearAllMocks();
@@ -106,7 +106,6 @@ describe('dashboard registry', () => {
 
     expect(log.error).toHaveBeenCalledWith(
       'Undefined component passed while registering display',
-      undefined,
     );
     expect(log.debug).not.toHaveBeenCalled();
     expect(
@@ -125,8 +124,7 @@ describe('dashboard registry', () => {
     );
 
     expect(log.error).toHaveBeenCalledWith(
-      'Undefined title passed while registering display',
-      displayId,
+      `Undefined title passed while registering display ${displayId}`,
     );
     expect(log.debug).not.toHaveBeenCalled();
     expect(

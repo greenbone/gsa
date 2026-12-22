@@ -7,6 +7,7 @@ import {useCallback, useState} from 'react';
 import {showSuccessNotification} from '@greenbone/ui-lib';
 import {useDispatch} from 'react-redux';
 import {transformSettingName} from 'gmp/commands/user';
+import logger from 'gmp/log';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import {
@@ -14,6 +15,8 @@ import {
   loadUserSettingDefaults,
   loadingActions,
 } from 'web/store/usersettings/defaults/actions';
+
+const log = logger.getLogger('web.pages.usersettings.save');
 
 /**
  * Custom hook for managing user settings
@@ -109,7 +112,7 @@ const useSettingSave = () => {
 
         setEditMode(true);
 
-        console.error(error);
+        log.error('Saving user settings failed', error);
         return false;
       }
     },

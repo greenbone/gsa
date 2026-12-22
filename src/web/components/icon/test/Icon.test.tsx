@@ -10,6 +10,7 @@ import {
   testing,
   beforeEach,
   afterEach,
+  onTestFinished,
 } from '@gsa/testing';
 import {fireEvent, render, screen, waitFor} from 'web/testing';
 import Icon from 'web/components/icon/Icon';
@@ -17,6 +18,15 @@ import {
   ICON_SIZE_LARGE_PIXELS,
   ICON_SIZE_SMALL_PIXELS,
 } from 'web/hooks/useIconSize';
+
+const captureConsoleErrors = () => {
+  const logError = testing.fn<Console['error']>();
+  testing.stubGlobal('console', {...console, error: logError});
+  onTestFinished(() => {
+    testing.unstubAllGlobals();
+  });
+  return logError;
+};
 
 describe('Icon', () => {
   beforeEach(() => {
@@ -77,6 +87,44 @@ describe('Icon', () => {
     render(<Icon img="test.svg" />);
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  test('logs only the operation when the icon fetch fails', async () => {
+    const logError = captureConsoleErrors();
+    testing
+      .mocked(globalThis.fetch)
+      .mockRejectedValue(new Error('test-private-fetch-error'));
+
+    const {element} = render(<Icon img="test.svg" />);
+
+    await waitFor(() => {
+      expect(logError.mock.calls).toStrictEqual([
+        ['%cweb.components.icon', expect.any(String), 'Failed to load icon'],
+      ]);
+    });
+    expect(element.querySelector('svg')).toBeNull();
+  });
+
+  test('logs only the operation when the icon is already detached at cleanup', async () => {
+    const logError = captureConsoleErrors();
+    testing
+      .mocked(globalThis.fetch)
+      .mockResolvedValue(
+        new Response('<svg xmlns="http://www.w3.org/2000/svg" />'),
+      );
+    const {element, unmount} = render(<Icon img="test.svg" />);
+    const svg = await waitFor(() => {
+      const currentSvg = element.querySelector('svg');
+      expect(currentSvg).toBeInTheDocument();
+      return currentSvg;
+    });
+
+    svg?.remove();
+    unmount();
+
+    expect(logError.mock.calls).toStrictEqual([
+      ['%cweb.components.icon', expect.any(String), 'Failed to remove icon'],
+    ]);
   });
 
   test('preserves the paint declared by a fetched SVG', async () => {

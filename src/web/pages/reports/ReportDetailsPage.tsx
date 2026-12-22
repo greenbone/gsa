@@ -233,7 +233,7 @@ const ReportDetailsPage = () => {
       );
       await queryClient.invalidateQueries({queryKey: ['get_report']});
     } catch (error) {
-      log.error(error);
+      log.error('Report operation failed', error);
       showError(error as Error);
     }
   }, [
@@ -256,7 +256,7 @@ const ReportDetailsPage = () => {
       showSuccessMessage(_('Report content removed from Assets.'));
       await queryClient.invalidateQueries({queryKey: ['get_report']});
     } catch (error) {
-      log.error(error);
+      log.error('Report operation failed', error);
       showError(error as Error);
     }
   }, [
@@ -338,7 +338,7 @@ const ReportDetailsPage = () => {
         });
         if (await exportReport(request)) setShowDownloadReportDialog(false);
       } catch (error) {
-        log.error(error);
+        log.error('Report operation failed', error);
         showError(error as Error);
       }
     },
@@ -411,7 +411,7 @@ const ReportDetailsPage = () => {
 
   const handleError = useCallback(
     (error: Error) => {
-      log.error(error);
+      log.error('Report operation failed', error);
       showError(error);
     },
     [showError],

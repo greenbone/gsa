@@ -219,7 +219,7 @@ const AuditDeltaReportDetails = props => {
 
   const handleError = error => {
     const {showError} = props;
-    log.error(error);
+    log.error('Audit delta report operation failed', error);
     showError(error);
   };
 

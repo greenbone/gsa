@@ -45,11 +45,14 @@ type EntityDownloadFunction<TData, TOptions> = (
  * @returns Function to handle the entity download.
  * @example
  * ```typescript
+ * import logger from 'gmp/log';
+ *
+ * const log = logger.getLogger('web.entities.download');
  * const handleDownload = useEntityDownload<MyEntity>(
  *   myGmpMethod,
  *   {
- *     onDownloadError: (error: Error) => console.error('Download failed:', error),
- *     onDownloaded: ({ filename, data }: EntityDownload) => console.log('Downloaded:', filename),
+ *     onDownloadError: (error: Error) => log.error('Download failed', error),
+ *     onDownloaded: ({ filename }: EntityDownload) => log.info('Downloaded:', filename),
  *   }
  * );
  *

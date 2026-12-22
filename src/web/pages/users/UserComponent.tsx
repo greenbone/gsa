@@ -5,6 +5,7 @@
 
 import {type ReactNode, useState} from 'react';
 import {type EntityActionData} from 'gmp/commands/entity';
+import logger from 'gmp/log';
 import type Settings from 'gmp/models/settings';
 import type User from 'gmp/models/user';
 import {isDefined} from 'gmp/utils/identity';
@@ -44,6 +45,8 @@ interface UserComponentProps {
   onSaveError?: (error: Error) => void;
   onSaved?: () => void;
 }
+
+const log = logger.getLogger('web.pages.users');
 
 const UserComponent = ({
   children,
@@ -141,7 +144,7 @@ const UserComponent = ({
         setUser(undefined);
       }
     } catch (error) {
-      console.error('Error loading user dialog data:', error);
+      log.error('Error loading user dialog data:', error);
       onDialogError?.(
         error instanceof Error ? error : new Error(String(error)),
       );

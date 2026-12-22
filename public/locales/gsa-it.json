@@ -245,7 +245,7 @@
   "An error occurred on this dashboard.": "Si è verificato un errore in questa dashboard.",
   "An error occurred on this page": "Si è verificato un errore in questa pagina",
   "An error occurred on this page.": "Si è verificato un errore in questa pagina.",
-  "An error occurred while converting gmp response to js for url {{- url}}": "Si è verificato un errore durante la conversione della risposta GMP in JS per l'URL {{- url}}",
+  "An error occurred while converting gmp response": "Si è verificato un errore durante la conversione della risposta GMP",
   "An error occurred while emptying the trash, please try again.": "Si è verificato un errore durante lo svuotamento del Cestino, riprova.",
   "An error occurred while saving the setting, please try again.": "Si è verificato un errore durante il salvataggio dell'impostazione, riprova.",
   "Analyst": "Analista",

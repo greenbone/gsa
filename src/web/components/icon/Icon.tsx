@@ -6,6 +6,7 @@
 import {useState, useEffect, useRef, useCallback} from 'react';
 import 'whatwg-fetch';
 import styled from 'styled-components';
+import logger from 'gmp/log';
 import {isDefined} from 'gmp/utils/identity';
 import useIconSize from 'web/hooks/useIconSize';
 import {getImageURL} from 'web/utils/image-url';
@@ -29,6 +30,8 @@ interface IconProps<TValue> {
 interface StyledDivProps {
   $active?: boolean;
 }
+
+const log = logger.getLogger('web.components.icon');
 
 const Anchor = styled.a`
   display: flex;
@@ -85,7 +88,7 @@ const Icon = <TValue,>({
         svgRef.current.appendChild(svg);
       }
     } catch (error) {
-      console.error(error);
+      log.error('Failed to load icon', error);
     }
   }, [img]);
 
@@ -100,8 +103,8 @@ const Icon = <TValue,>({
       if (currentSvgRef && svgComponent) {
         try {
           currentSvgRef.removeChild(svgComponent);
-        } catch (e) {
-          console.error(e);
+        } catch (error) {
+          log.error('Failed to remove icon', error);
         }
       }
     };

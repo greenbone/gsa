@@ -11,6 +11,7 @@ import {
   type ScanConfigFamilyNvt,
   type ScanConfigNvtsSelected,
 } from 'gmp/commands/scan-config';
+import logger from 'gmp/log';
 import type Alert from 'gmp/models/alert';
 import {DEFAULT_MIN_QOD} from 'gmp/models/audit';
 import {ALL_FILTER} from 'gmp/models/filter';
@@ -94,6 +95,8 @@ interface PoliciesComponentProps {
   onSaved?: () => void;
   onSaveError?: (error: Error) => void;
 }
+
+const log = logger.getLogger('web.pages.policies');
 
 const PolicyComponent = ({
   children,
@@ -301,7 +304,7 @@ const PolicyComponent = ({
       const {data: scannerData} = response;
       setScannerId(selectSaveId(scannerData));
     } catch (error) {
-      console.error('Error loading scanners:', error);
+      log.error('Error loading scanners:', error);
     }
   };
 

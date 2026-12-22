@@ -10,7 +10,7 @@ import {type Location} from 'react-router';
 import type CollectionCounts from 'gmp/collection/collection-counts';
 import type EntitiesCommand from 'gmp/commands/entities';
 import type Gmp from 'gmp/gmp';
-import type Rejection from 'gmp/http/rejection';
+import {type default as Rejection} from 'gmp/http/rejection';
 import type Response from 'gmp/http/response';
 import {type XmlMeta} from 'gmp/http/transform/fast-xml';
 import {type TranslateOptions} from 'gmp/locale/lang';
@@ -375,7 +375,7 @@ class EntitiesContainer<TModel extends Model> extends React.Component<
 
   handleError(error: Error) {
     const {showError} = this.props;
-    log.error(error);
+    log.error('Entity list operation failed', error);
     showError(error);
   }
 

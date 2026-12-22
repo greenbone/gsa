@@ -213,7 +213,7 @@ class TaskCommand extends EntityCommand<Task, TaskElement> {
 
       log.debug('Started task');
     } catch (error) {
-      log.error('An error occurred while starting the task', id, error);
+      log.error(`An error occurred while starting the task ${id}`, error);
       throw error;
     }
   }
@@ -228,7 +228,7 @@ class TaskCommand extends EntityCommand<Task, TaskElement> {
       });
       log.debug('Stopped task');
     } catch (err) {
-      log.error('An error occurred while stopping the task', id, err);
+      log.error(`An error occurred while stopping the task ${id}`, err);
       throw err;
     }
   }
@@ -241,7 +241,7 @@ class TaskCommand extends EntityCommand<Task, TaskElement> {
       });
       log.debug('Resumed task');
     } catch (err) {
-      log.error('An error occurred while resuming the task', id, err);
+      log.error(`An error occurred while resuming the task ${id}`, err);
       throw err;
     }
   }

@@ -8,6 +8,7 @@ import {
   showSuccessNotification,
   showErrorNotification,
 } from '@greenbone/ui-lib';
+import logger from 'gmp/log';
 import {isDefined} from 'gmp/utils/identity';
 import {CredentialIcon, EditIcon, PlugZapIcon} from 'web/components/icon';
 import ManualIcon from 'web/components/icon/ManualIcon';
@@ -38,6 +39,8 @@ interface ToolBarIconsProps {
   onTestConnectionClick: () => void;
   connectionStatus: 'success' | 'failed' | 'testing' | undefined;
 }
+
+const log = logger.getLogger('web.pages.credentialstore');
 
 const ToolBarIcons = ({
   onOpenDialogClick,
@@ -175,7 +178,7 @@ const CredentialStorePage = () => {
         ),
         _('Connection failed'),
       );
-      console.error('Connection test failed:', error);
+      log.error('Connection test failed:', error);
     }
   };
 

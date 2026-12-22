@@ -3,7 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, beforeEach} from '@gsa/testing';
+import {
+  describe,
+  test,
+  expect,
+  beforeEach,
+  onTestFinished,
+  testing,
+} from '@gsa/testing';
 import {
   saveLastVisitedPage,
   getLastVisitedPage,
@@ -14,6 +21,43 @@ describe('user-last-visited-page utils', () => {
   beforeEach(() => {
     sessionStorage.clear();
   });
+
+  test.each([
+    [
+      'setItem',
+      'Failed to save last visited page:',
+      () => saveLastVisitedPage('user1', '/tasks'),
+    ],
+    [
+      'getItem',
+      'Failed to get last visited page:',
+      () => getLastVisitedPage('user1'),
+    ],
+    [
+      'removeItem',
+      'Failed to clear last visited page:',
+      () => clearLastVisitedPage('user1'),
+    ],
+  ] as const)(
+    'logs only the operation when storage %s fails',
+    (method, message, run) => {
+      const logError = testing.fn<Console['error']>();
+      const storageMethod = testing.fn<() => never>(() => {
+        throw new Error('test-private-storage-error');
+      });
+      testing.stubGlobal('console', {...console, error: logError});
+      testing.stubGlobal('sessionStorage', {[method]: storageMethod});
+      onTestFinished(() => {
+        testing.unstubAllGlobals();
+      });
+
+      expect(run()).toBeUndefined();
+      expect(storageMethod).toHaveBeenCalledOnce();
+      expect(logError.mock.calls).toStrictEqual([
+        ['%cweb.utils.user-last-visited-page', expect.any(String), message],
+      ]);
+    },
+  );
 
   describe('saveLastVisitedPage', () => {
     test('should save last visited page for a user', () => {
