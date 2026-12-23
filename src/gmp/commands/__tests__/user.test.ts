@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing, onTestFinished} from '@gsa/testing';
 import {
   createResponse,
   createHttp,
@@ -16,6 +16,7 @@ import UserCommand, {
   saveDefaultFilterSettingId,
   transformSettingName,
 } from 'gmp/commands/user';
+import logger from 'gmp/log';
 import {
   AUTH_METHOD_LDAP,
   AUTH_METHOD_NEW_PASSWORD,
@@ -250,6 +251,32 @@ describe('UserCommand user lifecycle actions', () => {
           modify_password: expected,
           old_login: userData.oldName,
         }),
+      });
+    },
+  );
+
+  test.each([
+    ['create', ['Creating new user']],
+    ['save', ['Saving user', {id: 'user-id'}]],
+  ] as const)(
+    'omits request data and passwords from the %s debug log',
+    async (operation, logArgs) => {
+      const fakeHttp = createHttp(createActionResultResponse());
+      const cmd = new UserCommand(fakeHttp);
+      const debug = testing.spyOn(
+        logger.getLogger('gmp.commands.users'),
+        'debug',
+      );
+      onTestFinished(() => {
+        debug.mockRestore();
+      });
+
+      await cmd[operation]({id: 'user-id', ...userData});
+
+      expect(debug).toHaveBeenCalledTimes(1);
+      expect(debug).toHaveBeenCalledWith(...logArgs);
+      expect(fakeHttp.request).toHaveBeenCalledWith('post', {
+        data: expect.objectContaining({password: userData.password}),
       });
     },
   );
