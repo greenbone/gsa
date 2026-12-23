@@ -12,6 +12,7 @@ import type OciImageTarget from 'gmp/models/oci-image-target';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import useGetEntities from 'web/queries/useGetEntities';
+import useGetEntity from 'web/queries/useGetEntity';
 import useGmpMutation from 'web/queries/useGmpMutation';
 
 type OciImageTargetBulkInput = OciImageTarget[] | FilterType;
@@ -20,6 +21,17 @@ interface UseModifyOciImageTargetParams {
   onError?: (error: Error) => void;
   onSuccess?: () => void;
 }
+
+export const useGetOciImageTarget = ({id}: {id?: string}) => {
+  const gmp = useGmp();
+
+  return useGetEntity<OciImageTarget>({
+    queryId: 'get_oci_image_target',
+    id,
+    gmpMethod: gmp.ociimagetarget.get.bind(gmp.ociimagetarget),
+    retry: false,
+  });
+};
 
 export const useGetOciImageTargets = ({filter}: {filter?: FilterType}) => {
   const gmp = useGmp();

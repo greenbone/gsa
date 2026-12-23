@@ -17,7 +17,7 @@ import {YES_VALUE} from 'gmp/parser';
 const createOciImageTargetResponse = (data: Element) =>
   createEntityResponse('oci_image_target', data, {
     getName: 'get_oci_image_target',
-    responseName: 'get_oci_image_target_response',
+    responseName: 'get_oci_image_targets_response',
   });
 
 describe('OciImageTargetCommand tests', () => {
