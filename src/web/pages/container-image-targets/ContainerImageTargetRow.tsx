@@ -117,6 +117,7 @@ const ContainerImageTargetRow = ({
   actionsComponent: ActionsComponent = Actions,
   entity,
   links = true,
+  preview,
   'data-testid': dataTestId,
   ...props
 }: ContainerImageTargetTableRowProps) => {
@@ -125,10 +126,11 @@ const ContainerImageTargetRow = ({
   return (
     <TableRow data-testid={dataTestId}>
       <EntityNameTableData
-        displayName={_('Target')}
+        displayName={_('Container Image Target')}
         entity={entity}
         links={links}
-        type="target"
+        preview={preview}
+        type="ociimagetarget"
       />
       <TableData>
         {shorten((entity.imageReferences ?? []).join(', '), 500)}

@@ -149,7 +149,7 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
 
   getElementFromRoot(root: Element): Element {
     // @ts-expect-error
-    return root.get_oci_image_target.get_oci_image_target_response
+    return root.get_oci_image_target.get_oci_image_targets_response
       .oci_image_target;
   }
 }
