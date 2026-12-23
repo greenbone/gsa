@@ -5,7 +5,11 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {rendererWithTableBody, fireEvent, screen} from 'web/testing';
-import {GREENBONE_SENSOR_SCANNER_TYPE} from 'gmp/models/scanner';
+import {
+  GREENBONE_SENSOR_SCANNER_TYPE,
+  OPENVASD_SCANNER_TYPE,
+  OPENVASD_SENSOR_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import Task, {TASK_STATUS} from 'gmp/models/task';
 import {createSession} from 'gmp/testing';
 import TaskRow from 'web/pages/tasks/TaskRow';
@@ -205,6 +209,37 @@ describe('TaskRow tests', () => {
       'Task made visible for:\nUsers anon, nymous\nRoles lorem\nGroups ipsum, dolor',
     );
   });
+
+  test.each([
+    {scannerType: OPENVASD_SENSOR_SCANNER_TYPE, showsSensorIcon: true},
+    {scannerType: OPENVASD_SCANNER_TYPE, showsSensorIcon: false},
+  ])(
+    'should set sensor indicator visibility to $showsSensorIcon for scanner type $scannerType',
+    ({scannerType, showsSensorIcon}) => {
+      const task = Task.fromElement({
+        _id: '314',
+        name: 'foo',
+        status: TASK_STATUS.done,
+        scanner: {_id: 'id', name: 'HTTP Test Scanner', type: scannerType},
+      });
+      const {render} = rendererWithTableBody({
+        gmp: createGmp(),
+        capabilities: true,
+        router: true,
+      });
+
+      render(<TaskRow entity={task} />);
+
+      if (showsSensorIcon) {
+        expect(screen.getByTestId('sensor-icon')).toHaveAttribute(
+          'title',
+          'Task is configured to run on sensor HTTP Test Scanner',
+        );
+      } else {
+        expect(screen.queryByTestId('sensor-icon')).not.toBeInTheDocument();
+      }
+    },
+  );
 
   test('should call click handlers for new task', () => {
     const task = Task.fromElement({
