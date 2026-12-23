@@ -14,7 +14,7 @@ import {
   parseInt,
 } from 'gmp/parser';
 import {filter, map} from 'gmp/utils/array';
-import {isDefined, isObject} from 'gmp/utils/identity';
+import {isArray, isDefined, isObject, isString} from 'gmp/utils/identity';
 import {isEmpty} from 'gmp/utils/string';
 
 interface ParamObjectValueElement {
@@ -111,6 +111,19 @@ const getValue = <TValue>(val?: {__text?: TValue} | TValue): TValue => {
   return isObject(val) ? val.__text : val;
 };
 
+const parseMultiSelection = (value: unknown): string[] => {
+  let selection = isArray(value) ? value : getValue(value);
+  if (isString(selection)) {
+    try {
+      selection = JSON.parse(selection) as unknown;
+    } catch {
+      return [];
+    }
+  }
+
+  return isArray(selection) && selection.every(isString) ? selection : [];
+};
+
 export class Param {
   readonly default?: ParamValue;
   readonly defaultLabels?: ParamLabels;
@@ -181,8 +194,8 @@ export class Param {
         {},
       );
     } else if (this.type === 'multi_selection') {
-      this.value = JSON.parse(getValue(value as string)) as string[];
-      this.default = JSON.parse(getValue(other.default as string)) as string[];
+      this.value = parseMultiSelection(value);
+      this.default = parseMultiSelection(other.default);
     } else if (this.type === 'integer') {
       this.value = parseInt(getValue(value as number));
       this.default = parseInt(getValue(other.default as number));
