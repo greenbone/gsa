@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {describe, test, expect, testing, onTestFinished} from '@gsa/testing';
 import {
   createResponse,
   createHttp,
@@ -255,30 +255,29 @@ describe('UserCommand user lifecycle actions', () => {
     },
   );
 
-  test.each(['create', 'save'] as const)(
-    'does not log the password when calling %s',
-    async operation => {
+  test.each([
+    ['create', ['Creating new user']],
+    ['save', ['Saving user', {id: 'user-id'}]],
+  ] as const)(
+    'omits request data and passwords from the %s debug log',
+    async (operation, logArgs) => {
       const fakeHttp = createHttp(createActionResultResponse());
       const cmd = new UserCommand(fakeHttp);
       const debug = testing.spyOn(
         logger.getLogger('gmp.commands.users'),
         'debug',
       );
-
-      try {
-        await cmd[operation]({id: 'user-id', ...userData});
-
-        expect(debug).toHaveBeenCalledWith(
-          expect.any(String),
-          expect.objectContaining({login: userData.name}),
-        );
-        expect(debug.mock.calls[0][1]).not.toHaveProperty('password');
-        expect(fakeHttp.request).toHaveBeenCalledWith('post', {
-          data: expect.objectContaining({password: userData.password}),
-        });
-      } finally {
+      onTestFinished(() => {
         debug.mockRestore();
-      }
+      });
+
+      await cmd[operation]({id: 'user-id', ...userData});
+
+      expect(debug).toHaveBeenCalledTimes(1);
+      expect(debug).toHaveBeenCalledWith(...logArgs);
+      expect(fakeHttp.request).toHaveBeenCalledWith('post', {
+        data: expect.objectContaining({password: userData.password}),
+      });
     },
   );
 

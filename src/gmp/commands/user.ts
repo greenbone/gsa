@@ -338,10 +338,11 @@ class UserCommand extends EntityCommand<User, PortListElement> {
       'group_ids:': groupIds,
       hosts_allow: hostsAllow,
       login: name,
+      password,
       'role_ids:': roleIds,
     };
-    log.debug('Creating new user', data);
-    return this.action({...data, password});
+    log.debug('Creating new user');
+    return this.action(data);
   }
 
   save({
@@ -375,10 +376,11 @@ class UserCommand extends EntityCommand<User, PortListElement> {
       login: name,
       modify_password: authMethod,
       old_login: oldName,
+      password,
       'role_ids:': roleIds,
     };
-    log.debug('Saving user', data);
-    return this.action({...data, password});
+    log.debug('Saving user', {id});
+    return this.action(data);
   }
 
   async delete({id, inheritorId}: UserCommandDeleteParams) {
