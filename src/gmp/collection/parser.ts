@@ -120,10 +120,7 @@ export function parseInfoCounts(response: InfoWithCounts) {
 
   if (!isDefined(es)) {
     // houston we have a problem ...
-    log.error(
-      'No info found in response. Can not get correct counts.',
-      response,
-    );
+    log.error('No info found in response. Can not get correct counts.');
     es = {
       _start: 0,
       _max: 0,
@@ -132,10 +129,7 @@ export function parseInfoCounts(response: InfoWithCounts) {
 
   if (!isDefined(ec)) {
     // houston we have another problem ...
-    log.error(
-      'No info_count found in response. Can not get correct counts.',
-      response,
-    );
+    log.error('No info_count found in response. Can not get correct counts.');
     ec = {
       page: 0,
       __text: 0,

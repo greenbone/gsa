@@ -221,6 +221,19 @@ describe('Settings tests', () => {
     expect(storage.setItem).toHaveBeenCalledWith('logLevel', 'debug');
   });
 
+  test('requires explicit store logging even at the debug log level', () => {
+    const storage = createStorage();
+    const settings = new Settings(storage, {logLevel: 'debug'});
+
+    expect(settings.enableStoreDebugLog).toBe(false);
+
+    settings.enableStoreDebugLog = true;
+    expect(new Settings(storage).enableStoreDebugLog).toBe(true);
+
+    settings.enableStoreDebugLog = undefined;
+    expect(new Settings(storage).enableStoreDebugLog).toBe(false);
+  });
+
   test('should delete settings from storage', () => {
     const storage = createStorage({
       enableStoreDebugLog: '1',

@@ -29,6 +29,20 @@ const getLogLevel = (logLevel: string): number | undefined =>
 
 function noop() {}
 
+const errorLogArgs = (message: unknown, error: unknown) => {
+  const operation = isString(message) ? message : 'An error occurred';
+  const status: unknown =
+    error instanceof Error
+      ? Object.getOwnPropertyDescriptor(error, 'status')?.value
+      : undefined;
+  return typeof status === 'number' &&
+    Number.isInteger(status) &&
+    status >= 100 &&
+    status <= 599
+    ? [operation, {status}]
+    : [operation];
+};
+
 export class Logger {
   readonly name: string;
   defaultLogValue!: number;
@@ -37,7 +51,7 @@ export class Logger {
   debug!: (...args: unknown[]) => void;
   info!: (...args: unknown[]) => void;
   warn!: (...args: unknown[]) => void;
-  error!: (...args: unknown[]) => void;
+  error!: (message: string, error?: unknown) => void;
 
   constructor(name: string, level: LogLevel = DEFAULT_LOG_LEVEL) {
     this.name = name;
@@ -58,7 +72,9 @@ export class Logger {
               return console[logName](
                 '%c' + this.name,
                 'color: ' + GREENBONE_GREEN,
-                ...args,
+                ...(logName === 'error'
+                  ? errorLogArgs(args[0], args[1])
+                  : args),
               );
             };
     }

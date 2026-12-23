@@ -375,9 +375,9 @@ been changed in the browser console e.g. via `gmp.settings.enableStoreDebugLog =
 the browser window needs to be reloaded to apply this setting. The setting can
 be `true`, `false` or `undefined`.
 
-If either enableStoreDebugLog is `true` or it is `undefined` and [logLevel](#loglevel)
-is `debug` the changes of the redux store are shown. The store contains all data
-visible to the user.
+Redux actions and state are logged to the browser console only when
+`enableStoreDebugLog` is `true`. Setting it to `false` or `undefined` disables
+these logs. The store can contain data visible to the user.
 
 #### logLevel
 
@@ -385,9 +385,8 @@ The value of logLevel is persistent during browser reload. If the value has been
 changed e.g. by running `gmp.settings.logLevel = 'debug'` in the browser console
 the browser window needs to be reloaded to apply this setting. Also this setting
 must be reset via `gmp.settings.logLevel = undefined` to not display the debug
-logs anymore and to use the default setting again. If logLevel is set to
-`'debug'` and [enableStoreDebugLog](#enablestoredebuglog) is not `false` the
-store debug logs are shown too.
+logs anymore and to use the default setting again. Redux logging is controlled
+by [enableStoreDebugLog](#enablestoredebuglog).
 
 #### timeout
 

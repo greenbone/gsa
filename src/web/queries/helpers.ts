@@ -20,6 +20,33 @@ interface ReloadSettings {
   reloadIntervalInactive: number;
 }
 
+export const createGmpQueryKey = (
+  queryId: string,
+  token: string | undefined,
+  ...parts: unknown[]
+): [queryId: string, token: string | undefined, ...parts: unknown[]] => [
+  queryId,
+  token,
+  ...parts,
+];
+
+export const matchesGmpQueryKeyPrefix = (
+  queryKey: readonly unknown[] | undefined,
+  queryId: string,
+  token: string | undefined,
+  ...parts: (string | undefined)[]
+): boolean => {
+  if (!queryKey || !token) {
+    return false;
+  }
+
+  const prefix = createGmpQueryKey(queryId, token, ...parts);
+  return (
+    queryKey.length >= prefix.length &&
+    prefix.every((part, index) => queryKey[index] === part)
+  );
+};
+
 /**
  * Resolves a reload interval value (which may be a special constant like
  * NO_RELOAD, USE_DEFAULT_RELOAD_INTERVAL_ACTIVE, etc.) into an actual

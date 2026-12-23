@@ -11,6 +11,7 @@ import {
   onLanguageChange,
   DEFAULT_LANGUAGE,
 } from 'gmp/locale/lang';
+import logger from 'gmp/log';
 import useGmp from 'web/hooks/useGmp';
 
 interface LanguageContextProps {
@@ -22,6 +23,7 @@ interface LanguageProviderProps {
   children: React.ReactNode;
 }
 
+const log = logger.getLogger('web.languageprovider');
 const SETTING_ID_LOCALE = '6765549a-934e-11e3-b358-406186ea4fc5';
 
 export const LanguageContext = createContext<LanguageContextProps>({
@@ -57,7 +59,7 @@ const LanguageProvider = ({children}: LanguageProviderProps) => {
             try {
               await gmp.user.saveSetting(SETTING_ID_LOCALE, newLang);
             } catch (error) {
-              console.error('Error saving language setting:', error);
+              log.error('Error saving language setting:', error);
             }
           })();
 

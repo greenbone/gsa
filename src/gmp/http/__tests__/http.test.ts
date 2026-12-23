@@ -5,7 +5,7 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import Http, {type HttpOptions} from 'gmp/http/http';
-import Rejection from 'gmp/http/rejection';
+import Rejection, {TimeoutRejection} from 'gmp/http/rejection';
 import type Session from 'gmp/session/session';
 
 const mockGetFeedAccessStatusMessage = testing.fn();
@@ -205,15 +205,19 @@ describe('Http tests', () => {
       return xhr;
     });
 
-    const http = createHttp({timeout: 5000});
+    const http = createHttp({timeout: 5000}, {token: 'test-session-token'});
     const promise = http.request('get', {args: {cmd: 'get_tasks'}});
     // @ts-expect-error
     xhr.ontimeout();
 
-    await expect(promise).rejects.toBeInstanceOf(Rejection);
+    await expect(promise).rejects.toBeInstanceOf(TimeoutRejection);
+    await expect(promise).rejects.toHaveProperty(
+      'message',
+      'Request timed out',
+    );
     expect(xhr.open).toHaveBeenCalledWith(
       'GET',
-      'https://example.com/gmp?cmd=get_tasks',
+      'https://example.com/gmp?token=test-session-token&cmd=get_tasks',
       true,
     );
     expect(xhr.withCredentials).toEqual(true);

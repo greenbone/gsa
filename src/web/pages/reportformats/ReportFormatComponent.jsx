@@ -4,12 +4,15 @@
  */
 
 import React, {useState} from 'react';
+import logger from 'gmp/log';
 import {isDefined} from 'gmp/utils/identity';
 import EntityComponent from 'web/entity/EntityComponent';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import ReportFormatDialog from 'web/pages/reportformats/Dialog';
 import PropTypes from 'web/utils/prop-types';
+
+const log = logger.getLogger('web.pages.reportformats');
 
 const ReportFormatComponent = ({
   children,
@@ -69,7 +72,7 @@ const ReportFormatComponent = ({
         setTitle(_('Edit Report Format {{- name}}', {name: format.name}));
       } catch (error) {
         // Handle error if needed
-        console.error('Error loading report format:', error);
+        log.error('Error loading report format:', error);
       }
     } else {
       setDialogVisible(true);

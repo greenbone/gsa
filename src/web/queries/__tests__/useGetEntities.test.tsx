@@ -5,13 +5,16 @@
 
 import {describe, expect, test, testing} from '@gsa/testing';
 import {rendererWith, screen, waitFor} from 'web/testing';
+import {act} from '@testing-library/react/pure';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import {type EntitiesMeta} from 'gmp/commands/entities';
 import {type HttpCommandInputParams} from 'gmp/commands/http';
 import Response from 'gmp/http/response';
 import QueryFilter from 'gmp/models/filter/query-filter';
-import {createSession} from 'gmp/testing';
+import DefaultSession from 'gmp/session/default-session';
+import {createSession, createStorage} from 'gmp/testing';
 import useGetEntities from 'web/queries/useGetEntities';
+import useGetEntity from 'web/queries/useGetEntity';
 
 type TestEntity = {id: string; name: string};
 
@@ -35,6 +38,63 @@ const createGmpMethod = () =>
     .mockResolvedValue(new Response(entities, {counts, filter}));
 
 describe('useGetEntities', () => {
+  test('only reuses entity and list placeholder data within the same session', async () => {
+    const session = new DefaultSession(createStorage());
+    session.login({username: 'first', token: 'first-token'});
+    const nextList =
+      Promise.withResolvers<Response<TestEntity[], EntitiesMeta>>();
+    const nextEntity = Promise.withResolvers<Response<TestEntity>>();
+    const getEntities = createGmpMethod()
+      .mockResolvedValueOnce(new Response(entities, {counts, filter}))
+      .mockReturnValue(nextList.promise);
+    const getEntity = testing
+      .fn<() => Promise<Response<TestEntity>>>()
+      .mockResolvedValueOnce(new Response(entities[0]))
+      .mockReturnValue(nextEntity.promise);
+
+    const Probe = ({page}: {page: number}) => {
+      const {data: list} = useGetEntities({
+        gmpMethod: getEntities,
+        queryId: 'session-list',
+        queryKeyParts: [page],
+        keepPreviousData: true,
+      });
+      const {data: entity} = useGetEntity({
+        gmpMethod: getEntity,
+        queryId: 'session-entity',
+        id: 'entity-1',
+        queryKeyParts: [page],
+        keepPreviousData: true,
+      });
+
+      return (
+        <>
+          <div data-testid="list">{list?.entities[0]?.name ?? 'empty'}</div>
+          <div data-testid="entity">{entity?.name ?? 'empty'}</div>
+        </>
+      );
+    };
+
+    const {render} = rendererWith({gmp: {session, settings: {}}});
+    const {rerender} = render(<Probe page={1} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('list')).toHaveTextContent('Entity 1');
+      expect(screen.getByTestId('entity')).toHaveTextContent('Entity 1');
+    });
+
+    rerender(<Probe page={2} />);
+    expect(screen.getByTestId('list')).toHaveTextContent('Entity 1');
+    expect(screen.getByTestId('entity')).toHaveTextContent('Entity 1');
+
+    act(() => {
+      session.logout();
+      session.login({username: 'second', token: 'second-token'});
+    });
+    expect(screen.getByTestId('list')).toHaveTextContent('empty');
+    expect(screen.getByTestId('entity')).toHaveTextContent('empty');
+  });
+
   test('should fetch entities and map the response data', async () => {
     const gmpMethod = createGmpMethod();
     const {render} = rendererWith({gmp: createGmp(), router: true});

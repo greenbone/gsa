@@ -76,8 +76,6 @@ class Http {
     this.session = session;
 
     this.errorHandlers = [];
-
-    log.debug('Using http options', options);
   }
 
   getParams() {
@@ -283,11 +281,11 @@ class Http {
         };
 
         xhr.ontimeout = function () {
-          self.handleTimeout(reject, {url});
+          self.handleTimeout(reject);
         };
 
         xhr.onabort = function () {
-          log.debug('Canceled http request', method, url);
+          log.debug('Canceled http request', method);
         };
 
         if (isDefined(cancelToken)) {
@@ -350,13 +348,8 @@ class Http {
     reject(rejection);
   }
 
-  handleTimeout(reject: Reject, options: {url?: string}) {
-    const rejection = new TimeoutRejection(
-      _('A timeout for the request to url {{- url}} occurred.', {
-        url: options.url as string,
-      }),
-    );
-    reject(rejection);
+  handleTimeout(reject: Reject) {
+    reject(new TimeoutRejection());
   }
 
   addErrorHandler(handler: ErrorHandler): () => void {

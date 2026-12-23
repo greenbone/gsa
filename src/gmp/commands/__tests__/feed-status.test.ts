@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {describe, test, expect, onTestFinished, testing} from '@gsa/testing';
 import FeedStatusCommand, {
   NVT_FEED,
   FEED_COMMUNITY,
@@ -18,7 +18,6 @@ import {
 } from 'gmp/commands/testing';
 import type Http from 'gmp/http/http';
 import {ResponseRejection} from 'gmp/http/rejection';
-import logger from 'gmp/log';
 
 describe('FeedStatusCommand tests', () => {
   test('should return feed information', async () => {
@@ -153,12 +152,10 @@ describe('FeedStatusCommand tests', () => {
   });
 
   test('should throw an error when readFeedInformation fails', async () => {
-    const log = logger.getLogger('gmp.commands.feedstatus');
-    log.error = testing.fn();
-    const fakeHttp = createHttp(Promise.reject(new Error('Network error')));
+    const fakeHttp = createHttpError(new Error('Network error'));
     const cmd = new FeedStatusCommand(fakeHttp);
 
-    await expect(cmd.checkFeedSync()).rejects.toThrow('Network error');
+    await expect(cmd.readFeedInformation()).rejects.toThrow('Network error');
   });
 
   test('should return feed owner and permissions when checking feed', async () => {
@@ -185,20 +182,6 @@ describe('FeedStatusCommand tests', () => {
 
     expect(result.isFeedOwnerSet).toBe(false);
     expect(result.isFeedResourcesAccess).toBe(true);
-  });
-
-  test('should log an error when checkFeedSync fails', async () => {
-    const log = logger.getLogger('gmp.commands.feedstatus');
-    log.error = testing.fn();
-    const fakeHttp = createHttp(Promise.reject(new Error('Network error')));
-    const cmd = new FeedStatusCommand(fakeHttp);
-
-    await expect(cmd.checkFeedSync()).rejects.toThrow('Network error');
-
-    expect(log.error).toHaveBeenCalledWith(
-      'Error checking if feed is syncing:',
-      expect.any(Error),
-    );
   });
 
   test('should return true if NVT feed is the enterprise feed', async () => {
@@ -261,19 +244,27 @@ describe('FeedStatusCommand tests', () => {
     expect(result).toBe(false);
   });
 
-  test('should return undefined and log an error if an exception occurs', async () => {
-    const fakeHttp = createHttpError(new Error('Network error'));
-    const cmd = new FeedStatusCommand(fakeHttp);
-    const log = logger.getLogger('gmp.commands.feedstatus');
-    log.error = testing.fn();
+  test.each([
+    ['checkFeedSync', 'Error checking if feed is syncing:'],
+    ['isEnterpriseFeed', 'Error checking if feed is enterprise:'],
+  ] as const)(
+    'logs only the operation when %s fails',
+    async (operation, message) => {
+      const logError = testing.fn<Console['error']>();
+      testing.stubGlobal('console', {...console, error: logError});
+      onTestFinished(() => {
+        testing.unstubAllGlobals();
+      });
+      const error = new Error('test-private-message');
+      const cmd = new FeedStatusCommand(createHttpError(error));
 
-    await expect(cmd.isEnterpriseFeed()).rejects.toThrow('Network error');
+      await expect(cmd[operation]()).rejects.toBe(error);
 
-    expect(log.error).toHaveBeenCalledWith(
-      'Error checking if feed is enterprise:',
-      expect.any(Error),
-    );
-  });
+      expect(logError.mock.calls).toStrictEqual([
+        ['%cgmp.commands.feedstatus', expect.any(String), message],
+      ]);
+    },
+  );
 });
 
 describe('feedStatusRejection tests', () => {

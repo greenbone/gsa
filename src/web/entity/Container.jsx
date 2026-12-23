@@ -38,7 +38,7 @@ class EntityContainer extends React.Component {
 
   handleError(error) {
     const {showError} = this.props;
-    log.error(error);
+    log.error('Entity operation failed', error);
     showError(error);
   }
 

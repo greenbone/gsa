@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import logger from 'gmp/log';
+
+const log = logger.getLogger('web.utils.user-last-visited-page');
 const STORAGE_KEY_PREFIX = 'gsa_last_visited_page_';
 
 /**
@@ -19,7 +22,7 @@ export const saveLastVisitedPage = (username: string, path: string): void => {
     const storageKey = `${STORAGE_KEY_PREFIX}${username}`;
     sessionStorage.setItem(storageKey, path);
   } catch (error) {
-    console.error('Failed to save last visited page:', error);
+    log.error('Failed to save last visited page:', error);
   }
 };
 
@@ -37,7 +40,7 @@ export const getLastVisitedPage = (username: string): string | undefined => {
     const storageKey = `${STORAGE_KEY_PREFIX}${username}`;
     return sessionStorage.getItem(storageKey) ?? undefined;
   } catch (error) {
-    console.error('Failed to get last visited page:', error);
+    log.error('Failed to get last visited page:', error);
     return undefined;
   }
 };
@@ -55,6 +58,6 @@ export const clearLastVisitedPage = (username: string): void => {
     const storageKey = `${STORAGE_KEY_PREFIX}${username}`;
     sessionStorage.removeItem(storageKey);
   } catch (error) {
-    console.error('Failed to clear last visited page:', error);
+    log.error('Failed to clear last visited page:', error);
   }
 };

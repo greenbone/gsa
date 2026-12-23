@@ -30,7 +30,7 @@ export class ReportFormatCommand extends EntityCommand<ReportFormat> {
       cmd: 'import_report_format',
       xml_file: xmlFile,
     };
-    log.debug('Importing report format', data);
+    log.debug('Importing report format');
     return this.action(data);
   }
 
@@ -45,7 +45,7 @@ export class ReportFormatCommand extends EntityCommand<ReportFormat> {
       summary,
     };
 
-    log.debug('Saving report format', args, data);
+    log.debug('Saving report format', {id});
     return this.action(data);
   }
 

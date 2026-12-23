@@ -230,7 +230,7 @@ const AuditReportDetailsPage = () => {
       );
       await queryClient.invalidateQueries({queryKey: ['get_audit_report']});
     } catch (error) {
-      log.error(error);
+      log.error('Audit report operation failed', error);
       showError(error as Error);
     }
   }, [
@@ -253,7 +253,7 @@ const AuditReportDetailsPage = () => {
       showSuccessMessage(_('Report content removed from Assets.'));
       await queryClient.invalidateQueries({queryKey: ['get_audit_report']});
     } catch (error) {
-      log.error(error);
+      log.error('Audit report operation failed', error);
       showError(error as Error);
     }
   }, [
@@ -323,7 +323,7 @@ const AuditReportDetailsPage = () => {
         });
         if (await exportReport(request)) setShowDownloadReportDialog(false);
       } catch (error) {
-        log.error(error);
+        log.error('Audit report operation failed', error);
         showError(error as Error);
       }
     },
@@ -376,7 +376,7 @@ const AuditReportDetailsPage = () => {
 
   const handleError = useCallback(
     (error: Error) => {
-      log.error(error);
+      log.error('Audit report operation failed', error);
       showError(error);
     },
     [showError],
