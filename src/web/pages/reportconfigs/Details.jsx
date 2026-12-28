@@ -4,7 +4,6 @@
  */
 
 import React from 'react';
-import styled from 'styled-components';
 import {map} from 'gmp/utils/array';
 import {isDefined} from 'gmp/utils/identity';
 import BulletedList from 'web/components/layout/BulletedList';
@@ -18,11 +17,6 @@ import TableRow from 'web/components/table/TableRow';
 import useTranslation from 'web/hooks/useTranslation';
 import PropTypes from 'web/utils/prop-types';
 import {renderYesNo} from 'web/utils/Render';
-
-const OptionsList = styled.ul`
-  margin: 0;
-  padding-left: 1em;
-`;
 
 export const ReportConfigParamValue = ({
   param,
@@ -124,17 +118,15 @@ const ReportConfigDetails = ({entity, links = true}) => {
       {alerts.length > 0 && (
         <>
           <h3>{_('Alerts using this Report Config')}</h3>
-          <OptionsList aria-label={_('Alerts using this Report Config')}>
-            {alerts.map(alert => {
-              return (
-                <li key={alert.id}>
-                  <DetailsLink id={alert.id} type="alert">
-                    {alert.name}
-                  </DetailsLink>
-                </li>
-              );
-            })}
-          </OptionsList>
+          <BulletedList aria-label={_('Alerts using this Report Config')}>
+            {alerts.map(alert => (
+              <li key={alert.id}>
+                <DetailsLink id={alert.id} type="alert">
+                  {alert.name}
+                </DetailsLink>
+              </li>
+            ))}
+          </BulletedList>
         </>
       )}
     </Layout>

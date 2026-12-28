@@ -12,6 +12,7 @@ import ExportIcon from 'web/components/icon/ExportIcon';
 import ListIcon from 'web/components/icon/ListIcon';
 import ManualIcon from 'web/components/icon/ManualIcon';
 import OsIcon from 'web/components/icon/OsIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
@@ -119,9 +120,8 @@ ToolBarIcons.propTypes = {
   onHostEditClick: PropTypes.func.isRequired,
 };
 
-const RouteList = styled.ul`
-  margin: 0;
-  padding-left: 20px;
+const RouteList = styled(BulletedList)`
+  padding-inline-start: 20px;
 `;
 
 const Hop = styled.div`

@@ -126,7 +126,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       <DetailsBlock title={_('References CVEs')}>
         {cves.length > 0 ? (
-          <ul>
+          <BulletedList>
             {cves.map(cve => {
               return (
                 <li key={cve}>
@@ -136,14 +136,14 @@ const Details = ({entity}) => {
                 </li>
               );
             })}
-          </ul>
+          </BulletedList>
         ) : (
           _('None')
         )}
       </DetailsBlock>
       {additionalInformation.length > 0 && (
         <DetailsBlock title={_('Other Links')}>
-          <ul>
+          <BulletedList>
             {additionalInformation.map(info => {
               return (
                 <li key={info.url + '-' + info.issuer}>
@@ -156,7 +156,7 @@ const Details = ({entity}) => {
                 </li>
               );
             })}
-          </ul>
+          </BulletedList>
         </DetailsBlock>
       )}
     </Layout>
