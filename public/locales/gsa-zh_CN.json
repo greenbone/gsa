@@ -543,6 +543,7 @@
   "Container Image Scan": "",
   "Container Image Scanner": "容器镜像扫描器",
   "Container Image Target": "容器镜像目标",
+  "Container Image Target: {{- name}}": "容器镜像目标: {{- name}}",
   "Container Image Targets": "容器镜像目标",
   "Container Image Targets successfully deleted": "容器镜像目标成功删除",
   "Container Image Task": "",

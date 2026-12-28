@@ -543,6 +543,7 @@
   "Container Image Scan": "コンテナイメージスキャン",
   "Container Image Scanner": "コンテナイメージスキャナー",
   "Container Image Target": "コンテナイメージターゲット",
+  "Container Image Target: {{- name}}": "コンテナイメージターゲット: {{- name}}",
   "Container Image Targets": "コンテナイメージターゲット",
   "Container Image Targets successfully deleted": "コンテナイメージターゲットを削除しました",
   "Container Image Task": "コンテナイメージタスク",

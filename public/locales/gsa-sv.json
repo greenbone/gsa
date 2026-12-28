@@ -543,6 +543,7 @@
   "Container Image Scan": "",
   "Container Image Scanner": "Avbildsskanner för behållare",
   "Container Image Target": "Avbildsmål för behållare",
+  "Container Image Target: {{- name}}": "Avbildsmål för behållare: {{- name}}",
   "Container Image Targets": "Avbildsmål för behållare",
   "Container Image Targets successfully deleted": "Avbildsmål för behållare har tagits bort",
   "Container Image Task": "Avbildsuppgift för behållare",
