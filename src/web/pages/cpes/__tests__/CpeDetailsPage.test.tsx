@@ -14,6 +14,7 @@ import {createSession} from 'gmp/testing';
 import {SEVERITY_RATING_CVSS_3} from 'gmp/utils/severity';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
 import CpePage from 'web/pages/cpes/CpeDetailsPage';
+import {ROUTES} from 'web/route-paths';
 
 const cpe = CPE.fromElement({
   _id: 'cpe:/a:foo',
@@ -150,6 +151,22 @@ describe('CpeDetailsPage tests', () => {
       expect(
         screen.getByText(/The CPE you were looking for could not be found/i),
       ).toBeInTheDocument();
+    });
+  });
+
+  test('preserves percent escapes in CPE identifiers', async () => {
+    const id = 'cpe:/a:vendor:product%2Fedition';
+    const gmp = createGmp();
+    const {render} = rendererWith({
+      gmp,
+      capabilities: true,
+      router: true,
+      route: ROUTES.cpe.url(id),
+    });
+    renderCpeRoute(render);
+
+    await waitFor(() => {
+      expect(gmp.cpe.get).toHaveBeenCalledWith({id});
     });
   });
 
