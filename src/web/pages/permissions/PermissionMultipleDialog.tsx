@@ -237,7 +237,7 @@ const PermissionMultipleDialog = ({
             </FormGroup>
             <FormGroup title={_('related resource(s)')}>
               {hasRelated && (
-                <BulletedList>
+                <BulletedList spacing="default">
                   {(state.related || []).map(relatedEntity => (
                     <li key={relatedEntity.id}>
                       <Divider>

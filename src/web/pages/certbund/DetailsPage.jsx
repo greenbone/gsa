@@ -109,7 +109,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       <DetailsBlock title={_('Categories')}>
         {categories.length > 0 ? (
-          <BulletedList items={categories} />
+          <BulletedList items={categories} spacing="default" />
         ) : (
           _('None')
         )}
@@ -123,7 +123,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       <DetailsBlock title={_('References CVEs')}>
         {cves.length > 0 ? (
-          <BulletedList>
+          <BulletedList spacing="default">
             {cves.map(cve => {
               return (
                 <li key={cve}>
@@ -140,7 +140,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       {additionalInformation.length > 0 && (
         <DetailsBlock title={_('Other Links')}>
-          <BulletedList>
+          <BulletedList spacing="default">
             {additionalInformation.map(info => {
               return (
                 <li key={info.url + '-' + info.issuer}>

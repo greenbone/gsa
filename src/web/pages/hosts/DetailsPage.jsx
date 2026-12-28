@@ -120,10 +120,6 @@ ToolBarIcons.propTypes = {
   onHostEditClick: PropTypes.func.isRequired,
 };
 
-const RouteList = styled(BulletedList)`
-  padding-inline-start: 20px;
-`;
-
 const Hop = styled.div`
   display: inline-flex;
   &:not(:last-child) > * {
@@ -198,7 +194,7 @@ const Details = ({entity, ...props}) => {
             <TableRow>
               <TableData>{_('Route')}</TableData>
               <TableData>
-                <RouteList>
+                <BulletedList spacing={{indent: '20px'}}>
                   {routes.map((route, idx) => {
                     return (
                       <li key={idx}>
@@ -218,7 +214,7 @@ const Details = ({entity, ...props}) => {
                       </li>
                     );
                   })}
-                </RouteList>
+                </BulletedList>
               </TableData>
             </TableRow>
           )}

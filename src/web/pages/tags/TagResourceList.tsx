@@ -109,7 +109,7 @@ const TagResourceList = ({entity}: ResourceListProps) => {
         />
       )}
       <Spacer />
-      <BulletedList>
+      <BulletedList spacing="default">
         {resources.map(resource => (
           <li key={resource.id}>
             <DetailsLink
