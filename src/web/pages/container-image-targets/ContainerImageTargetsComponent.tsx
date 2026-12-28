@@ -49,7 +49,7 @@ interface ContainerImageTargetsComponentProps {
   onSaveError?: (error: Error) => void;
   onCreated?: (response: EntityActionData) => void;
   onCreateError?: (error: Error) => void;
-  onCloned?: () => void;
+  onCloned?: (response: EntityActionData) => void;
   onCloneError?: (error: Error) => void;
   onDownloaded?: OnDownloadedFunc;
   onDownloadError?: (error: Error) => void;
