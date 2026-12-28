@@ -5,13 +5,14 @@
 
 import type OciImageTarget from 'gmp/models/oci-image-target';
 import BulletedList from 'web/components/layout/BulletedList';
+import Layout from 'web/components/layout/Layout';
 import DetailsLink from 'web/components/link/DetailsLink';
 import InfoTable from 'web/components/table/InfoTable';
 import TableBody from 'web/components/table/TableBody';
+import TableCol from 'web/components/table/TableCol';
 import TableData, {TableDataAlignTop} from 'web/components/table/TableData';
 import TableRow from 'web/components/table/TableRow';
 import useTranslation from 'web/hooks/useTranslation';
-import {renderYesNo} from 'web/utils/Render';
 
 interface ContainerImageTargetDetailsProps {
   entity: OciImageTarget;
@@ -23,49 +24,55 @@ const ContainerImageTargetDetails = ({
   links = true,
 }: ContainerImageTargetDetailsProps) => {
   const [_] = useTranslation();
-  const {credential, excludeImages, imageReferences} = entity;
+  const {comment, credential, excludeImages, imageReferences, name} = entity;
 
   return (
-    <InfoTable size="full">
-      <TableBody>
-        <TableRow>
-          <TableDataAlignTop>{_('Image References')}</TableDataAlignTop>
-          <TableData>
-            <BulletedList items={imageReferences} />
-          </TableData>
-        </TableRow>
-        {excludeImages.length > 0 && (
+    <Layout flex="column">
+      <InfoTable size="full">
+        <colgroup>
+          <TableCol width="15%" />
+          <TableCol width="85%" />
+        </colgroup>
+        <TableBody>
           <TableRow>
-            <TableDataAlignTop>{_('Exclude Images')}</TableDataAlignTop>
+            <TableData>{_('Name')}</TableData>
+            <TableData>{name}</TableData>
+          </TableRow>
+          <TableRow>
+            <TableData>{_('Comment')}</TableData>
+            <TableData>{comment}</TableData>
+          </TableRow>
+          <TableRow>
+            <TableDataAlignTop>{_('Image References')}</TableDataAlignTop>
             <TableData>
-              <BulletedList items={excludeImages} />
+              <BulletedList items={imageReferences} wrap />
             </TableData>
           </TableRow>
-        )}
-        {credential && (
-          <TableRow>
-            <TableData>{_('Credential')}</TableData>
-            <TableData>
-              <DetailsLink
-                id={credential.id ?? ''}
-                textOnly={!links}
-                type="credential"
-              >
-                {credential.name}
-              </DetailsLink>
-            </TableData>
-          </TableRow>
-        )}
-        <TableRow>
-          <TableData>{_('Reverse Lookup Only')}</TableData>
-          <TableData>{renderYesNo(entity.reverseLookupOnly)}</TableData>
-        </TableRow>
-        <TableRow>
-          <TableData>{_('Reverse Lookup Unify')}</TableData>
-          <TableData>{renderYesNo(entity.reverseLookupUnify)}</TableData>
-        </TableRow>
-      </TableBody>
-    </InfoTable>
+          {excludeImages.length > 0 && (
+            <TableRow>
+              <TableDataAlignTop>{_('Exclude Images')}</TableDataAlignTop>
+              <TableData>
+                <BulletedList items={excludeImages} wrap />
+              </TableData>
+            </TableRow>
+          )}
+          {credential && (
+            <TableRow>
+              <TableData>{_('Credential')}</TableData>
+              <TableData>
+                <DetailsLink
+                  id={credential.id ?? ''}
+                  textOnly={!links}
+                  type="credential"
+                >
+                  {credential.name}
+                </DetailsLink>
+              </TableData>
+            </TableRow>
+          )}
+        </TableBody>
+      </InfoTable>
+    </Layout>
   );
 };
 

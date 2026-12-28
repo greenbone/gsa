@@ -12,13 +12,15 @@ type BulletedListProps = {
   'aria-label'?: string;
   className?: string;
   spacing?: ListSpacing;
+  wrap?: boolean;
 } & (
   | {items: readonly string[]; children?: never}
   | {items?: never; children: ReactNode}
 );
 
-const List = styled.ul<{$spacing: ListSpacing}>`
+const List = styled.ul<{$spacing: ListSpacing; $wrap: boolean}>`
   list-style-type: disc;
+  overflow-wrap: ${({$wrap}) => ($wrap ? 'anywhere' : undefined)};
   ${({$spacing}) =>
     $spacing !== 'default' &&
     css`
@@ -33,13 +35,19 @@ const BulletedList = ({
   className,
   items,
   spacing = 'compact',
+  wrap = false,
 }: BulletedListProps) => {
   if (items?.length === 0) {
     return undefined;
   }
 
   return (
-    <List $spacing={spacing} aria-label={ariaLabel} className={className}>
+    <List
+      $spacing={spacing}
+      $wrap={wrap}
+      aria-label={ariaLabel}
+      className={className}
+    >
       {items?.map((item, index) => <li key={`${index}:${item}`}>{item}</li>) ??
         children}
     </List>

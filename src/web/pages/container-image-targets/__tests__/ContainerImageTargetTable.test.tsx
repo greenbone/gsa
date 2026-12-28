@@ -70,8 +70,10 @@ describe('ContainerImageTargetTable tests', () => {
       }),
     ];
     const {render} = rendererWith({capabilities: true, gmp: createGmp()});
-    render(<ContainerImageTargetTable entities={targets} />);
-    expect(screen.getByTestId('entities-table')).toBeInTheDocument();
+    const {container} = render(
+      <ContainerImageTargetTable entities={targets} />,
+    );
+    expect(container.querySelector('tfoot td')).toHaveAttribute('colspan', '4');
   });
 
   test('should render the empty title when no targets are available', () => {

@@ -53,7 +53,7 @@ export const useSaveOciImageTarget = ({
       await gmp.ociimagetarget.save(data);
     },
     entityType: 'ociimagetarget',
-    invalidateQueryIds: ['get_oci_image_targets'],
+    invalidateQueryIds: ['get_oci_image_targets', 'get_oci_image_target'],
     onError,
     onSuccess,
   });
@@ -68,7 +68,7 @@ export const useDeleteOciImageTarget = ({
   return useMoveToTrashCan({
     gmpMethod: ({id}) => gmp.ociimagetarget.delete({id}),
     entityType: 'ociimagetarget',
-    invalidateQueryIds: ['get_oci_image_targets'],
+    invalidateQueryIds: ['get_oci_image_targets', 'get_oci_image_target'],
     onSuccess,
     onError,
   });

@@ -59,7 +59,7 @@ export const useBulkDeleteOciImageTargets = ({
         ? gmp.ociimagetargets.deleteByFilter(input)
         : gmp.ociimagetargets.delete(input);
     },
-    invalidateQueryIds: ['get_oci_image_targets'],
+    invalidateQueryIds: ['get_oci_image_targets', 'get_oci_image_target'],
     successMessage: _('Container Image Targets successfully deleted'),
     onSuccess,
     onError,

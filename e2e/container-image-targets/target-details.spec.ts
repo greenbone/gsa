@@ -3,19 +3,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {expect, test} from '@playwright/test';
+import {expect, type Locator, test} from '@playwright/test';
 import {login} from 'e2e/credentials';
 
 const targetId = 'target-1';
 const targetName = 'Registry fixture target';
 const targetPath = `/oci-image-target/${targetId}`;
 const listPath = '/oci-image-targets';
-const references = Array.from(
-  {length: 6},
-  (_, i) => `registry.example.com/image-${i}@sha256:${'a'.repeat(64)}`,
+const references = Array.from({length: 6}, (_, i) =>
+  i === 0
+    ? `registry.example.com/long-tag:${'w'.repeat(128)}`
+    : `registry.example.com/image-${i}@sha256:${'a'.repeat(64)}`,
 );
 const excludedImages = [
-  'registry.example.com/excluded:2',
+  `registry.example.com/excluded:${'w'.repeat(128)}`,
   'registry.example.com/another-exclusion:3',
 ];
 const targetXml = `
@@ -23,8 +24,6 @@ const targetXml = `
     <name>${targetName}</name>
     <image_references>${references.join(',')}</image_references>
     <exclude_images>${excludedImages.join(',')}</exclude_images>
-    <reverse_lookup_only>1</reverse_lookup_only>
-    <reverse_lookup_unify>0</reverse_lookup_unify>
     <user_tags><count>1</count><tag id="tag-1"><name>Environment</name><value>Staging</value></tag></user_tags>
   </oci_image_target>`;
 
@@ -40,6 +39,19 @@ const capabilities = [
 
 const response = (command: string, body = '') =>
   `<${command}><${command}_response status="200" status_text="OK">${body}</${command}_response></${command}>`;
+
+const expectWrappedText = async (item: Locator) => {
+  await expect(item).toBeVisible();
+  await expect
+    .poll(() =>
+      item.evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().length;
+      }),
+    )
+    .toBeGreaterThan(1);
+};
 
 test.use({reducedMotion: 'reduce'});
 
@@ -111,11 +123,16 @@ test.beforeEach(async ({page}) => {
 test('opens a target preview and navigates to its details from the magnifier', async ({
   page,
 }) => {
+  await page.setViewportSize({width: 900, height: 1000});
   await page.goto(listPath);
   const targetRow = page
     .getByRole('row')
     .filter({has: page.getByRole('link', {name: targetName, exact: true})});
   await expect(targetRow.getByRole('listitem')).toHaveText(references);
+  await expectWrappedText(targetRow.getByRole('listitem').first());
+  await expect(
+    page.getByRole('columnheader', {name: 'Actions'}),
+  ).toBeInViewport({ratio: 1});
 
   const detailsReferences = page
     .getByRole('cell', {name: 'Image References', exact: true})
@@ -131,6 +148,9 @@ test('opens a target preview and navigates to its details from the magnifier', a
   await toggle.click();
   await expect(detailsReferences).toHaveText(references);
   await expect(detailsExclusions).toHaveText(excludedImages);
+  await expectWrappedText(detailsReferences.first());
+  await expectWrappedText(detailsExclusions.first());
+  await expect(page.getByRole('cell', {name: /Reverse Lookup/})).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`${listPath}$`));
 
   const collapse = page.getByRole('button', {
@@ -153,6 +173,9 @@ test('opens a target preview and navigates to its details from the magnifier', a
   ).toBeVisible();
   await expect(detailsReferences).toHaveText(references);
   await expect(detailsExclusions).toHaveText(excludedImages);
+  await expectWrappedText(detailsReferences.first());
+  await expectWrappedText(detailsExclusions.first());
+  await expect(page.getByRole('cell', {name: /Reverse Lookup/})).toHaveCount(0);
 
   await expect(page.getByRole('tab', {name: 'Information'})).toHaveAttribute(
     'aria-selected',

@@ -19,7 +19,7 @@ import ContainerImageTargetTableHeader, {
 } from 'web/pages/container-image-targets/ContainerImageTargetTableHeader';
 
 const Footer = createEntitiesFooter({
-  span: 6,
+  span: 4,
   trash: true,
   download: 'oci-image-targets.xml',
 });
