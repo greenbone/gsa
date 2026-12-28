@@ -98,7 +98,9 @@ test('should load and display the target identified by the URL', async () => {
   expect(get).toHaveBeenCalledWith({id: 'target-1'});
   expect(document.title).toContain('Container Image Target: Build & Release');
   expect(screen.getTab('Information')).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByText(imageReferences.join(', '))).toBeVisible();
+  expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(
+    imageReferences,
+  );
   expect(screen.getByText('registry.example.com/excluded:2')).toBeVisible();
   expect(
     screen.getByRole('link', {name: 'Registry credentials'}),
