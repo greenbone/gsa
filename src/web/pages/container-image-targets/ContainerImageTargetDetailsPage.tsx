@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useParams} from 'react-router';
+import {useNavigate, useParams} from 'react-router';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import type OciImageTarget from 'gmp/models/oci-image-target';
 import useDownload from 'web/components/form/useDownload';
 import {TargetIcon} from 'web/components/icon';
-import ListIcon from 'web/components/icon/ListIcon';
 import useDialogNotification from 'web/components/notification/useDialogNotification';
 import Tab from 'web/components/tab/Tab';
 import TabLayout from 'web/components/tab/TabLayout';
@@ -20,17 +19,20 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
 import {useGetOciImageTarget} from 'web/hooks/use-query/oci-image-targets';
 import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import useCapabilities from 'web/hooks/useCapabilities';
 import useTranslation from 'web/hooks/useTranslation';
 import ContainerImageTargetDetails from 'web/pages/container-image-targets/ContainerImageTargetDetails';
-import {ROUTES} from 'web/route-paths';
+import ContainerImageTargetDetailsToolBarIcons from 'web/pages/container-image-targets/ContainerImageTargetDetailsToolBarIcons';
+import ContainerImageTargetsComponent from 'web/pages/container-image-targets/ContainerImageTargetsComponent';
 
 const ContainerImageTargetDetailsPage = () => {
   const [_] = useTranslation();
   const {id} = useParams<{id: string}>();
+  const navigate = useNavigate();
   const capabilities = useCapabilities();
   const {dialogNotification, showError} = useDialogNotification();
   const {downloadComponent, download} = useDownload();
@@ -47,7 +49,7 @@ const ContainerImageTargetDetailsPage = () => {
       : 0;
   const entityError = error ? {status, message: error.message} : undefined;
 
-  const handleTagsChanged = () => {
+  const handleTargetChanged = () => {
     void refetch();
   };
 
@@ -59,59 +61,88 @@ const ContainerImageTargetDetailsPage = () => {
     <>
       {dialogNotification}
       {downloadComponent}
-      <EntityPage<OciImageTarget>
-        entity={entity}
-        entityError={entityError}
-        entityType="ociimagetarget"
-        isLoading={isLoading}
-        sectionIcon={<TargetIcon size="large" />}
-        title={_('Container Image Target')}
-        toolBarIcons={
-          <ListIcon
-            page={ROUTES.ociImageTargets.url}
-            title={_('Container Image Targets')}
-          />
-        }
+      <ContainerImageTargetsComponent
+        onCloned={goToDetails('ociimagetarget', navigate)}
+        onCreated={goToDetails('ociimagetarget', navigate)}
+        onDeleted={goToList('ociimagetarget', navigate)}
+        onDownloadError={showError}
+        onDownloaded={download}
+        onSaved={handleTargetChanged}
       >
-        {target => (
-          <TabsContainer flex="column" grow="1">
-            <TabLayout align={['start', 'end']} grow="1">
-              <TabList align={['start', 'stretch']}>
-                <Tab>{_('Information')}</Tab>
-                <EntitiesTab entities={target.userTags}>
-                  {_('User Tags')}
-                </EntitiesTab>
-                <EntitiesTab entities={permissions}>
-                  {_('Permissions')}
-                </EntitiesTab>
-              </TabList>
-            </TabLayout>
-            <Tabs>
-              <TabPanels>
-                <TabPanel>
-                  <ContainerImageTargetDetails entity={target} />
-                </TabPanel>
-                <TabPanel>
-                  <EntityTags
-                    entity={target}
-                    onChanged={handleTagsChanged}
-                    onError={showError}
-                  />
-                </TabPanel>
-                <TabPanel>
-                  <EntityPermissions
-                    entity={target}
-                    permissions={permissions}
-                    onChanged={handlePermissionsChanged}
-                    onDownloaded={download}
-                    onError={showError}
-                  />
-                </TabPanel>
-              </TabPanels>
-            </Tabs>
-          </TabsContainer>
+        {({
+          clone,
+          create,
+          delete: deleteTarget,
+          download: exportTarget,
+          edit,
+        }) => (
+          <EntityPage<OciImageTarget>
+            entity={entity}
+            entityError={entityError}
+            entityType="ociimagetarget"
+            isLoading={isLoading}
+            sectionIcon={<TargetIcon size="large" />}
+            title={_('Container Image Target')}
+            toolBarIcons={
+              entity ? (
+                <ContainerImageTargetDetailsToolBarIcons
+                  entity={entity}
+                  onClone={target => {
+                    void clone(target).catch(showError);
+                  }}
+                  onCreate={create}
+                  onDelete={target => {
+                    void deleteTarget(target).catch(showError);
+                  }}
+                  onDownload={exportTarget}
+                  onEdit={edit}
+                />
+              ) : (
+                <></>
+              )
+            }
+          >
+            {target => (
+              <TabsContainer flex="column" grow="1">
+                <TabLayout align={['start', 'end']} grow="1">
+                  <TabList align={['start', 'stretch']}>
+                    <Tab>{_('Information')}</Tab>
+                    <EntitiesTab entities={target.userTags}>
+                      {_('User Tags')}
+                    </EntitiesTab>
+                    <EntitiesTab entities={permissions}>
+                      {_('Permissions')}
+                    </EntitiesTab>
+                  </TabList>
+                </TabLayout>
+                <Tabs>
+                  <TabPanels>
+                    <TabPanel>
+                      <ContainerImageTargetDetails entity={target} />
+                    </TabPanel>
+                    <TabPanel>
+                      <EntityTags
+                        entity={target}
+                        onChanged={handleTargetChanged}
+                        onError={showError}
+                      />
+                    </TabPanel>
+                    <TabPanel>
+                      <EntityPermissions
+                        entity={target}
+                        permissions={permissions}
+                        onChanged={handlePermissionsChanged}
+                        onDownloaded={download}
+                        onError={showError}
+                      />
+                    </TabPanel>
+                  </TabPanels>
+                </Tabs>
+              </TabsContainer>
+            )}
+          </EntityPage>
         )}
-      </EntityPage>
+      </ContainerImageTargetsComponent>
     </>
   );
 };

@@ -4,8 +4,10 @@
  */
 
 import {expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, within} from 'web/testing';
+import {fireEvent, rendererWith, screen, waitFor, within} from 'web/testing';
 import {Route, Routes} from 'react-router';
+import Capabilities from 'gmp/capabilities/capabilities';
+import EverythingCapabilities from 'gmp/capabilities/everything';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Model from 'gmp/models/model';
@@ -16,7 +18,18 @@ import {createSession} from 'gmp/testing';
 import ContainerImageTargetDetailsPage from 'web/pages/container-image-targets/ContainerImageTargetDetailsPage';
 import {ROUTES} from 'web/route-paths';
 
-const renderPage = (get: ReturnType<typeof testing.fn>) => {
+const renderPage = (
+  get: ReturnType<typeof testing.fn>,
+  capabilities: true | Capabilities = true,
+) => {
+  const ociimagetarget = {
+    get,
+    create: testing.fn().mockResolvedValue({data: {id: 'created-target'}}),
+    clone: testing.fn().mockResolvedValue({data: {id: 'cloned-target'}}),
+    save: testing.fn().mockResolvedValue(undefined),
+    delete: testing.fn().mockResolvedValue(undefined),
+    export: testing.fn().mockResolvedValue({data: '<oci_image_target/>'}),
+  };
   const permissions = testing.fn().mockResolvedValue({
     data: [
       new Permission({
@@ -31,11 +44,15 @@ const renderPage = (get: ReturnType<typeof testing.fn>) => {
     meta: {filter: QueryFilter.fromString(), counts: new CollectionCounts()},
   });
   const {render} = rendererWith({
-    capabilities: true,
+    capabilities,
     gmp: {
       session: createSession({token: 'test-token', username: 'admin'}),
       settings: {reloadInterval: -1},
-      ociimagetarget: {get},
+      ociimagetarget,
+      credentials: {getAll: testing.fn().mockResolvedValue({data: []})},
+      user: {
+        getSetting: testing.fn().mockResolvedValue({data: {value: '%T-%U'}}),
+      },
       permissions: {get: permissions},
     },
     route: ROUTES.containerImageTarget.url('target-1'),
@@ -46,9 +63,13 @@ const renderPage = (get: ReturnType<typeof testing.fn>) => {
         element={<ContainerImageTargetDetailsPage />}
         path={ROUTES.containerImageTarget.path}
       />
+      <Route
+        element={<div>Container image target list</div>}
+        path={ROUTES.ociImageTargets.path}
+      />
     </Routes>,
   );
-  return permissions;
+  return {permissions, ociimagetarget};
 };
 
 test('should load and display the target identified by the URL', async () => {
@@ -69,7 +90,7 @@ test('should load and display the target identified by the URL', async () => {
     ],
   });
   const get = testing.fn().mockResolvedValue({data: target});
-  const getPermissions = renderPage(get);
+  const {permissions: getPermissions} = renderPage(get);
 
   expect(
     await screen.findByText('Container Image Target: Registry target'),
@@ -104,6 +125,91 @@ test('should load and display the target identified by the URL', async () => {
   expect(getPermissions).toHaveBeenCalledWith({
     filter: QueryFilter.fromString('resource_uuid=target-1').all(),
   });
+});
+
+const toolbarTarget = new OciImageTarget({
+  id: 'target-1',
+  name: 'Registry target',
+  imageReferences: ['registry.example.com/image:1'],
+  writable: 1,
+  userCapabilities: new EverythingCapabilities(),
+});
+
+test.each([
+  {icon: 'new-icon', title: 'New Container Image Target', action: 'create'},
+  {
+    icon: 'edit-icon',
+    title: 'Edit Container Image Target - Registry target',
+    action: 'save',
+  },
+] as const)(
+  'should open the dialog and $action the target from the toolbar',
+  async ({icon, title, action}) => {
+    const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+    const {ociimagetarget} = renderPage(get);
+    fireEvent.click(await screen.findByTestId(icon));
+    expect(await screen.findByText(title)).toBeVisible();
+    fireEvent.click(screen.getDialogSaveButton());
+
+    await waitFor(() => {
+      expect(ociimagetarget[action]).toHaveBeenCalledOnce();
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(get).toHaveBeenLastCalledWith({
+        id: action === 'create' ? 'created-target' : 'target-1',
+      });
+    });
+  },
+);
+
+test('should clone, export, and move a target to the trash from the toolbar', async () => {
+  const get = testing
+    .fn()
+    .mockImplementation(({id}) =>
+      Promise.resolve({data: new OciImageTarget({...toolbarTarget, id})}),
+    );
+  const {ociimagetarget} = renderPage(get);
+  expect(await screen.findByTestId('manual-link')).toHaveAttribute(
+    'href',
+    expect.stringContaining('#managing-container-image-targets'),
+  );
+
+  fireEvent.click(screen.getByTestId('clone-icon'));
+  await waitFor(() =>
+    expect(get).toHaveBeenLastCalledWith({id: 'cloned-target'}),
+  );
+  fireEvent.click(await screen.findByTestId('export-icon'));
+  await waitFor(() =>
+    expect(ociimagetarget.export).toHaveBeenCalledWith(
+      expect.objectContaining({id: 'cloned-target'}),
+    ),
+  );
+  fireEvent.click(screen.getByTestId('trashcan-icon'));
+  expect(await screen.findByText('Container image target list')).toBeVisible();
+  expect(ociimagetarget.delete).toHaveBeenCalledWith({id: 'cloned-target'});
+});
+
+test('should handle clone errors without leaving the target details', async () => {
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  const {ociimagetarget} = renderPage(get);
+  ociimagetarget.clone.mockRejectedValue(new Error('Clone failed'));
+  fireEvent.click(await screen.findByTestId('clone-icon'));
+  expect(await screen.findByText('Clone failed')).toBeVisible();
+  expect(get).toHaveBeenCalledOnce();
+});
+
+test('should respect toolbar permissions', async () => {
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  const {ociimagetarget} = renderPage(
+    get,
+    new Capabilities(['get_oci_image_targets']),
+  );
+  fireEvent.click(await screen.findByTestId('clone-icon'));
+  fireEvent.click(screen.getByTestId('edit-icon'));
+  fireEvent.click(screen.getByTestId('trashcan-icon'));
+  expect(screen.queryByTestId('new-icon')).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(ociimagetarget.clone).not.toHaveBeenCalled();
+  expect(ociimagetarget.delete).not.toHaveBeenCalled();
 });
 
 test('should show the standard not-found error for a missing target', async () => {
