@@ -4,12 +4,12 @@
  */
 
 import React from 'react';
-import styled from 'styled-components';
 import {map} from 'gmp/utils/array';
 import {isDefined} from 'gmp/utils/identity';
 import {ReportFormatIcon} from 'web/components/icon';
 import ListIcon from 'web/components/icon/ListIcon';
 import ManualIcon from 'web/components/icon/ManualIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
@@ -133,17 +133,7 @@ const ReportFormatParamValue = ({
       );
     });
   } else if (param.type === 'multi_selection') {
-    const OptionsList = styled.ul`
-      margin: 0;
-      padding-left: 1em;
-    `;
-    return (
-      <OptionsList>
-        {param.value.map(option => {
-          return <li key={param.name + '=' + option}>{option}</li>;
-        })}
-      </OptionsList>
-    );
+    return <BulletedList items={param.value} />;
   } else if (param.type === 'text') {
     return <pre>{value}</pre>;
   } else if (param.type === 'boolean') {

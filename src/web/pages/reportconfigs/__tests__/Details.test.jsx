@@ -8,9 +8,25 @@ import {screen, rendererWith} from 'web/testing';
 import Capabilities from 'gmp/capabilities/capabilities';
 import ReportConfig from 'gmp/models/report-config';
 import {mockReportConfig} from 'web/pages/reportconfigs/__fixtures__/MockReportConfig';
-import Details from 'web/pages/reportconfigs/Details';
+import Details, {ReportConfigParamValue} from 'web/pages/reportconfigs/Details';
 
 describe('Report Config Details tests', () => {
+  test.each([{value: undefined}, {value: ['OptionA', 'OptionB']}, {value: []}])(
+    'renders multi-select values with override $value',
+    ({value}) => {
+      const param = {
+        type: 'multi_selection',
+        value: ['OptionC', 'OptionB'],
+      };
+      const {render} = rendererWith();
+      render(<ReportConfigParamValue param={param} value={value} />);
+
+      expect(
+        screen.queryAllByRole('listitem').map(item => item.textContent),
+      ).toEqual(value ?? param.value);
+    },
+  );
+
   test('should render full Details', () => {
     const config = ReportConfig.fromElement(mockReportConfig);
 
