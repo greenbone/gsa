@@ -21,16 +21,7 @@ import {ROUTES} from 'web/route-paths';
 const renderPage = (
   get: ReturnType<typeof testing.fn>,
   capabilities: true | Capabilities = true,
-) => {
-  const ociimagetarget = {
-    get,
-    create: testing.fn().mockResolvedValue({data: {id: 'created-target'}}),
-    clone: testing.fn().mockResolvedValue({data: {id: 'cloned-target'}}),
-    save: testing.fn().mockResolvedValue(undefined),
-    delete: testing.fn().mockResolvedValue(undefined),
-    export: testing.fn().mockResolvedValue({data: '<oci_image_target/>'}),
-  };
-  const permissions = testing.fn().mockResolvedValue({
+  permissions = testing.fn().mockResolvedValue({
     data: [
       new Permission({
         id: 'permission-1',
@@ -42,7 +33,16 @@ const renderPage = (
       }),
     ],
     meta: {filter: QueryFilter.fromString(), counts: new CollectionCounts()},
-  });
+  }),
+) => {
+  const ociimagetarget = {
+    get,
+    create: testing.fn().mockResolvedValue({data: {id: 'created-target'}}),
+    clone: testing.fn().mockResolvedValue({data: {id: 'cloned-target'}}),
+    save: testing.fn().mockResolvedValue(undefined),
+    delete: testing.fn().mockResolvedValue(undefined),
+    export: testing.fn().mockResolvedValue({data: '<oci_image_target/>'}),
+  };
   const {render} = rendererWith({
     capabilities,
     gmp: {
@@ -151,6 +151,64 @@ const makeToolbarTarget = (id = 'target-1') =>
 
 const toolbarTarget = makeToolbarTarget();
 
+const emptyPermissionsResponse = {
+  data: [],
+  meta: {filter: QueryFilter.fromString(), counts: new CollectionCounts()},
+};
+
+test('should show loading until an empty permissions response succeeds', async () => {
+  const pending = Promise.withResolvers<typeof emptyPermissionsResponse>();
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  const permissions = testing.fn().mockReturnValue(pending.promise);
+  renderPage(get, true, permissions);
+
+  await screen.findByText('Container Image Target: Registry target');
+  fireEvent.click(screen.getTab('Permissions'));
+  expect(
+    screen.getByRole('status', {name: 'Loading permissions...'}),
+  ).toBeVisible();
+  expect(
+    screen.queryByText('No permissions available'),
+  ).not.toBeInTheDocument();
+
+  pending.resolve(emptyPermissionsResponse);
+  expect(await screen.findByText('No permissions available')).toBeVisible();
+  expect(screen.getTab('Permissions (0)')).toBeVisible();
+});
+
+test('should show a permissions error and retry without reloading the target', async () => {
+  const retry = Promise.withResolvers<typeof emptyPermissionsResponse>();
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  const permissions = testing
+    .fn()
+    .mockRejectedValueOnce(new Error('Permission request failed'))
+    .mockReturnValue(retry.promise);
+  renderPage(get, true, permissions);
+
+  await screen.findByText('Container Image Target: Registry target');
+  fireEvent.click(screen.getTab('Permissions'));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load permissions.',
+  );
+  expect(
+    screen.queryByText('No permissions available'),
+  ).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getTab('Information'));
+  expect(screen.getByText('registry.example.com/image:1')).toBeVisible();
+  fireEvent.click(screen.getTab('Permissions'));
+  fireEvent.click(screen.getByRole('button', {name: 'Retry'}));
+  await waitFor(() => {
+    expect(permissions).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', {name: 'Retry'})).toBeDisabled();
+  });
+
+  retry.resolve(emptyPermissionsResponse);
+  expect(await screen.findByText('No permissions available')).toBeVisible();
+  expect(screen.getTab('Permissions (0)')).toBeVisible();
+  expect(get).toHaveBeenCalledTimes(1);
+});
+
 test.each([
   {icon: 'new-icon', title: 'New Container Image Target', action: 'create'},
   {
@@ -218,7 +276,7 @@ test('should handle clone errors without leaving the target details', async () =
 
 test('should respect toolbar permissions', async () => {
   const get = testing.fn().mockResolvedValue({data: toolbarTarget});
-  const {ociimagetarget} = renderPage(
+  const {ociimagetarget, permissions} = renderPage(
     get,
     new Capabilities(['get_oci_image_targets']),
   );
@@ -229,6 +287,10 @@ test('should respect toolbar permissions', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(ociimagetarget.clone).not.toHaveBeenCalled();
   expect(ociimagetarget.delete).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getTab('Permissions (0)'));
+  expect(screen.getByText('No permissions available')).toBeVisible();
+  expect(permissions).not.toHaveBeenCalled();
 });
 
 test('should show the standard not-found error for a missing target', async () => {

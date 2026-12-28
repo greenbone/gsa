@@ -3,12 +3,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {type ReactNode} from 'react';
 import {useNavigate, useParams} from 'react-router';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import type OciImageTarget from 'gmp/models/oci-image-target';
+import ErrorPanel from 'web/components/error/ErrorPanel';
 import useDownload from 'web/components/form/useDownload';
 import {TargetIcon} from 'web/components/icon';
 import PageTitle from 'web/components/layout/PageTitle';
+import Loading from 'web/components/loading/Loading';
 import useDialogNotification from 'web/components/notification/useDialogNotification';
 import Tab from 'web/components/tab/Tab';
 import TabLayout from 'web/components/tab/TabLayout';
@@ -38,11 +41,18 @@ const ContainerImageTargetDetailsPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
   const {downloadComponent, download} = useDownload();
   const {data: entity, isLoading, error, refetch} = useGetOciImageTarget({id});
-  const {data: permissionsData, refetch: refetchPermissions} =
-    useGetPermissions({
-      filter: QueryFilter.fromString(`resource_uuid=${id}`).all(),
-      enabled: Boolean(entity && capabilities.mayAccess('permission')),
-    });
+  const canReadPermissions = capabilities.mayAccess('permission');
+  const {
+    data: permissionsData,
+    error: permissionsError,
+    isFetched: hasFetchedPermissions,
+    isFetching: isFetchingPermissions,
+    isPending: isPermissionsPending,
+    refetch: refetchPermissions,
+  } = useGetPermissions({
+    filter: QueryFilter.fromString(`resource_uuid=${id}`).all(),
+    enabled: Boolean(entity && canReadPermissions),
+  });
   const permissions = permissionsData?.entities ?? [];
   const status =
     error && 'status' in error && typeof error.status === 'number'
@@ -57,6 +67,26 @@ const ContainerImageTargetDetailsPage = () => {
   const handlePermissionsChanged = () => {
     void refetchPermissions();
   };
+
+  const retryingPermissions =
+    isFetchingPermissions && hasFetchedPermissions && !permissionsData;
+  let permissionsFeedback: ReactNode;
+  if (canReadPermissions) {
+    if (permissionsError || retryingPermissions) {
+      permissionsFeedback = (
+        <ErrorPanel
+          action={{
+            label: _('Retry'),
+            onClick: handlePermissionsChanged,
+            isLoading: isFetchingPermissions,
+          }}
+          message={_('Could not load permissions.')}
+        />
+      );
+    } else if (isPermissionsPending) {
+      permissionsFeedback = <Loading label={_('Loading permissions...')} />;
+    }
+  }
 
   return (
     <>
@@ -113,9 +143,13 @@ const ContainerImageTargetDetailsPage = () => {
                       <EntitiesTab entities={target.userTags}>
                         {_('User Tags')}
                       </EntitiesTab>
-                      <EntitiesTab entities={permissions}>
-                        {_('Permissions')}
-                      </EntitiesTab>
+                      {permissionsFeedback ? (
+                        <Tab>{_('Permissions')}</Tab>
+                      ) : (
+                        <EntitiesTab entities={permissions}>
+                          {_('Permissions')}
+                        </EntitiesTab>
+                      )}
                     </TabList>
                   </TabLayout>
                   <Tabs>
@@ -131,13 +165,15 @@ const ContainerImageTargetDetailsPage = () => {
                         />
                       </TabPanel>
                       <TabPanel>
-                        <EntityPermissions
-                          entity={target}
-                          permissions={permissions}
-                          onChanged={handlePermissionsChanged}
-                          onDownloaded={download}
-                          onError={showError}
-                        />
+                        {permissionsFeedback ?? (
+                          <EntityPermissions
+                            entity={target}
+                            permissions={permissions}
+                            onChanged={handlePermissionsChanged}
+                            onDownloaded={download}
+                            onError={showError}
+                          />
+                        )}
                       </TabPanel>
                     </TabPanels>
                   </Tabs>
