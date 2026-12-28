@@ -79,7 +79,7 @@ test('should load and display the target identified by the URL', async () => {
   );
   const target = new OciImageTarget({
     id: 'target-1',
-    name: 'Registry target',
+    name: 'Build & Release',
     imageReferences,
     excludeImages: ['registry.example.com/excluded:2'],
     credential: new Model({id: 'credential-1', name: 'Registry credentials'}),
@@ -93,9 +93,10 @@ test('should load and display the target identified by the URL', async () => {
   const {permissions: getPermissions} = renderPage(get);
 
   expect(
-    await screen.findByText('Container Image Target: Registry target'),
+    await screen.findByText('Container Image Target: Build & Release'),
   ).toBeVisible();
   expect(get).toHaveBeenCalledWith({id: 'target-1'});
+  expect(document.title).toContain('Container Image Target: Build & Release');
   expect(screen.getTab('Information')).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByText(imageReferences.join(', '))).toBeVisible();
   expect(screen.getByText('registry.example.com/excluded:2')).toBeVisible();

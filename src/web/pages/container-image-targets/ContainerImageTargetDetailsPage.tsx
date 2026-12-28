@@ -8,6 +8,7 @@ import QueryFilter from 'gmp/models/filter/query-filter';
 import type OciImageTarget from 'gmp/models/oci-image-target';
 import useDownload from 'web/components/form/useDownload';
 import {TargetIcon} from 'web/components/icon';
+import PageTitle from 'web/components/layout/PageTitle';
 import useDialogNotification from 'web/components/notification/useDialogNotification';
 import Tab from 'web/components/tab/Tab';
 import TabLayout from 'web/components/tab/TabLayout';
@@ -99,42 +100,49 @@ const ContainerImageTargetDetailsPage = () => {
             title={_('Container Image Target')}
           >
             {target => (
-              <TabsContainer flex="column" grow="1">
-                <TabLayout align={['start', 'end']} grow="1">
-                  <TabList align={['start', 'stretch']}>
-                    <Tab>{_('Information')}</Tab>
-                    <EntitiesTab entities={target.userTags}>
-                      {_('User Tags')}
-                    </EntitiesTab>
-                    <EntitiesTab entities={permissions}>
-                      {_('Permissions')}
-                    </EntitiesTab>
-                  </TabList>
-                </TabLayout>
-                <Tabs>
-                  <TabPanels>
-                    <TabPanel>
-                      <ContainerImageTargetDetails entity={target} />
-                    </TabPanel>
-                    <TabPanel>
-                      <EntityTags
-                        entity={target}
-                        onChanged={handleTargetChanged}
-                        onError={showError}
-                      />
-                    </TabPanel>
-                    <TabPanel>
-                      <EntityPermissions
-                        entity={target}
-                        permissions={permissions}
-                        onChanged={handlePermissionsChanged}
-                        onDownloaded={download}
-                        onError={showError}
-                      />
-                    </TabPanel>
-                  </TabPanels>
-                </Tabs>
-              </TabsContainer>
+              <>
+                <PageTitle
+                  title={_('Container Image Target: {{- name}}', {
+                    name: target.name as string,
+                  })}
+                />
+                <TabsContainer flex="column" grow="1">
+                  <TabLayout align={['start', 'end']} grow="1">
+                    <TabList align={['start', 'stretch']}>
+                      <Tab>{_('Information')}</Tab>
+                      <EntitiesTab entities={target.userTags}>
+                        {_('User Tags')}
+                      </EntitiesTab>
+                      <EntitiesTab entities={permissions}>
+                        {_('Permissions')}
+                      </EntitiesTab>
+                    </TabList>
+                  </TabLayout>
+                  <Tabs>
+                    <TabPanels>
+                      <TabPanel>
+                        <ContainerImageTargetDetails entity={target} />
+                      </TabPanel>
+                      <TabPanel>
+                        <EntityTags
+                          entity={target}
+                          onChanged={handleTargetChanged}
+                          onError={showError}
+                        />
+                      </TabPanel>
+                      <TabPanel>
+                        <EntityPermissions
+                          entity={target}
+                          permissions={permissions}
+                          onChanged={handlePermissionsChanged}
+                          onDownloaded={download}
+                          onError={showError}
+                        />
+                      </TabPanel>
+                    </TabPanels>
+                  </Tabs>
+                </TabsContainer>
+              </>
             )}
           </EntityPage>
         )}
