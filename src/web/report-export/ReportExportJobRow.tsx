@@ -85,7 +85,7 @@ const ReportExportJobRow = ({job}: ReportExportJobRowProps) => {
         <CircleXDeleteIcon
           key="cancel"
           aria-label={cancelTitle}
-          color={Theme.darkRed}
+          color={Theme.errorText}
           title={cancelTitle}
           onClick={() => cancel(job.key)}
         />
@@ -97,7 +97,7 @@ const ReportExportJobRow = ({job}: ReportExportJobRowProps) => {
         <RefreshIcon
           key="retry"
           aria-label={_('Retry')}
-          color={Theme.blue}
+          color={Theme.link}
           title={_('Retry')}
           onClick={() => retry(job.key)}
         />
@@ -109,7 +109,7 @@ const ReportExportJobRow = ({job}: ReportExportJobRowProps) => {
         <XIcon
           key="dismiss"
           aria-label={_('Remove from activity')}
-          color={Theme.darkGray}
+          color={Theme.textSubtle}
           title={_('Remove from activity')}
           onClick={() => dismiss(job.key)}
         />

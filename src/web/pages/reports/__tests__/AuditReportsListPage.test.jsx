@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   rendererWith,
   fireEvent,
@@ -14,6 +14,7 @@ import {
   waitFor,
   testBulkDeleteDialog,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import {createSession} from 'gmp/testing';
@@ -24,6 +25,18 @@ import AuditReportListPage, {
 import {entitiesActions} from 'web/store/entities/auditreports';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/reports/auditdashboard', async importOriginal => {
+  const dashboardModule = await importOriginal();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: props =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 window.URL.createObjectURL = testing.fn();
 
@@ -115,7 +128,12 @@ const createGmp = ({
 });
 
 describe('AuditReportsPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full AuditReports Page', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
     const {render, store} = rendererWith({
       gmp,

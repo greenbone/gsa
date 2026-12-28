@@ -8,7 +8,7 @@ import {act, renderHook, rendererWith, waitFor} from 'web/testing';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {
   changeSession,
-  createGmp,
+  createGmp as createGmpMock,
   exportData,
   exportPayload,
   ownedExportData,
@@ -25,6 +25,8 @@ import useReportExport, {
 import {TestingGmpProvider} from 'web/testing/Components';
 
 const onError = testing.fn();
+const createGmp = (exports_: Record<string, unknown>[] = []) =>
+  createGmpMock(exports_, {reloadIntervalActive: 20});
 
 describe('useReportExport', () => {
   beforeEach(() => testing.clearAllMocks());
@@ -541,7 +543,7 @@ describe('useReportExport', () => {
   });
 
   test('cancels an export while its status is still being checked', async () => {
-    const gmp = createGmp();
+    const gmp = createGmpMock();
     // the first status response is deferred
     let resolveStatus: ((response: {data: unknown}) => void) | undefined;
     gmp.reportexport.get.mockImplementationOnce(

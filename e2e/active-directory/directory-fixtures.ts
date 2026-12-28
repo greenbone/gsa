@@ -39,7 +39,8 @@ const responses: Record<string, string> = {
     'credentials',
     'credential',
   ),
-  get_port_lists: emptyCollection('get_port_lists', 'port_lists', 'port_list'),
+  get_port_lists:
+    '<get_port_lists><get_port_lists_response status="200"><port_list id="33d0cd82-57c6-11e1-8ed1-406186ea4fc5"><name>All IANA assigned TCP</name></port_list></get_port_lists_response></get_port_lists>',
 };
 
 export const test = base.extend<{

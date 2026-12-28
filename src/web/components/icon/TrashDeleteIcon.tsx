@@ -9,10 +9,10 @@ import Theme from 'web/utils/theme';
 
 const TrashDeleteIcon = styled(DeleteIcon)`
   & svg:hover {
-    background-color: ${Theme.lightRed};
+    background-color: ${Theme.errorSurface};
   }
   & svg:hover path {
-    fill: ${Theme.darkRed};
+    fill: ${Theme.errorText};
   }
 `;
 

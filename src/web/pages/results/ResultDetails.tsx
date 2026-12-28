@@ -64,8 +64,8 @@ const OidBadge = styled.code`
   width: max-content;
   padding: 2px 6px;
   border-radius: 4px;
-  background: ${Theme.dialogGray};
-  color: ${Theme.darkGray};
+  background: ${Theme.surfaceSubtle};
+  color: ${Theme.textSubtle};
   font-weight: 500;
 `;
 

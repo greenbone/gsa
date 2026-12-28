@@ -23,7 +23,7 @@ describe('SeverityClassLabel tests', () => {
       'severity-class-High',
       SeverityClassLabel.High,
       Theme.severityClassHigh,
-      Theme.white,
+      Theme.black,
     ],
     [
       'Medium',
@@ -37,21 +37,21 @@ describe('SeverityClassLabel tests', () => {
       'severity-class-Low',
       SeverityClassLabel.Low,
       Theme.severityClassLow,
-      Theme.white,
+      Theme.black,
     ],
     [
       'Log',
       'severity-class-Log',
       SeverityClassLabel.Log,
       Theme.severityClassLog,
-      Theme.white,
+      Theme.black,
     ],
     [
       'False Pos.',
       'severity-class-False-Positive',
       SeverityClassLabel.FalsePositive,
       Theme.mediumGray,
-      Theme.white,
+      Theme.black,
     ],
     [
       'Critical',

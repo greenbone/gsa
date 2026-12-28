@@ -115,10 +115,9 @@ describe('ScheduleDetailsPage tests', () => {
     );
     expect(rows[3]).toHaveTextContent('Owner:admin');
 
-    const tablist = screen.getByRole('tablist');
-    within(tablist).getByRole('tab', {name: /information/i});
-    within(tablist).getByRole('tab', {name: /user tags/i});
-    within(tablist).getByRole('tab', {name: /permissions/i});
+    screen.getTab(/information/i);
+    screen.getTab(/user tags/i);
+    screen.getTab(/permissions/i);
 
     screen.getByText('Comment');
     screen.getByText('hello world');
@@ -148,8 +147,7 @@ describe('ScheduleDetailsPage tests', () => {
 
     const {container} = render(<ScheduleDetailsPage id="12345" />);
 
-    const tablist = screen.getByRole('tablist');
-    const userTagsTab = within(tablist).getByRole('tab', {name: /user tags/i});
+    const userTagsTab = screen.getTab(/user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });
@@ -167,10 +165,7 @@ describe('ScheduleDetailsPage tests', () => {
 
     const {container} = render(<ScheduleDetailsPage id="12345" />);
 
-    const tablist = screen.getByRole('tablist');
-    const permissionsTab = within(tablist).getByRole('tab', {
-      name: /permissions/i,
-    });
+    const permissionsTab = screen.getTab(/permissions/i);
     fireEvent.click(permissionsTab);
     expect(container).toHaveTextContent('No permissions available');
   });

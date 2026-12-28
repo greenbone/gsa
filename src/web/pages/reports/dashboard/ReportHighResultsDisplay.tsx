@@ -99,13 +99,13 @@ export const ReportsHighResultsDisplay = createDisplay({
             xAxisLabel={_('Time')}
             y2AxisLabel={_('Max High per Host')}
             y2Line={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               dashArray: '3, 2',
               label: _('Max High per Host'),
             }}
             yAxisLabel={_('Max High')}
             yLine={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               label: _('Max High'),
             }}
             onRangeSelected={handleRangeSelect}

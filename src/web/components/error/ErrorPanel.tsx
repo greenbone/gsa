@@ -29,8 +29,8 @@ interface ErrorPanelProps {
 
 const ErrorDetails = styled.div`
   margin-top: 10px;
-  border: 1px solid ${Theme.mediumLightRed};
-  background-color: ${Theme.white};
+  border: 1px solid ${Theme.errorBorder};
+  background-color: ${Theme.surface};
   padding: 5px;
   max-height: 200px;
   overflow-x: auto;

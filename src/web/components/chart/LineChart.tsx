@@ -106,12 +106,12 @@ const LINE_HEIGHT = 15;
 
 const Text = styled.text`
   font-size: 12px;
-  fill: ${Theme.black};
+  fill: ${Theme.text};
 `;
 
 const LabelTitle = styled.text`
   font-size: 13px;
-  fill: ${Theme.black};
+  fill: ${Theme.text};
   font-family: monospace;
 `;
 
@@ -421,17 +421,17 @@ const LineChart = ({
         <Group left={infoLeft} top={infoTop}>
           <rect
             data-testid="line-chart-info"
-            fill={Theme.white}
+            fill={Theme.surface}
             height={infoHeight + 2 * itemMargin}
             rx="4"
-            stroke={Theme.mediumDarkGray}
+            stroke={Theme.borderStrong}
             strokeWidth="1"
             width={infoWidth + 3 * itemMargin}
             x={0}
             y={0}
           />
           <rect
-            fill={Theme.darkGreen}
+            fill={Theme.accent}
             height={infoHeight + 2 * itemMargin}
             rx="2"
             width={3}

@@ -38,7 +38,7 @@ const StyledButton = styled.button`
     outline-offset: 2px;
   }
   @media print {
-    color: ${Theme.black};
+    color: ${Theme.text};
   }
 `;
 

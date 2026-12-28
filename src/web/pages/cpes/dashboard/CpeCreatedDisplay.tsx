@@ -26,13 +26,13 @@ export const CpesCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total CPEs')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total CPEs'),
         }}
         yAxisLabel={_('# of created CPEs')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created CPEs'),
         }}
       />

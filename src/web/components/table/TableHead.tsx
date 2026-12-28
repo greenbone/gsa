@@ -98,15 +98,15 @@ const TableHead = ({
 };
 
 export default styled(TableHead)`
-  background-color: ${props => props.$backgroundColor ?? Theme.white};
-  color: ${Theme.black};
+  background-color: ${props => props.$backgroundColor ?? Theme.surface};
+  color: ${Theme.text};
   border-top: ${props =>
-    props.withBorder ? `1px solid ${Theme.lightGray}` : 'none'};
+    props.withBorder ? `1px solid ${Theme.border}` : 'none'};
   font-weight: bold;
   width: ${props => props.width};
 
   @media print {
-    color: ${Theme.black};
+    color: ${Theme.text};
     font-size: 1.2em;
     background-color: transparent;
     font-weight: bold;

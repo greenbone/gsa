@@ -22,7 +22,7 @@ interface SectionHeaderProps {
 const HeaderLayout = styled(Layout)`
   margin: 26px 0px 10px 0px;
   padding-bottom: 15px;
-  border-bottom: 2px solid ${Theme.lightGray};
+  border-bottom: 2px solid ${Theme.border};
   position: relative;
 `;
 

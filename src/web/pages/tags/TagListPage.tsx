@@ -73,7 +73,7 @@ const TagsPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
 
   const [filter, isFilterLoading, {changeFilter, resetFilter, removeFilter}] =
-    usePageFilter('tag', 'tags');
+    usePageFilter('tag', 'tag');
 
   const {
     data: tagsData,

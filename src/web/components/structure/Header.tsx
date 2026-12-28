@@ -80,7 +80,7 @@ const Header = () => {
     <AppHeader
       ianaTimeZone={timezone}
       isLoggedIn={isLoggedIn}
-      isThemeSwitchVisible={false}
+      isThemeSwitchVisible={isLoggedIn}
       languageSwitch={<LanguageSwitch />}
       logo={logoComponent}
       logoLink={ROUTES.dashboards.url}

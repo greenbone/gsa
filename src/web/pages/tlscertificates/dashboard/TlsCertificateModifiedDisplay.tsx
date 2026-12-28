@@ -114,13 +114,13 @@ export const TlsCertificatesModifiedDisplay = createDisplay({
             xAxisLabel={_('Time')}
             y2AxisLabel={_('Total TLS Certificates')}
             y2Line={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               dashArray: '3, 2',
               label: _('Total TLS Certificates'),
             }}
             yAxisLabel={_('# of Modified TLS Certificates')}
             yLine={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               label: _('Modified TLS Certificates'),
             }}
             onRangeSelected={handleRangeSelect}

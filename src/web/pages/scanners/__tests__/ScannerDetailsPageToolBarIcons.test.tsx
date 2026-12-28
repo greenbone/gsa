@@ -8,7 +8,11 @@ import {screen, rendererWith, fireEvent} from 'web/testing';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Features from 'gmp/capabilities/features';
 import Credential from 'gmp/models/credential';
-import Scanner, {OPENVASD_SCANNER_TYPE} from 'gmp/models/scanner';
+import Scanner, {
+  CVE_SCANNER_TYPE,
+  OPENVASD_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import ScannerDetailsPageToolBarIcons from 'web/pages/scanners/ScannerDetailsPageToolBarIcons';
 
 describe('ScannerDetailsPageToolBarIcons', () => {
@@ -277,6 +281,7 @@ describe('ScannerDetailsPageToolBarIcons', () => {
   test('should render verify icon and call verify handler', () => {
     const scanner = new Scanner({
       id: 'test-id',
+      scannerType: CVE_SCANNER_TYPE,
       userCapabilities: new EverythingCapabilities(),
     });
     const gmp = {
@@ -299,6 +304,20 @@ describe('ScannerDetailsPageToolBarIcons', () => {
     expect(screen.getByTitle('Verify Scanner')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'Verify Icon'}));
     expect(handleVerify).toHaveBeenCalledWith(scanner);
+  });
+
+  test('should omit Verify for a Scan Cluster scanner', () => {
+    const scanner = new Scanner({
+      id: 'cluster-scanner',
+      scannerType: SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+    });
+    const {render} = rendererWith({
+      capabilities: true,
+      gmp: {settings: {}},
+    });
+    render(<ScannerDetailsPageToolBarIcons entity={scanner} />);
+
+    expect(screen.queryByTestId('verify-icon')).not.toBeInTheDocument();
   });
 
   test('should render download key icon and call credential download handler', () => {

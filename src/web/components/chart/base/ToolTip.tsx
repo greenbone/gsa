@@ -20,6 +20,7 @@ interface ToolTipRenderProps {
 }
 
 interface ToolTipProps {
+  color?: string;
   content?: React.ReactNode;
   children: (args: ToolTipRenderProps) => React.ReactNode;
 }
@@ -28,12 +29,12 @@ const ToolTipText = styled.div`
   box-sizing: border-box;
   max-width: min(320px, calc(100vw - 24px));
   padding: 8px 11px;
-  background: ${Theme.white};
-  border: 1px solid ${Theme.mediumDarkGray};
-  border-left: 3px solid ${Theme.darkGreen};
+  background: ${Theme.surface};
+  border: 1px solid ${Theme.borderStrong};
+  border-left: 3px solid ${Theme.accent};
   border-radius: 4px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
-  color: ${Theme.black};
+  color: ${Theme.text};
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
@@ -41,6 +42,15 @@ const ToolTipText = styled.div`
 `;
 
 ToolTipText.displayName = 'ToolTipText';
+
+const SeriesSwatch = styled.span`
+  display: inline-block;
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  margin-inline-end: 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+`;
 
 const ToolTipContainer = styled.div`
   position: absolute;
@@ -63,7 +73,7 @@ const ToolTipDisplay = React.forwardRef(
   ),
 );
 
-const ToolTip = ({children, content}: ToolTipProps) => {
+const ToolTip = ({children, color, content}: ToolTipProps) => {
   const [visible, setVisible] = useState(false);
   const target = useRef<ToolTipTargetElement | null>(null);
   const tooltip = useRef<HTMLElement | null>(null);
@@ -109,7 +119,15 @@ const ToolTip = ({children, content}: ToolTipProps) => {
     <>
       {content && visible && (
         <Portal>
-          <ToolTipDisplay ref={tooltip}>{content}</ToolTipDisplay>
+          <ToolTipDisplay ref={tooltip}>
+            {color && (
+              <SeriesSwatch
+                aria-hidden="true"
+                style={{backgroundColor: color}}
+              />
+            )}
+            {content}
+          </ToolTipDisplay>
         </Portal>
       )}
       {children({show, hide, targetRef: setTarget})}

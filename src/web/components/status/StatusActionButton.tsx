@@ -84,38 +84,38 @@ const StyledPill = styled.button<{
     switch (props.$status) {
       case 'success':
         return css`
-          background-color: ${Theme.lightGreen};
-          color: ${Theme.darkGreen};
+          background-color: ${Theme.successSurface};
+          color: ${Theme.accent};
           border-color: ${Theme.green};
           animation: ${fadeIn} 0.5s ease-in;
 
           &:hover {
             background-color: ${Theme.green};
-            color: ${Theme.white};
+            color: ${Theme.black};
           }
         `;
       case 'failed':
         return css`
-          background-color: ${Theme.lightRed};
-          color: ${Theme.darkRed};
-          border-color: ${Theme.mediumLightRed};
+          background-color: ${Theme.errorSurface};
+          color: ${Theme.errorText};
+          border-color: ${Theme.errorBorder};
           animation: ${shake} 0.5s ease-in-out;
 
           &:hover {
-            background-color: ${Theme.mediumLightRed};
+            background-color: ${Theme.errorHoverSurface};
           }
         `;
       case 'testing':
         return css`
           background-color: ${Theme.severityWarnYellow};
-          color: ${Theme.white};
+          color: ${Theme.black};
           border-color: ${Theme.severityWarnYellow};
           animation: ${pulse} 1.5s infinite;
         `;
       default:
         return css`
-          background-color: ${Theme.lightGray};
-          color: ${Theme.darkGray};
+          background-color: ${Theme.surfaceHover};
+          color: ${Theme.textSubtle};
           border-color: ${Theme.mediumGray};
         `;
     }

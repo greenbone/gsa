@@ -3,74 +3,77 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {openSelectElement, screen, fireEvent, rendererWith} from 'web/testing';
-import Response from 'gmp/http/response';
-import {createSession} from 'gmp/testing';
+import {vi} from 'vitest';
 import timezones from 'gmp/time-zones';
 import TimezoneSelect from 'web/components/form/TimeZoneSelect';
+import {shortTimezones} from 'web/testing/timezone-fixture';
 
-const createGmp = () => ({
-  session: createSession({token: 'token'}),
-  timezones: {
-    get: testing.fn().mockResolvedValue(new Response(timezones)),
-  },
+const {useGetTimezones} = vi.hoisted(() => ({
+  useGetTimezones: vi.fn<() => {data: string[] | undefined}>(),
+}));
+
+vi.mock('web/hooks/use-query/timezones', () => ({useGetTimezones}));
+
+beforeEach(() => {
+  useGetTimezones.mockReturnValue({data: shortTimezones});
 });
 
 describe('TimezoneSelect tests', () => {
   test('should render', () => {
-    const gmp = createGmp();
-    const {render} = rendererWith({gmp});
+    const {render} = rendererWith();
     const {element} = render(<TimezoneSelect />);
 
     expect(element).toBeInTheDocument();
   });
 
-  test('should render all timezones in selection', async () => {
-    const gmp = createGmp();
-    const {render} = rendererWith({gmp});
+  test('should render the full fallback list when no timezone data is available', async () => {
+    useGetTimezones.mockReturnValue({data: undefined});
+    const {render} = rendererWith();
     render(<TimezoneSelect />);
 
     await openSelectElement();
 
-    expect(screen.getSelectItemElements().length).toEqual(timezones.length);
+    const options = screen.getSelectItemElements();
+    expect(options.map(option => option.textContent).sort()).toEqual(
+      [...timezones].sort(),
+    );
   });
 
   test('should call onChange handler', async () => {
     const handler = testing.fn();
-    const gmp = createGmp();
-    const {render} = rendererWith({gmp});
+    const {render} = rendererWith();
     render(<TimezoneSelect onChange={handler} />);
 
     await openSelectElement();
 
-    const items = screen.getSelectItemElements();
-    fireEvent.click(items[1]);
+    const options = screen.getSelectItemElements();
+    expect(options.map(option => option.textContent).sort()).toEqual(
+      [...shortTimezones].sort(),
+    );
+    fireEvent.click(screen.getByRole('option', {name: 'Europe/Berlin'}));
 
-    expect(handler).toHaveBeenCalledWith(timezones[1], undefined);
+    expect(handler).toHaveBeenCalledWith('Europe/Berlin', undefined);
   });
 
   test('should call onChange handler with name', async () => {
     const handler = testing.fn();
-    const gmp = createGmp();
-    const {render} = rendererWith({gmp});
+    const {render} = rendererWith();
     render(<TimezoneSelect name="foo" onChange={handler} />);
 
     await openSelectElement();
 
-    const items = screen.getSelectItemElements();
-    fireEvent.click(items[1]);
+    fireEvent.click(screen.getByRole('option', {name: 'Europe/Berlin'}));
 
-    expect(handler).toHaveBeenCalledWith(timezones[1], 'foo');
+    expect(handler).toHaveBeenCalledWith('Europe/Berlin', 'foo');
   });
 
   test('should render selected value', () => {
-    const timezone = timezones[1];
-    const gmp = createGmp();
-    const {render} = rendererWith({gmp});
-    render(<TimezoneSelect value={timezone} />);
+    const {render} = rendererWith();
+    render(<TimezoneSelect value="Europe/Berlin" />);
 
     const input = screen.getSelectElement();
-    expect(input).toHaveValue(timezone);
+    expect(input).toHaveValue('Europe/Berlin');
   });
 });

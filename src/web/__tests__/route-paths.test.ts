@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, expect, test} from 'vitest';
 import {entityListURL, entityURL, ROUTES, routeMatch} from 'web/route-paths';
 

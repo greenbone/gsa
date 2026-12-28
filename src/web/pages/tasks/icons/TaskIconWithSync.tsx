@@ -4,6 +4,7 @@
  */
 
 import {useSelector} from 'react-redux';
+import {SCAN_CLUSTER_OPENVASD_SCANNER_TYPE} from 'gmp/models/scanner';
 import type Task from 'gmp/models/task';
 import {ResumeIcon, StartIcon} from 'web/components/icon';
 import useTranslation from 'web/hooks/useTranslation';
@@ -23,6 +24,13 @@ const TaskIconWithSync = ({type, ...props}: TaskIconWithSyncProps) => {
     {feedStatus: {isSyncing: boolean}},
     {isSyncing: boolean}
   >(state => state.feedStatus);
+
+  if (
+    type === 'resume' &&
+    props.task.scanner?.scannerType === SCAN_CLUSTER_OPENVASD_SCANNER_TYPE
+  ) {
+    return null;
+  }
 
   if (feedSyncingStatus.isSyncing) {
     const SyncingIcon = type === 'start' ? StartIcon : ResumeIcon;

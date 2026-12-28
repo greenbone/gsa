@@ -24,6 +24,10 @@ describe('screen', () => {
     expect(typeof screen.getSelectElementByLabel).toBe('function');
     expect(screen.querySelectElementByLabel).toBeDefined();
     expect(typeof screen.querySelectElementByLabel).toBe('function');
+    expect(screen.findTab).toBeDefined();
+    expect(typeof screen.findTab).toBe('function');
+    expect(screen.getTab).toBeDefined();
+    expect(typeof screen.getTab).toBe('function');
   });
 
   test('should have debug function', () => {

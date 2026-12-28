@@ -209,10 +209,8 @@ describe('ResultDetailsPage tests', () => {
     );
 
     // Tabs
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
 
     // Details
     expect(
@@ -419,7 +417,7 @@ describe('ResultDetailsPage tests', () => {
 
     const {container} = render(<DetailsPage id="12345" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });

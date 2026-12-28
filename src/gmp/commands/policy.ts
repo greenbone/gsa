@@ -204,7 +204,7 @@ class PolicyCommand extends EntityCommand<Policy> {
       ? timeout
       : '';
 
-    log.debug('Saving policy nvt', data);
+    log.debug('Saving policy nvt', {id, oid});
     return await this.httpPostWithTransform(data);
   }
 

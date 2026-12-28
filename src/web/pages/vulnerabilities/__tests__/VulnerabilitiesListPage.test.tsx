@@ -12,6 +12,7 @@ import {
   wait,
   within,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Vulnerability from 'gmp/models/vulnerability';
@@ -19,6 +20,11 @@ import {createSession} from 'gmp/testing';
 import VulnerabilitiesListPage from 'web/pages/vulnerabilities/VulnerabilitiesListPage';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+vi.mock('web/pages/vulnerabilities/dashboard', () => ({
+  default: () => null,
+  VULNERABILITIES_DASHBOARD_ID: 'vulnerabilities-dashboard',
+}));
 
 const createVulnerability = (id = 'vuln-1', name = 'CVE-2026-0001') =>
   Vulnerability.fromElement({

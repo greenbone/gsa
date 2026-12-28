@@ -199,6 +199,15 @@ Run the container-backed end-to-end tests:
 npm run test:e2e
 ```
 
+Run the My Settings consumer checks with `npm run test:e2e -- e2e/user-settings --workers=1`.
+These checks follow saved values into lists, creation dialogs, and downloads.
+
+Set `E2E_FILTER_DEFAULT_AUDIT=1` for the live filter audit. Set
+`E2E_FILTER_DEFAULT_ROWS` to comma-separated filter names to audit a subset.
+Run known-defect reproductions with
+`E2E_SETTINGS_DISCOVERY=1 npm run test:e2e -- e2e/user-settings/defaults-discovery.spec.ts --workers=1`.
+The discovery runs report failures when the expected behavior is missing.
+
 Run the fixture-backed Active Directory discovery tests:
 
 ```sh

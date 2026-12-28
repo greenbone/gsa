@@ -25,7 +25,7 @@ import DisplayContainer, {
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
 import useTranslation from 'web/hooks/useTranslation';
-import Theme from 'web/utils/theme';
+import Theme, {lightColorVariables} from 'web/utils/theme';
 
 export type DataRowFunc<TData> = (row: TData | undefined) => Array<ToString[]>;
 export type DataTitles = ToString[];
@@ -87,11 +87,11 @@ export type DataDisplayProps<
 const log = logger.getLogger('web.components.dashboard.display.DataDisplay');
 
 const Download = styled.a`
-  color: ${Theme.black};
+  color: ${Theme.text};
   text-decoration: none;
   display: none;
   &:link {
-    color: ${Theme.black};
+    color: ${Theme.text};
     text-decoration: none;
   }
   &:hover {
@@ -102,7 +102,7 @@ const Download = styled.a`
 
 const FilterString = styled.div`
   font-size: 10px;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   padding: 5px;
   overflow: hidden;
 `;
@@ -118,7 +118,7 @@ const IconBar = styled.div`
   position: absolute;
   right: 0;
   z-index: ${Theme.Layers.higher};
-  background: ${Theme.lightGray};
+  background: ${Theme.surfaceHover};
   opacity: 0;
   transition: opacity 500ms;
 `;
@@ -147,14 +147,30 @@ const createSvgUrl = (
   width: number,
   svg: SVGSVGElement | null,
 ) => {
-  const svgData = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN"
-     "http://www.w3.org/TR/SVG/DTD/svg10.dtd">
-      <svg
-       xmlns="http://www.w3.org/2000/svg"
-       xmlns:xlink="http://www.w3.org/1999/xlink"
-       viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
-        ${svg ? svg.innerHTML : ''}
-      </svg>`;
+  const exportedSvg = svg
+    ? (svg.cloneNode(true) as SVGSVGElement)
+    : document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  exportedSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  exportedSvg.setAttribute('width', String(width));
+  exportedSvg.setAttribute('height', String(height));
+
+  const paintAttributes = ['fill', 'stroke', 'stop-color', 'color', 'style'];
+  for (const element of [exportedSvg, ...exportedSvg.querySelectorAll('*')]) {
+    for (const attribute of paintAttributes) {
+      const value = element.getAttribute(attribute);
+      if (value?.includes('var(--gsa-')) {
+        element.setAttribute(
+          attribute,
+          value.replace(
+            /var\((--gsa-[\w-]+)(?:,\s*(?:[^()]|\([^()]*\))*)?\)/g,
+            (reference, name: string) =>
+              lightColorVariables.get(name) ?? reference,
+          ),
+        );
+      }
+    }
+  }
+  const svgData = new XMLSerializer().serializeToString(exportedSvg);
 
   const svgBlob = new Blob([svgData], {type: 'image/svg+xml'});
   return URL.createObjectURL(svgBlob);

@@ -11,6 +11,7 @@ import Scanner, {
   OPENVASD_SCANNER_TYPE,
   GREENBONE_SENSOR_SCANNER_TYPE,
   OPENVASD_SENSOR_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
   CONTAINER_IMAGE_SCANNER_TYPE,
   type ScannerType,
 } from 'gmp/models/scanner';
@@ -314,7 +315,8 @@ const TaskDialog = ({
           state.scanner_type === OPENVAS_SCANNER_TYPE ||
           state.scanner_type === GREENBONE_SENSOR_SCANNER_TYPE ||
           state.scanner_type === OPENVASD_SCANNER_TYPE ||
-          state.scanner_type === OPENVASD_SENSOR_SCANNER_TYPE;
+          state.scanner_type === OPENVASD_SENSOR_SCANNER_TYPE ||
+          state.scanner_type === SCAN_CLUSTER_OPENVASD_SCANNER_TYPE;
 
         return (
           <>

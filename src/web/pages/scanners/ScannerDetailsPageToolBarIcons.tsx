@@ -3,7 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type Scanner from 'gmp/models/scanner';
+import {
+  type default as Scanner,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import {isDefined} from 'gmp/utils/identity';
 import {DownloadKeyIcon, VerifyIcon} from 'web/components/icon';
 import ExportIcon from 'web/components/icon/ExportIcon';
@@ -78,11 +81,13 @@ const ScannerDetailsPageToolBarIcons = ({
           value={entity}
           onClick={onScannerDownloadClick}
         />
-        <VerifyIcon
-          title={_('Verify Scanner')}
-          value={entity}
-          onClick={onScannerVerifyClick}
-        />
+        {entity.scannerType !== SCAN_CLUSTER_OPENVASD_SCANNER_TYPE && (
+          <VerifyIcon
+            title={_('Verify Scanner')}
+            value={entity}
+            onClick={onScannerVerifyClick}
+          />
+        )}
       </IconDivider>
       <IconDivider>
         {isDefined(entity.credential) && (

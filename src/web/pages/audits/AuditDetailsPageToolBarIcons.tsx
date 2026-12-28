@@ -17,6 +17,7 @@ import Link from 'web/components/link/Link';
 import CloneIcon from 'web/entity/icon/CloneIcon';
 import EditIcon from 'web/entity/icon/EditIcon';
 import TrashIcon from 'web/entity/icon/TrashIcon';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import TaskResumeIcon from 'web/pages/tasks/icons/TaskResumeIcon';
 import TaskScheduleIcon from 'web/pages/tasks/icons/TaskScheduleIcon';
@@ -49,6 +50,7 @@ const AuditDetailsPageToolBarIcons = ({
   onAuditResumeClick,
 }: AuditDetailsPageToolBarIconsProps) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
   return (
     <Divider margin="10px">
       <IconDivider align={['start', 'start']}>

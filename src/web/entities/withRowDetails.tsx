@@ -46,7 +46,7 @@ const DetailsInset = styled.div`
 const StyledTableRow = styled(TableRow)`
   &,
   &:hover {
-    background-color: ${Theme.white} !important;
+    background-color: ${Theme.surface} !important;
   }
   & td {
     border-bottom: none;

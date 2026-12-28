@@ -4,11 +4,7 @@
  */
 
 import React from 'react';
-import {
-  type default as Scanner,
-  scannerTypeName,
-  CVE_SCANNER_TYPE,
-} from 'gmp/models/scanner';
+import {type default as Scanner, scannerTypeName} from 'gmp/models/scanner';
 import {isDefined} from 'gmp/utils/identity';
 import TableData from 'web/components/table/TableData';
 import TableRow from 'web/components/table/TableRow';
@@ -33,6 +29,7 @@ const ScannerRow = ({
   ...actionProps
 }: ScannerRowProps) => {
   const [_] = useTranslation();
+  const showEndpoint = !entity.isBuiltin() && !entity.hasUnixSocket();
   return (
     <>
       <TableRow>
@@ -43,16 +40,8 @@ const ScannerRow = ({
           preview={preview}
           type="scanner"
         />
-        <TableData>
-          {entity.scannerType !== CVE_SCANNER_TYPE &&
-            !entity.hasUnixSocket() &&
-            entity.host}
-        </TableData>
-        <TableData>
-          {entity.scannerType !== CVE_SCANNER_TYPE &&
-            !entity.hasUnixSocket() &&
-            entity.port}
-        </TableData>
+        <TableData>{showEndpoint && entity.host}</TableData>
+        <TableData>{showEndpoint && entity.port}</TableData>
         <TableData>{scannerTypeName(entity.scannerType)}</TableData>
         <TableData>
           {isDefined(entity.credential) && (

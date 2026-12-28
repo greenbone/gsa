@@ -26,13 +26,13 @@ export const NvtsCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total NVTs')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total NVTs'),
         }}
         yAxisLabel={_('# of created NVTs')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created NVTs'),
         }}
       />

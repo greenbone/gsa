@@ -183,16 +183,19 @@ describe('ReportExportManager', () => {
       );
     };
 
-    const gmp = createGmp([
-      {
-        id: 'running-export',
-        status: 'running',
-        progress: 'generating',
-        owner: {name: 'test-user'},
-        extension: 'pdf',
-        creationTime: date('2026-10-15T11:00:00Z'),
-      },
-    ]);
+    const gmp = createGmp(
+      [
+        {
+          id: 'running-export',
+          status: 'running',
+          progress: 'generating',
+          owner: {name: 'test-user'},
+          extension: 'pdf',
+          creationTime: date('2026-10-15T11:00:00Z'),
+        },
+      ],
+      {reloadIntervalActive: 50},
+    );
     gmp.reportexport.exportScanReport.mockResolvedValue({
       data: {id: 'running-export'},
     });
@@ -382,14 +385,17 @@ describe('ReportExportManager', () => {
   });
 
   test('keeps completed rows and the total count visible while the activity is open', async () => {
-    const gmp = createGmp([
-      {
-        id: 'export-uuid-1',
-        status: 'running',
-        owner: {name: 'test-user'},
-        extension: 'xml',
-      },
-    ]);
+    const gmp = createGmp(
+      [
+        {
+          id: 'export-uuid-1',
+          status: 'running',
+          owner: {name: 'test-user'},
+          extension: 'xml',
+        },
+      ],
+      {reloadIntervalActive: 50},
+    );
     gmp.reportexport.exportScanReport.mockResolvedValue({
       data: {id: 'export-uuid-1'},
     });

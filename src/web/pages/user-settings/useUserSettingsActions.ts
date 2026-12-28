@@ -7,6 +7,7 @@ import {useCallback} from 'react';
 import {useDispatch} from 'react-redux';
 import {ALL_FILTER} from 'gmp/models/filter';
 import useGmp from 'web/hooks/useGmp';
+import {FILTER_NAME_TO_ENTITY_TYPE} from 'web/pages/user-settings/filter-setting-types';
 import {
   loadEntity as loadAlertAction,
   loadEntities as loadAlertsAction,
@@ -76,70 +77,17 @@ const useUserSettingsActions = () => {
     [dispatch, gmp],
   );
 
-  const loadFilterDefaults = useCallback(() => {
-    return Promise.all([
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('alert')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('auditreport')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('scanconfig')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('credential')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('filter')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('group')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('host')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('note')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('operatingsystem')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('override')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('permission')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('portlist')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('report')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('reportformat')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('result')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('role')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('scanner')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('schedule')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('tag')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('target')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('task')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('ticket')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('tlscertificate')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('user')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('vulnerability')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('cpe')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('cve')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('certbund')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('dfncert')),
-      // @ts-expect-error
-      dispatch(loadUserSettingsDefaultFilter(gmp)('nvt')),
-    ]);
-  }, [dispatch, gmp]);
+  const loadFilterDefaults = useCallback(
+    () =>
+      Promise.all(
+        Object.values(FILTER_NAME_TO_ENTITY_TYPE).map(entityType => {
+          const load = loadUserSettingsDefaultFilter(gmp)(entityType);
+          // @ts-expect-error The untyped thunk dispatch returns the load promise.
+          return dispatch(load) as unknown as Promise<void>;
+        }),
+      ),
+    [dispatch, gmp],
+  );
 
   return {
     loadAlerts,

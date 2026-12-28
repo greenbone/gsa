@@ -4,7 +4,7 @@
  */
 
 import {describe, expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, waitFor, within} from 'web/testing';
+import {fireEvent, rendererWith, screen, waitFor} from 'web/testing';
 import {Route, Routes} from 'react-router';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
@@ -121,11 +121,9 @@ describe('UserDetailsPage', () => {
       expectedFilter.toFilterString(),
     );
 
-    const tablist = screen.getByRole('tablist');
-    const tabs = within(tablist);
-    tabs.getByRole('tab', {name: 'Information'});
-    tabs.getByRole('tab', {name: 'User Tags (0)'});
-    tabs.getByRole('tab', {name: 'Permissions (1)'});
+    screen.getTab('Information');
+    screen.getTab('User Tags (0)');
+    screen.getTab('Permissions (1)');
     screen.getByText('test comment');
   });
 

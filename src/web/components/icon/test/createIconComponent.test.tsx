@@ -7,6 +7,7 @@ import {describe, test, expect, testing} from '@gsa/testing';
 import {within, screen, render} from 'web/testing';
 import {createIconComponents} from 'web/components/icon/createIconComponents';
 import {hexToRgb} from 'web/testing/custom-matchers';
+import Theme from 'web/utils/theme';
 
 const MockIcon = props => <svg {...props} data-testid="mock-icon" />;
 
@@ -35,6 +36,16 @@ describe('createIconComponents', () => {
       const svgElement = within(iconElement).getByTestId('mock-icon');
       expect(svgElement).toBeVisible();
       expect(svgElement).toHaveAttribute('color', 'red');
+    });
+
+    test('uses the scheme-aware foreground when no icon color is supplied', () => {
+      const {DummyLucideIcon} = createIconComponents(lucideIconSet);
+      render(<DummyLucideIcon />);
+
+      expect(screen.getByTestId('mock-icon')).toHaveAttribute(
+        'color',
+        Theme.text,
+      );
     });
 
     test('should create action icon components with default props', () => {
@@ -107,6 +118,9 @@ describe('createIconComponents', () => {
       const iconElement = screen.getByTestId('dummy-lucide-icon');
       expect(iconElement).toHaveAttribute('aria-label', 'Dummy Lucide Icon');
       expect(iconElement).toHaveAttribute('data-testid', 'dummy-lucide-icon');
+      expect(within(iconElement).getByTestId('mock-icon')).toHaveStyle({
+        fill: 'currentColor',
+      });
     });
 
     test('should create action icon components with custom props and disabled', () => {
@@ -130,6 +144,9 @@ describe('createIconComponents', () => {
         'fill',
         '#000000', // GrayText color in hex format
       );
+      expect(within(iconElement).getByTestId('mock-icon')).toHaveStyle({
+        fill: 'rgb(153, 153, 153)',
+      });
     });
   });
 });

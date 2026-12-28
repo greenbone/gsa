@@ -4,6 +4,7 @@
  */
 
 import type CancelToken from 'gmp/cancel';
+import {runWithRefreshLock} from 'gmp/http/refresh-lock';
 import {
   CanceledRejection,
   RequestRejection,
@@ -200,7 +201,7 @@ class Http {
           `gsa-refresh:${this.apiProtocol}:${this.apiServer}`,
           refresh,
         )
-      : refresh();
+      : runWithRefreshLock(refresh);
     this.refreshPromise = operation.finally(() => {
       this.refreshPromise = undefined;
       this.refreshRenewsSession = false;

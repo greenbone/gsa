@@ -4,12 +4,205 @@
  */
 
 import {
+  AD_ACCOUNTING,
+  AD_CLIENTS,
   AD_SOURCE,
   AD_OTHER_SOURCE,
+  activeDirectoryMockResponse,
 } from '../../src/gmp/commands/fixtures/active-directory';
 import {expect, loginWithDirectoryFixtures, test} from './directory-fixtures';
 
 test.use({viewport: {width: 1280, height: 900}});
+
+test('loads orphan results only as directory branches open', async ({page}) => {
+  const listings: {baseDn: string | null; scope: string | null}[] = [];
+  page.on('request', request => {
+    const {searchParams} = new URL(request.url());
+    if (searchParams.get('cmd') === 'get_active_directory_objects') {
+      listings.push({
+        baseDn: searchParams.get('base_dn'),
+        scope: searchParams.get('scope'),
+      });
+    }
+  });
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  const clients = page.getByRole('button', {name: 'Expand Clients'});
+  await expect(clients).toBeVisible();
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  await expect(clients).toHaveAttribute('aria-expanded', 'false');
+  expect(listings).toEqual([{baseDn: null, scope: 'onelevel'}]);
+
+  await clients.click();
+  const accounting = page.getByRole('button', {name: 'Expand Accounting'});
+  await expect(accounting).toHaveAttribute('aria-expanded', 'false');
+  const unmatched = page.getByRole('checkbox', {name: 'pc-042.domain.local'});
+  const matched = page.getByRole('checkbox', {name: 'pc-043.domain.local'});
+  await expect(unmatched).toHaveCount(0);
+  await accounting.click();
+  await expect(unmatched).toBeVisible();
+  await expect(matched).toHaveCount(0);
+  await unmatched.check();
+  await filter.uncheck();
+  await expect(matched).toBeVisible();
+  await expect(unmatched).toBeChecked();
+  expect(listings).toEqual([
+    {baseDn: null, scope: 'onelevel'},
+    {baseDn: AD_CLIENTS, scope: 'onelevel'},
+    {baseDn: AD_ACCOUNTING, scope: 'onelevel'},
+  ]);
+});
+
+test('refreshes computers without an AD scan target after saving a target', async ({
+  page,
+}) => {
+  let saved = false;
+  await page.route('**/e2e-api/gmp**', async route => {
+    const request = route.request();
+    const {searchParams} = new URL(request.url());
+    if (
+      request.method() === 'GET' &&
+      searchParams.get('cmd') === 'get_active_directory_objects'
+    ) {
+      let body = activeDirectoryMockResponse(searchParams);
+      if (saved && body) {
+        body = body.replace(
+          /(<object type="computer"><name>fs-01\.domain\.local<\/name>[\s\S]*?<targets>)[\s\S]*?(<\/targets>)/,
+          '$1<target id="fixture-target"><name>Fixture AD target</name></target>$2',
+        );
+      }
+      return route.fulfill({
+        contentType: 'application/xml',
+        body: body ?? '<envelope/>',
+      });
+    }
+
+    const body = request.postData();
+    if (
+      request.method() !== 'POST' ||
+      !body?.includes('\r\ncreate_target\r\n')
+    ) {
+      return route.fallback();
+    }
+    const fields = await new Response(body, {
+      headers: request.headers(),
+    }).formData();
+    expect(fields.get('source')).toBe('active_directory');
+    expect(fields.get('hosts')).toBe('fs-01.domain.local');
+    saved = true;
+    return route.fulfill({
+      contentType: 'application/xml',
+      body: '<envelope><action_result><id>42</id><action>create_target</action><message>OK</message></action_result></envelope>',
+    });
+  });
+
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  const addedComputer = page.getByRole('checkbox', {
+    name: 'fs-01.domain.local',
+  });
+  await addedComputer.check();
+  const summary = page.getByRole('group', {name: 'Discovery summary'});
+  const available = summary.locator('[data-metric="available"]');
+  await expect(available.getByRole('definition')).toHaveText(/^2/);
+  await expect(
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
+  await page.getByRole('button', {name: 'Add hosts to new target'}).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[name="name"]').fill('Fixture AD target');
+  await dialog.getByRole('button', {name: 'Save', exact: true}).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(filter).toBeChecked();
+  await expect(available.getByRole('definition')).toHaveText(/^1/);
+  await expect(
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
+  await expect(addedComputer).toHaveCount(0);
+  await expect(
+    page.getByRole('checkbox', {name: 'fs-02.domain.local'}),
+  ).toBeVisible();
+});
+
+test('transfers computers selected across filter states to New Target', async ({
+  page,
+}) => {
+  await loginWithDirectoryFixtures(page);
+  await page.goto(`/active-directory/discovery/${AD_SOURCE}`);
+  await page.getByRole('button', {name: 'Expand Clients'}).click();
+  await page.getByRole('button', {name: 'Expand Accounting'}).click();
+  await page.getByRole('checkbox', {name: 'pc-043.domain.local'}).check();
+  const treeComputer = page.getByRole('checkbox', {name: 'fs-01.domain.local'});
+  await treeComputer.check();
+  const filter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  await filter.check();
+  const summary = page.getByRole('group', {name: 'Discovery summary'});
+  const selectable = summary
+    .locator('[data-metric="available"]')
+    .getByText('4 matches can be selected', {exact: true});
+  await expect(summary.getByRole('term')).toHaveCount(5);
+  await expect(selectable).toBeVisible();
+  await expect(
+    page
+      .getByText('Scan targets', {exact: true})
+      .filter({visible: true})
+      .first(),
+  ).toBeVisible();
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width: 600, height: 900});
+  await expect(selectable).toBeVisible();
+  await expect(
+    page.getByRole('checkbox', {name: 'Show containers'}),
+  ).toBeVisible();
+  for (const [label, helpLabel] of [
+    [
+      'Show only computers without an AD scan target',
+      'About computers without an AD scan target',
+    ],
+    [
+      'Show disabled Active Directory objects',
+      'About disabled Active Directory objects',
+    ],
+  ]) {
+    const tip = page.getByRole('region', {name: helpLabel});
+    await expect(tip).toBeVisible();
+    await expect(
+      tip.locator('..').getByRole('checkbox', {name: label}),
+    ).toBeVisible();
+  }
+  await expect(summary.getByRole('term')).toHaveCount(5);
+  await expect(
+    page.getByRole('checkbox', {name: 'pc-043.domain.local'}),
+  ).toHaveCount(0);
+  if (viewport) await page.setViewportSize(viewport);
+  await expect(
+    page.getByRole('checkbox', {name: 'no-hostname.domain.local'}),
+  ).toBeDisabled();
+  await expect(page.getByText('2 hosts selected')).toBeVisible();
+  await page.getByRole('checkbox', {name: 'Accounting', exact: true}).check();
+  await expect(page.getByText('4 hosts selected')).toBeVisible();
+  await filter.uncheck();
+  await expect(summary.getByRole('term')).toHaveCount(5);
+  await expect(treeComputer).toBeChecked();
+  await treeComputer.uncheck();
+  await expect(page.getByText('3 hosts selected')).toBeVisible();
+  await page.getByRole('button', {name: 'Add hosts to new target'}).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('New Target');
+  await expect(dialog.locator('[name="hosts"]')).toHaveValue(
+    'pc-043.domain.local,pc-042.domain.local,pc-legacy.domain.local',
+  );
+});
 
 test('selects AD computers and transfers them to a new target without saving', async ({
   page,
@@ -84,7 +277,7 @@ test('selects AD computers and transfers them to a new target without saving', a
   await expect(
     page.getByText('dc01.domain.local:636', {exact: false}),
   ).toBeVisible();
-  // Subtree selection is committed only after the separate resolve call.
+  // Selecting a branch uses the currently loaded directory listing.
   await page.getByRole('checkbox', {name: 'Clients', exact: true}).click();
   const apply = page.getByRole('button', {name: 'Add hosts to new target'});
   await expect(apply).toBeEnabled();

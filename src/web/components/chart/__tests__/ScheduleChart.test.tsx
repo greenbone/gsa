@@ -109,7 +109,7 @@ describe('ScheduleChart component tests', () => {
     expect(screen.getAllByTestId('schedule-future-run')).toHaveLength(1);
     expect(screen.getByTestId('schedule-bar-0')).toHaveAttribute(
       'fill',
-      Theme.lightGreen,
+      Theme.successSurface,
     );
   });
 

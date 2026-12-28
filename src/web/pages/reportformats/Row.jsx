@@ -12,6 +12,7 @@ import EntityNameTableData from 'web/entities/EntityNameTableData';
 import withEntitiesActions from 'web/entities/withEntitiesActions';
 import EditIcon from 'web/entity/icon/EditIcon';
 import TrashIcon from 'web/entity/icon/TrashIcon';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import compose from 'web/utils/compose';
 import PropTypes from 'web/utils/prop-types';
@@ -58,6 +59,7 @@ const Row = ({
   ...props
 }) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
 
   return (
     <TableRow>

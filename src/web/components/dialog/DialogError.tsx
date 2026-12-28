@@ -18,18 +18,18 @@ interface DialogErrorProps {
 const StyledLayout = styled(Layout)`
   padding: 15px;
   margin: 0px 15px 20px 15px;
-  border: 1px solid ${Theme.mediumLightRed};
+  border: 1px solid ${Theme.errorBorder};
   border-radius: 2px;
-  color: ${Theme.darkRed};
-  background-color: ${Theme.lightRed};
+  color: ${Theme.errorText};
+  background-color: ${Theme.errorSurface};
 `;
 
 const StyledDialogCloseButton = styled(DialogCloseButton)`
   background: 0;
-  color: ${Theme.darkRed};
+  color: ${Theme.errorText};
 
   :hover {
-    border: 1px solid ${Theme.darkRed};
+    border: 1px solid ${Theme.errorText};
   }
 `;
 

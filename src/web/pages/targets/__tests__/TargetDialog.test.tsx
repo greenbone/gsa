@@ -294,7 +294,7 @@ describe('TargetDialog tests', () => {
     expect(reverseLookupUnifyInputs[1]).toBeChecked();
   });
 
-  test('should allow to change values and save the dialog', () => {
+  test('should allow to change values and save the dialog', async () => {
     const handleClose = testing.fn();
     const handleChange = testing.fn();
     const handleSave = testing.fn();
@@ -334,6 +334,7 @@ describe('TargetDialog tests', () => {
 
     fireEvent.click(simultaneousIPInput[0]); // radio button check yes
 
+    await wait();
     const saveButton = screen.getDialogSaveButton();
     fireEvent.click(saveButton);
 
@@ -663,7 +664,7 @@ describe('TargetDialog tests', () => {
     expect(handleSave).not.toHaveBeenCalled();
   });
 
-  test('should allow to create a target from asset hosts', () => {
+  test('should allow to create a target from asset hosts', async () => {
     const handleSave = testing.fn();
     const hostsFilter = new Filter({id: 'test-id', filter_type: 'asset'});
 
@@ -686,6 +687,7 @@ describe('TargetDialog tests', () => {
     expect(targetSourceInputs[2]).toHaveAttribute('value', 'asset_hosts');
     expect(targetSourceInputs[2]).toBeChecked();
 
+    await wait();
     const saveButton = screen.getDialogSaveButton();
     fireEvent.click(saveButton);
     expect(handleSave).toHaveBeenCalledWith({
@@ -814,7 +816,7 @@ describe('TargetDialog tests', () => {
     expect(aliveTestsRadios[2]).toBeChecked();
   });
 
-  test('should update alive tests when selecting custom and base options', () => {
+  test('should update alive tests when selecting custom and base options', async () => {
     const handleSave = testing.fn();
 
     const {render} = rendererWith({gmp, capabilities: true});
@@ -822,6 +824,7 @@ describe('TargetDialog tests', () => {
     render(<TargetDialog onSave={handleSave} />);
 
     fireEvent.click(screen.getByRole('radio', {name: 'Custom'}));
+    await wait();
     fireEvent.click(screen.getDialogSaveButton());
 
     expect(handleSave).toHaveBeenLastCalledWith(

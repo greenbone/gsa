@@ -63,7 +63,10 @@ test('measures Active Directory with 10,000 computers at one level', async ({
   await expect(branch).toBeVisible();
   expect(branchRequests).toBe(0);
 
-  const directory = page.getByRole('region', {name: 'Directory objects'});
+  const directory = page.getByRole('region', {
+    exact: true,
+    name: 'Directory objects',
+  });
   const computer = (index: number) =>
     page.getByRole('checkbox', {
       name: `${largeLevelComputerName(index)}.domain.local`,
@@ -83,6 +86,26 @@ test('measures Active Directory with 10,000 computers at one level', async ({
   expect(branchRequests).toBe(1);
   const mounted = await rows.count();
   expect(mounted).toBeLessThan(100);
+
+  const unmatchedFilter = page.getByRole('checkbox', {
+    name: 'Show only computers without an AD scan target',
+  });
+  const requestsBeforeFilter = branchRequests;
+  const filterStarted = performance.now();
+  await unmatchedFilter.check();
+  const available = page
+    .getByRole('group', {name: 'Discovery summary'})
+    .locator('[data-metric="available"]');
+  await expect(available.getByRole('definition')).toHaveText(
+    new RegExp(`^${AD_LARGE_LEVEL_SIZE}`),
+  );
+  await expect(
+    available.getByText('All matches can be selected'),
+  ).toBeVisible();
+  await expect(computer(1)).toBeVisible();
+  const filterMs = Math.round(performance.now() - filterStarted);
+  expect(branchRequests - requestsBeforeFilter).toBe(0);
+  await unmatchedFilter.uncheck();
 
   const edge = await rows.nth(mounted - 2).getAttribute('aria-posinset');
   const edgeIndex = Number(edge);
@@ -278,6 +301,6 @@ test('measures Active Directory with 10,000 computers at one level', async ({
   expect(detailRequests).toBe(5);
 
   process.stdout.write(
-    `AD performance: ${responseBytes} XML bytes, ${expandMs} ms to expand, ${selectMs} ms to select, ${mounted} rows mounted on open.\n`,
+    `AD performance: ${responseBytes} XML bytes, ${expandMs} ms to expand, ${filterMs} ms to filter 10,000 loaded computers with 0 extra directory requests, ${selectMs} ms to select, ${mounted} rows mounted on open.\n`,
   );
 });

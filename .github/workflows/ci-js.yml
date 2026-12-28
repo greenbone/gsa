@@ -14,8 +14,6 @@ concurrency:
 
 jobs:
   testing:
-    env:
-      REPORT_DIR: reports
     name: Run tests
     runs-on: "ubuntu-latest"
     strategy:
@@ -34,9 +32,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run JavaScript tests
-        env:
-          JEST_JUNIT_OUTPUT_DIR: ${{ env.REPORT_DIR }}
-        run: npm run test
+        run: npm run test -- --pool=forks
 
   coverage:
     env:
@@ -57,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run JavaScript tests
-        run: npm run test:coverage -- --reporter=default --reporter=junit --outputFile=${{ env.REPORT_DIR }}/test-report.xml
+        run: npm run test:coverage -- --pool=forks --maxWorkers=2 --reporter=default --reporter=junit --outputFile=${{ env.REPORT_DIR }}/test-report.xml
       - name: Submit test coverage to codecov.io
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

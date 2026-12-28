@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useState} from 'react';
 import type User from 'gmp/models/user';
 import {isDefined} from 'gmp/utils/identity';
 import DialogContent from 'web/components/dialog/DialogContent';
@@ -14,37 +13,26 @@ import Select from 'web/components/form/Select';
 import useTranslation from 'web/hooks/useTranslation';
 import {renderSelectItems} from 'web/utils/Render';
 
-interface UsersConfirmDeleteDialogState {
-  deleteUsers: User[];
-  inheritorId: string;
-}
-
 interface UsersConfirmDeleteDialogProps {
   deleteUsers?: User[];
   inheritorId?: string;
   inheritorUsers?: User[];
   error?: string;
   onErrorClose?: () => void;
+  onInheritorChange?: (inheritorId: string) => void;
 }
+
+export const NO_INHERITOR = '--';
 
 const UsersConfirmDeleteDialog = ({
   deleteUsers = [],
-  inheritorId = '--',
+  inheritorId = NO_INHERITOR,
   inheritorUsers,
   error,
   onErrorClose,
+  onInheritorChange,
 }: UsersConfirmDeleteDialogProps) => {
   const [_] = useTranslation();
-  const [state, setState] = useState<UsersConfirmDeleteDialogState>({
-    deleteUsers,
-    inheritorId,
-  });
-
-  const handleValueChange = (value: string, name?: string) => {
-    if (name === 'inheritorId') {
-      setState(prevState => ({...prevState, inheritorId: value}));
-    }
-  };
 
   const handleErrorClose = () => {
     if (isDefined(onErrorClose)) {
@@ -68,7 +56,7 @@ const UsersConfirmDeleteDialog = ({
   const inheritingUserItems = [
     {
       label: '--',
-      value: '--',
+      value: NO_INHERITOR,
     },
     {
       label: _('Current User'),
@@ -98,8 +86,8 @@ const UsersConfirmDeleteDialog = ({
             <Select
               items={inheritingUserItems}
               name="inheritorId"
-              value={state.inheritorId}
-              onChange={handleValueChange}
+              value={inheritorId}
+              onChange={onInheritorChange}
             />
           </FormGroup>
         </>

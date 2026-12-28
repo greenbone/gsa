@@ -19,6 +19,7 @@ interface EditableSettingRowProps {
   label: string;
   infoMessage?: string;
   isEditMode: boolean;
+  isSaving?: boolean;
   disableEditIcon?: boolean;
   editComponent: ReactNode;
   viewComponent: ReactNode;
@@ -49,6 +50,7 @@ const EditableSettingRow = ({
   label,
   infoMessage,
   isEditMode,
+  isSaving = false,
   disableEditIcon = false,
   editComponent,
   viewComponent,
@@ -59,6 +61,7 @@ const EditableSettingRow = ({
   onEdit,
 }: EditableSettingRowProps) => {
   const [_] = useTranslation();
+  const pendingActionProps = isSaving ? {disabled: true} : {};
 
   return (
     <StyledTableRow title={title}>
@@ -79,9 +82,23 @@ const EditableSettingRow = ({
         <Layout>
           {isEditMode ? (
             <StyledIconsRow>
-              <SaveIcon title={_('Save')} onClick={onSave} />
-              {onClear && <ResetIcon title={_('Clear')} onClick={onClear} />}
-              <XIcon title={_('Cancel')} onClick={onCancel} />
+              <SaveIcon
+                {...pendingActionProps}
+                title={_('Save')}
+                onClick={onSave}
+              />
+              {onClear && (
+                <ResetIcon
+                  {...pendingActionProps}
+                  title={_('Clear')}
+                  onClick={onClear}
+                />
+              )}
+              <XIcon
+                {...pendingActionProps}
+                title={_('Cancel')}
+                onClick={onCancel}
+              />
             </StyledIconsRow>
           ) : (
             !disableEditIcon && <EditIcon title={label} onClick={onEdit} />

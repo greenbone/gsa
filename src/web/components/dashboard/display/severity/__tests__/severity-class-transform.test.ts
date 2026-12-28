@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, expect, test} from '@gsa/testing';
 import transformSeverityData from 'web/components/dashboard/display/severity/severity-class-transform';
 import {CRITICAL, HIGH, LOW, LOG, MEDIUM} from 'web/utils/severity';

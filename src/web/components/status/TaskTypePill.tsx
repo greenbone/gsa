@@ -18,10 +18,10 @@ const Pill = styled.span`
   height: 24px;
   align-items: center;
   padding: 0 7px;
-  border: 1px solid ${Theme.lightGray};
+  border: 1px solid ${Theme.border};
   border-radius: 5px;
-  color: ${Theme.darkGray};
-  background: ${Theme.white};
+  color: ${Theme.textSubtle};
+  background: ${Theme.surface};
   font-size: 11px;
   font-weight: normal;
   line-height: 1;

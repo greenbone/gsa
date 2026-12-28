@@ -8,14 +8,20 @@ import {
   test,
   expect,
   testing,
-  beforeAll,
-  afterAll,
+  beforeEach,
+  afterEach,
 } from '@gsa/testing';
 import {rendererWith} from 'web/testing';
 import Date from 'gmp/models/date';
 import {createSession} from 'gmp/testing';
 import DateTime from 'web/components/date/DateTime';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+import {
+  DATE_FORMAT_STORAGE_KEY,
+  TIME_FORMAT_STORAGE_KEY,
+  initializeDateTimeFormats,
+  setDateTimeFormatPreference,
+} from 'web/utils/user-setting-time-date-formatters';
 
 const createGmp = ({getSetting = testing.fn().mockResolvedValue({})} = {}) => ({
   user: {
@@ -25,15 +31,13 @@ const createGmp = ({getSetting = testing.fn().mockResolvedValue({})} = {}) => ({
 });
 
 describe('DateTime render tests', () => {
-  let originalSetItem;
-
-  beforeAll(() => {
-    originalSetItem = localStorage.setItem;
-    localStorage.setItem = testing.fn();
+  beforeEach(() => {
+    initializeDateTimeFormats('date-time-test');
   });
 
-  afterAll(() => {
-    localStorage.setItem = originalSetItem;
+  afterEach(() => {
+    initializeDateTimeFormats(undefined);
+    localStorage.clear();
   });
 
   const removeStyleTags = html => {
@@ -94,9 +98,6 @@ describe('DateTime render tests', () => {
 
     expect(date.isValid()).toEqual(true);
 
-    localStorage.setItem('userInterfaceTimeFormat', '12');
-    localStorage.setItem('userInterfaceDateFormat', 'wdmy');
-
     const {baseElement} = render(
       <DateTime date={date} formatter={formatter} />,
     );
@@ -111,8 +112,8 @@ describe('DateTime render tests', () => {
     const date = Date('2019-01-01T12:00:00Z');
     expect(date.isValid()).toEqual(true);
 
-    localStorage.setItem('userInterfaceTimeFormat', '12');
-    localStorage.setItem('userInterfaceDateFormat', 'wdmy');
+    setDateTimeFormatPreference(TIME_FORMAT_STORAGE_KEY, '12');
+    setDateTimeFormatPreference(DATE_FORMAT_STORAGE_KEY, 'wdmy');
 
     const {container} = render(
       <DateTime showTimezoneAsSeparateLine date={date} />,
@@ -159,13 +160,13 @@ describe('DateTime render tests', () => {
   ])('%s', (_, settings, expectedText) => {
     const {render} = rendererWith({gmp: createGmp(), store: true});
 
-    localStorage.setItem(
-      'userInterfaceTimeFormat',
-      String(settings.userinterfacetimeformat.value),
+    setDateTimeFormatPreference(
+      TIME_FORMAT_STORAGE_KEY,
+      String(settings.userinterfacetimeformat.value ?? 'system_default'),
     );
-    localStorage.setItem(
-      'userInterfaceDateFormat',
-      String(settings.userinterfacedateformat.value),
+    setDateTimeFormatPreference(
+      DATE_FORMAT_STORAGE_KEY,
+      String(settings.userinterfacedateformat.value ?? 'system_default'),
     );
 
     const date = Date('2019-01-01T12:00:00Z');

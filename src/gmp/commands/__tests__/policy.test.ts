@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing, onTestFinished} from '@gsa/testing';
 import PolicyCommand from 'gmp/commands/policy';
 import {
   createActionResultResponse,
@@ -12,6 +12,7 @@ import {
   createHttpMany,
   createResponse,
 } from 'gmp/commands/testing';
+import logger from 'gmp/log';
 import {
   SCANCONFIG_TREND_DYNAMIC,
   SCANCONFIG_TREND_STATIC,
@@ -139,7 +140,15 @@ describe('PolicyCommand tests', () => {
     expect(data.id).toEqual('foo');
   });
 
-  test('should save a policy nvt', async () => {
+  test('should save a policy nvt and log only its identifiers', async () => {
+    const debug = testing.spyOn(
+      logger.getLogger('gmp.commands.policy'),
+      'debug',
+    );
+    onTestFinished(() => {
+      debug.mockRestore();
+    });
+
     const response = createActionResultResponse();
     const fakeHttp = createHttp(response);
     const preferenceValues = {
@@ -161,6 +170,11 @@ describe('PolicyCommand tests', () => {
       oid: '1.2.3',
       timeout: 123,
       preferenceValues,
+    });
+
+    expect(debug).toHaveBeenCalledWith('Saving policy nvt', {
+      id: 'c1',
+      oid: '1.2.3',
     });
     expect(fakeHttp.request).toHaveBeenCalledWith('post', {
       data: {

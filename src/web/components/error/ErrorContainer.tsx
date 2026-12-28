@@ -10,8 +10,8 @@ import Theme from 'web/utils/theme';
 const ErrorContainer = styled(Layout)`
   padding: 15px;
   margin: 15px 15px 15px 15px;
-  border: 1px solid ${Theme.mediumLightRed};
-  background-color: ${Theme.lightRed};
+  border: 1px solid ${Theme.errorBorder};
+  background-color: ${Theme.errorSurface};
 `;
 
 export default ErrorContainer;

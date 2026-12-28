@@ -110,13 +110,13 @@ export const HostsModifiedHighDisplay = createDisplay({
             xAxisLabel={_('Time')}
             y2AxisLabel={_('Total Hosts (High)')}
             y2Line={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               dashArray: '3, 2',
               label: _('Total Hosts (High)'),
             }}
             yAxisLabel={_('# of Modified Hosts (High)')}
             yLine={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               label: _('Modified Hosts (High)'),
             }}
             onRangeSelected={handleRangeSelect}

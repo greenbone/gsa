@@ -95,7 +95,7 @@ export const ActivityDot = styled.span<{
 
 export const ActivityTitle = styled.span`
   display: block;
-  color: ${Theme.black};
+  color: ${Theme.text};
   font-size: 14px;
   font-weight: 600;
   min-width: 0;
@@ -104,23 +104,23 @@ export const ActivityTitle = styled.span`
 `;
 
 export const ActivityErrorText = styled.div`
-  color: ${Theme.darkRed};
+  color: ${Theme.errorText};
   font-size: 14px;
 `;
 
 export const ActivityStatusDetail = styled.span`
-  color: ${Theme.darkGray};
+  color: ${Theme.textSubtle};
   font-size: 12px;
   overflow-wrap: anywhere;
 `;
 
 export const ActivityMetadataSeparator = styled.span`
-  color: ${Theme.darkGray};
+  color: ${Theme.textSubtle};
   flex: 0 0 auto;
 `;
 
 export const ActivityTimestamp = styled.div`
-  color: ${Theme.darkGray};
+  color: ${Theme.textSubtle};
   font-size: 12px;
   line-height: 1.3;
   margin-left: auto;
@@ -133,8 +133,8 @@ export const ActivityTimestamp = styled.div`
 `;
 
 export const ActivityJob = styled.div`
-  background: ${Theme.white};
-  border: 1px solid ${Theme.lightGray};
+  background: ${Theme.surface};
+  border: 1px solid ${Theme.border};
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -144,6 +144,6 @@ export const ActivityJob = styled.div`
 `;
 
 export const ActivityDivider = styled.div`
-  border-top: 1px solid ${Theme.lightGray};
+  border-top: 1px solid ${Theme.border};
   width: 100%;
 `;

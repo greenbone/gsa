@@ -23,6 +23,7 @@ import Link from 'web/components/link/Link';
 import CloneIcon from 'web/entity/icon/CloneIcon';
 import EditIcon from 'web/entity/icon/EditIcon';
 import TrashIcon from 'web/entity/icon/TrashIcon';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import NewIconMenu from 'web/pages/tasks/icons/NewIconMenu';
 import TaskIconWithSync from 'web/pages/tasks/icons/TaskIconWithSync';
@@ -66,6 +67,7 @@ export const TaskDetailsPageToolBarIcons = ({
   onTaskResumeClick,
 }: TaskDetailsPageToolBarIconsProps) => {
   const [_] = useTranslation();
+  useDateTimeFormatPreferences();
   const {
     current_report: currentReport,
     last_report: lastReport,

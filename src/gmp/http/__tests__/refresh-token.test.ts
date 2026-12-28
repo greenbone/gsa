@@ -42,9 +42,12 @@ const respond = (index: number, status: number, response = '') => {
   xhr.onload?.call(xhr, {} as ProgressEvent<XMLHttpRequestEventTarget>);
 };
 const waitForRequests = (count: number) =>
-  testing.waitFor(() => {
-    expect(requests).toHaveLength(count);
-  });
+  testing.waitFor(
+    () => {
+      expect(requests).toHaveLength(count);
+    },
+    {interval: 1},
+  );
 const newSession = () =>
   createSession({
     jwt: 'old-jwt',
@@ -67,7 +70,11 @@ beforeEach(() => {
     requests.push(xhr);
     return xhr;
   });
-  testing.stubGlobal('navigator', {});
+  testing.stubGlobal('navigator', {
+    locks: {
+      request: (_name: string, callback: () => Promise<void>) => callback(),
+    },
+  });
 });
 afterEach(() => {
   // @ts-expect-error private test seam
@@ -76,6 +83,31 @@ afterEach(() => {
 });
 
 describe('Refresh token requests', () => {
+  test.each(['missing', 'denied'])(
+    'refreshes once per tab when IndexedDB is %s',
+    async availability => {
+      testing.stubGlobal('navigator', {});
+      const open = testing.fn(() => {
+        throw new DOMException('IndexedDB access denied', 'SecurityError');
+      });
+      testing.stubGlobal(
+        'indexedDB',
+        availability === 'denied' ? {open} : undefined,
+      );
+      const session = newSession();
+      const http = new Http(options, session);
+
+      const first = http.refreshSession();
+      const second = http.refreshSession();
+      await waitForRequests(1);
+      respond(0, 200, renewalEnvelope);
+
+      await Promise.all([first, second]);
+      expect(requests).toHaveLength(1);
+      expect(session.jwt).toBe('renewed-jwt');
+    },
+  );
+
   test('does not retry a background request after its idle deadline passes during refresh', async () => {
     const session = newSession();
     const http = new Http(options, session);

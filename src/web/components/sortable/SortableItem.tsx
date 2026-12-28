@@ -70,7 +70,7 @@ const StyledItem = styled.div<StyledItemProps>`
   margin-bottom: ${GRID_ITEM_MARGIN.bottom}px;
   margin-left: ${GRID_ITEM_MARGIN.left}px;
   margin-right: ${GRID_ITEM_MARGIN.right}px;
-  background: ${props => (props.$isDragging ? Theme.white : 'inherit')};
+  background: ${props => (props.$isDragging ? Theme.surface : 'inherit')};
   z-index: ${props => (props.$isDragging ? 1000 : 'auto')};
   box-shadow: ${props =>
     props.$isDragging ? `0 4px 12px ${Theme.black}` : 'none'};

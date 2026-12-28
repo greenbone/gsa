@@ -60,11 +60,22 @@ describe('Header tests', () => {
     const username = screen.getByText('testUser');
     expect(username).toBeVisible();
 
-    const themeSwitch = screen.queryByRole('button', {
+    const themeSwitch = screen.getByRole('button', {
       name: 'Switch color theme',
     });
 
-    expect(themeSwitch).not.toBeInTheDocument();
+    expect(themeSwitch).toBeVisible();
+
+    fireEvent.click(themeSwitch);
+    expect(document.documentElement).toHaveAttribute(
+      'data-mantine-color-scheme',
+      'dark',
+    );
+    fireEvent.click(themeSwitch);
+    expect(document.documentElement).toHaveAttribute(
+      'data-mantine-color-scheme',
+      'light',
+    );
 
     await waitFor(() => {
       const logo = screen.getByTestId('Enterprise150');

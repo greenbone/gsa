@@ -483,17 +483,17 @@ describe('ReportDetailsContent tests', () => {
       const tabs = within(tablist).getAllByRole('tab');
       expect(tabs).toHaveLength(11);
 
-      within(tablist).getByRole('tab', {name: /^information/i});
-      within(tablist).getByRole('tab', {name: /^results/i});
-      within(tablist).getByRole('tab', {name: /^hosts/i});
-      within(tablist).getByRole('tab', {name: /^ports/i});
-      within(tablist).getByRole('tab', {name: /^applications/i});
-      within(tablist).getByRole('tab', {name: /^operating systems/i});
-      within(tablist).getByRole('tab', {name: /^cves/i});
-      within(tablist).getByRole('tab', {name: /^closed cves/i});
-      within(tablist).getByRole('tab', {name: /^tls certificates/i});
-      within(tablist).getByRole('tab', {name: /^error messages/i});
-      within(tablist).getByRole('tab', {name: /^user tags/i});
+      screen.getTab(/^information/i);
+      screen.getTab(/^results/i);
+      screen.getTab(/^hosts/i);
+      screen.getTab(/^ports/i);
+      screen.getTab(/^applications/i);
+      screen.getTab(/^operating systems/i);
+      screen.getTab(/^cves/i);
+      screen.getTab(/^closed cves/i);
+      screen.getTab(/^tls certificates/i);
+      screen.getTab(/^error messages/i);
+      screen.getTab(/^user tags/i);
     });
 
     test('should display counts in tab titles', () => {
@@ -502,39 +502,18 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer();
       render(<ReportDetailsContent {...props} />);
 
-      const tablist = screen.getByRole('tablist');
       // Results count comes from props (synchronous)
-      expect(
-        within(tablist).getByRole('tab', {name: /^results/i}),
-      ).toHaveTextContent('2 of 3');
+      expect(screen.getTab(/^results/i)).toHaveTextContent('2 of 3');
       // Hook-based counts show loading indicator initially
-      expect(
-        within(tablist).getByRole('tab', {name: /^hosts/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^ports/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^applications/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^operating systems/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^cves/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^closed cves/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^tls certificates/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^error messages/i}),
-      ).toHaveTextContent('...');
-      expect(
-        within(tablist).getByRole('tab', {name: /^user tags/i}),
-      ).toHaveTextContent('0');
+      expect(screen.getTab(/^hosts/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^ports/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^applications/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^operating systems/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^cves/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^closed cves/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^tls certificates/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^error messages/i)).toHaveTextContent('...');
+      expect(screen.getTab(/^user tags/i)).toHaveTextContent('0');
     });
   });
 
@@ -582,7 +561,7 @@ describe('ReportDetailsContent tests', () => {
       render(<ReportDetailsContent {...props} />);
 
       // Click Hosts tab
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       screen.getByText(
         /The Hosts cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -598,7 +577,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       screen.getByText(
         /Results with the severity "Low" are currently included/,
@@ -621,7 +600,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       expect(screen.queryByText('IP-Address')).not.toBeInTheDocument();
       expect(screen.queryByText('Hostname')).not.toBeInTheDocument();
@@ -633,7 +612,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Applications/}));
+      fireEvent.click(screen.getTab(/^Applications/));
 
       screen.getByText(
         /The Applications cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -646,7 +625,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Operating Systems/}));
+      fireEvent.click(screen.getTab(/^Operating Systems/));
 
       screen.getByText(
         /The Operating Systems cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -659,7 +638,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^CVEs/}));
+      fireEvent.click(screen.getTab(/^CVEs/));
 
       screen.getByText(
         /The CVEs cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -672,7 +651,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Closed CVEs/}));
+      fireEvent.click(screen.getTab(/^Closed CVEs/));
 
       screen.getByText(
         /The Closed CVEs cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -685,7 +664,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 1});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^TLS Certificates/}));
+      fireEvent.click(screen.getTab(/^TLS Certificates/));
 
       screen.getByText(
         /The TLS Certificates cannot be displayed in order to maintain the performance within the browser's capabilities/,
@@ -699,7 +678,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer({reportResultsThreshold: 10000});
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       expect(
         screen.queryByText(
@@ -781,7 +760,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer();
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Results/}));
+      fireEvent.click(screen.getTab(/^Results/));
 
       // Summary rows should not be visible after switching
       expect(
@@ -795,7 +774,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer();
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Hosts/}));
+      fireEvent.click(screen.getTab(/^Hosts/));
 
       // After clicking, Summary rows should not be visible
       expect(
@@ -809,7 +788,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer();
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^Error Messages/}));
+      fireEvent.click(screen.getTab(/^Error Messages/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),
@@ -822,7 +801,7 @@ describe('ReportDetailsContent tests', () => {
       const {render} = setupRenderer();
       render(<ReportDetailsContent {...props} />);
 
-      fireEvent.click(screen.getByRole('tab', {name: /^User Tags/}));
+      fireEvent.click(screen.getTab(/^User Tags/));
 
       expect(
         screen.queryByRole('row', {name: /^Task Name/}),

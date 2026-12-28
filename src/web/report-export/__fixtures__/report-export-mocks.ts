@@ -39,7 +39,10 @@ export const inventoryResponse = (exports_: unknown[]) => ({
   },
 });
 
-export const createGmp = (exports_: Record<string, unknown>[] = []) => {
+export const createGmp = (
+  exports_: Record<string, unknown>[] = [],
+  settings: {reloadIntervalActive?: number} = {},
+) => {
   let createCount = 0;
   const inventory = {exports: exports_};
   return {
@@ -47,7 +50,7 @@ export const createGmp = (exports_: Record<string, unknown>[] = []) => {
     session: createSession({token: 'test-token', username: 'test-user'}),
     settings: {
       reloadInterval: 15000,
-      reloadIntervalActive: 3000,
+      reloadIntervalActive: settings.reloadIntervalActive ?? 3000,
       reloadIntervalInactive: 60000,
     },
     reportexport: {

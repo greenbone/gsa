@@ -26,13 +26,13 @@ export const OverridesCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total Overrides')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total Overrides'),
         }}
         yAxisLabel={_('# of created Overrides')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created Overrides'),
         }}
       />

@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   DATE_TIME_CATEGORY,
   DATE_TIME_FORMAT_OPTIONS,
   SYSTEM_DEFAULT,
 } from 'gmp/locale/date';
-import {NO_VALUE, parseYesNo, YES_VALUE, type YesNo} from 'gmp/parser';
+import {NO_VALUE, parseYesNo, YES_VALUE} from 'gmp/parser';
 import {isEmpty} from 'gmp/utils/string';
 import Checkbox from 'web/components/form/Checkbox';
 import FormGroup from 'web/components/form/FormGroup';
@@ -36,6 +36,11 @@ import UserSettingsPasswordNotification from 'web/pages/user-settings/UserSettin
 import useSettingSave from 'web/pages/user-settings/useSettingSave';
 import {getUserSettingsDefaults} from 'web/store/usersettings/defaults/selectors';
 import Languages from 'web/utils/languages';
+import {
+  DATE_FORMAT_STORAGE_KEY,
+  setDateTimeFormatPreference,
+  TIME_FORMAT_STORAGE_KEY,
+} from 'web/utils/user-setting-time-date-formatters';
 
 interface GeneralSettingsProps {
   disableEditIcon?: boolean;
@@ -138,7 +143,8 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
   );
 
   const [timezoneEditMode, setTimezoneEditMode] = useState(false);
-  const [dateTimeFormatEditMode, setDateTimeFormatEditMode] = useState(false);
+  const savingDateTimeFormat = useRef(false);
+  const [isSavingDateTimeFormat, setIsSavingDateTimeFormat] = useState(false);
   const [languageEditMode, setLanguageEditMode] = useState(false);
   const [rowsPerPageEditMode, setRowsPerPageEditMode] = useState(false);
   const [detailsExportFileNameEditMode, setDetailsExportFileNameEditMode] =
@@ -156,21 +162,13 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
   const [passwordEditMode, setPasswordEditMode] = useState(false);
 
   const [timezoneState, setTimezoneState] = useState(userTimezone as string);
-  const [timeFormatState, setTimeFormatState] = useState(
-    userInterfaceTimeFormat.value,
-  );
-  const [dateFormatState, setDateFormatState] = useState(
-    userInterfaceDateFormat.value,
-  );
-  const [
-    isUserInterfaceTimeDateDefaultState,
-    setIsUserInterfaceTimeDateDefaultState,
-  ] = useState(
-    userInterfaceTimeFormat.value === SYSTEM_DEFAULT &&
-      userInterfaceDateFormat.value === SYSTEM_DEFAULT
-      ? YES_VALUE
-      : NO_VALUE,
-  );
+  const [dateTimeDraft, setDateTimeDraft] = useState<{
+    timeFormat: string;
+    dateFormat: string;
+    useSystemDefault: boolean;
+  }>();
+  const timeFormat = String(userInterfaceTimeFormat.value ?? SYSTEM_DEFAULT);
+  const dateFormat = String(userInterfaceDateFormat.value ?? SYSTEM_DEFAULT);
   const [languageState, setLanguageState] = useState(
     userInterfaceLanguage.value,
   );
@@ -197,14 +195,6 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
 
   useEffect(() => {
     setTimezoneState(userTimezone as string);
-    setTimeFormatState(userInterfaceTimeFormat.value);
-    setDateFormatState(userInterfaceDateFormat.value);
-    setIsUserInterfaceTimeDateDefaultState(
-      userInterfaceTimeFormat.value === SYSTEM_DEFAULT &&
-        userInterfaceDateFormat.value === SYSTEM_DEFAULT
-        ? YES_VALUE
-        : NO_VALUE,
-    );
     setLanguageState(userInterfaceLanguage.value);
     setRowsPerPageState(rowsPerPage.value);
     setDetailsExportFileNameState(detailsExportFileName.value);
@@ -214,8 +204,6 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
     setAutoCacheRebuildState(autoCacheRebuild.value);
   }, [
     userTimezone,
-    userInterfaceTimeFormat.value,
-    userInterfaceDateFormat.value,
     userInterfaceLanguage.value,
     rowsPerPage.value,
     detailsExportFileName.value,
@@ -256,95 +244,95 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
     setTimezoneState('');
   };
 
-  const toggleDateTimeFormatEditMode = (): void => {
-    setDateTimeFormatEditMode(!dateTimeFormatEditMode);
+  const editDateTimeFormat = (): void => {
+    setDateTimeDraft({
+      timeFormat,
+      dateFormat,
+      useSystemDefault:
+        timeFormat === SYSTEM_DEFAULT && dateFormat === SYSTEM_DEFAULT,
+    });
   };
 
   const saveDateTimeFormat = async (): Promise<void> => {
-    try {
-      if (!userInterfaceTimeFormat?.id || !userInterfaceDateFormat?.id) {
-        setErrorMessage(
-          'dateTimeFormat',
-          _('Cannot save date/time format: missing setting IDs.'),
-        );
-        return;
-      }
-
-      if (isUserInterfaceTimeDateDefaultState === YES_VALUE) {
-        await saveSetting(
-          userInterfaceTimeFormat.id,
-          'userInterfaceTimeFormat',
-          SYSTEM_DEFAULT,
-          () => {},
-        );
-        await saveSetting(
-          userInterfaceDateFormat.id,
-          'userInterfaceDateFormat',
-          SYSTEM_DEFAULT,
-          () => {},
-        );
-      } else {
-        await saveSetting(
-          userInterfaceTimeFormat.id,
-          'userInterfaceTimeFormat',
-          timeFormatState as string,
-          () => {},
-        );
-        await saveSetting(
-          userInterfaceDateFormat.id,
-          'userInterfaceDateFormat',
-          dateFormatState as string,
-          () => {},
-        );
-      }
-
-      setDateTimeFormatEditMode(false);
-    } catch (error) {
+    if (savingDateTimeFormat.current || !dateTimeDraft) return;
+    if (!userInterfaceTimeFormat?.id || !userInterfaceDateFormat?.id) {
       setErrorMessage(
         'dateTimeFormat',
-        // @ts-expect-error
-        error.message ??
-          _('An error occurred while saving the setting, please try again.'),
+        _('Cannot save date/time format: missing setting IDs.'),
       );
-      console.error(error);
+      return;
+    }
+
+    const {useSystemDefault} = dateTimeDraft;
+    const timeFormat = useSystemDefault
+      ? SYSTEM_DEFAULT
+      : dateTimeDraft.timeFormat;
+    const dateFormat = useSystemDefault
+      ? SYSTEM_DEFAULT
+      : dateTimeDraft.dateFormat;
+    const session = gmp.session;
+    const {token, jwt, username} = session;
+    const isCurrentSession = () =>
+      session.isLoggedIn() &&
+      session.token === token &&
+      session.jwt === jwt &&
+      session.username === username;
+    savingDateTimeFormat.current = true;
+    setIsSavingDateTimeFormat(true);
+    clearErrorMessage('dateTimeFormat');
+    try {
+      const timeSaved = await saveSetting(
+        userInterfaceTimeFormat.id,
+        TIME_FORMAT_STORAGE_KEY,
+        timeFormat,
+        () => {},
+        undefined,
+        isCurrentSession,
+      );
+      if (!isCurrentSession()) return;
+      if (timeSaved) {
+        setDateTimeFormatPreference(TIME_FORMAT_STORAGE_KEY, timeFormat);
+      }
+      const dateSaved = await saveSetting(
+        userInterfaceDateFormat.id,
+        DATE_FORMAT_STORAGE_KEY,
+        dateFormat,
+        () => {},
+        undefined,
+        isCurrentSession,
+      );
+      if (!isCurrentSession()) return;
+      if (dateSaved) {
+        setDateTimeFormatPreference(DATE_FORMAT_STORAGE_KEY, dateFormat);
+      }
+
+      if (timeSaved && dateSaved) {
+        setDateTimeDraft(undefined);
+      } else {
+        setErrorMessage(
+          'dateTimeFormat',
+          _('An error occurred while saving the setting, please try again.'),
+        );
+      }
+    } finally {
+      savingDateTimeFormat.current = false;
+      setIsSavingDateTimeFormat(false);
     }
   };
 
   const cancelDateTimeFormatEdit = (): void => {
-    setTimeFormatState(userInterfaceTimeFormat.value);
-    setDateFormatState(userInterfaceDateFormat.value);
-    setIsUserInterfaceTimeDateDefaultState(
-      userInterfaceTimeFormat.value === SYSTEM_DEFAULT &&
-        userInterfaceDateFormat.value === SYSTEM_DEFAULT
-        ? YES_VALUE
-        : NO_VALUE,
-    );
-    setDateTimeFormatEditMode(false);
+    if (savingDateTimeFormat.current) return;
+    setDateTimeDraft(undefined);
     clearErrorMessage('dateTimeFormat');
   };
 
-  const handleTimeFormatChange = (value: string): void => {
-    setTimeFormatState(value);
-  };
-
-  const handleDateFormatChange = (value: string): void => {
-    setDateFormatState(value);
-  };
-
-  const handleSysDefaultChange = (value: string): void => {
-    const isSystemDefault = parseYesNo(value);
-    setIsUserInterfaceTimeDateDefaultState(value as unknown as YesNo);
-
-    if (isSystemDefault === YES_VALUE) {
-      setTimeFormatState(SYSTEM_DEFAULT);
-      setDateFormatState(SYSTEM_DEFAULT);
-    }
-  };
-
   const clearDateTimeFormat = (): void => {
-    setIsUserInterfaceTimeDateDefaultState(YES_VALUE);
-    setTimeFormatState(SYSTEM_DEFAULT);
-    setDateFormatState(SYSTEM_DEFAULT);
+    if (savingDateTimeFormat.current) return;
+    setDateTimeDraft({
+      timeFormat: SYSTEM_DEFAULT,
+      dateFormat: SYSTEM_DEFAULT,
+      useSystemDefault: true,
+    });
   };
 
   const toggleLanguageEditMode = (): void => {
@@ -693,54 +681,67 @@ const GeneralSettings = ({disableEditIcon = false}: GeneralSettingsProps) => {
           editComponent={
             <div>
               <Checkbox<string>
-                checked={
-                  parseYesNo(isUserInterfaceTimeDateDefaultState) === YES_VALUE
-                }
+                checked={dateTimeDraft?.useSystemDefault ?? false}
                 checkedValue={String(YES_VALUE)}
+                disabled={isSavingDateTimeFormat}
                 name="isUserInterfaceTimeDateDefault"
                 title={_('Use System Default for Time and Date Format')}
                 unCheckedValue={String(NO_VALUE)}
-                onChange={handleSysDefaultChange}
+                onChange={value => {
+                  const useSystemDefault = parseYesNo(value) === YES_VALUE;
+                  setDateTimeDraft(
+                    draft => draft && {...draft, useSystemDefault},
+                  );
+                }}
               />
               <Select
                 disabled={
-                  parseYesNo(isUserInterfaceTimeDateDefaultState) === YES_VALUE
+                  isSavingDateTimeFormat || dateTimeDraft?.useSystemDefault
                 }
                 items={getSelectItems(DATE_TIME_CATEGORY.TIME, _)}
                 label={_('Time Format')}
                 name="userInterfaceTimeFormat"
-                value={timeFormatState}
-                onChange={handleTimeFormatChange}
+                value={dateTimeDraft?.timeFormat}
+                onChange={value =>
+                  setDateTimeDraft(
+                    draft => draft && {...draft, timeFormat: value},
+                  )
+                }
               />
               <Select
                 disabled={
-                  parseYesNo(isUserInterfaceTimeDateDefaultState) === YES_VALUE
+                  isSavingDateTimeFormat || dateTimeDraft?.useSystemDefault
                 }
                 items={getSelectItems(DATE_TIME_CATEGORY.LONG_DATE, _)}
                 label={_('Date Format')}
                 name="userInterfaceDateFormat"
-                value={dateFormatState}
-                onChange={handleDateFormatChange}
+                value={dateTimeDraft?.dateFormat}
+                onChange={value =>
+                  setDateTimeDraft(
+                    draft => draft && {...draft, dateFormat: value},
+                  )
+                }
               />
             </div>
           }
           errorMessage={getErrorMessage('dateTimeFormat')}
-          isEditMode={dateTimeFormatEditMode}
+          isEditMode={dateTimeDraft !== undefined}
+          isSaving={isSavingDateTimeFormat}
           label={_('Date & Time Format')}
           title={_('Configure date and time display formats')}
           viewComponent={
             <div>
               <div>
-                {_('Time Format')}: {getTimeFormatLabel(timeFormatState)}
+                {_('Time Format')}: {getTimeFormatLabel(timeFormat)}
               </div>
               <div>
-                {_('Date Format')}: {getDateFormatLabel(dateFormatState)}
+                {_('Date Format')}: {getDateFormatLabel(dateFormat)}
               </div>
             </div>
           }
           onCancel={cancelDateTimeFormatEdit}
           onClear={clearDateTimeFormat}
-          onEdit={toggleDateTimeFormatEditMode}
+          onEdit={editDateTimeFormat}
           onSave={saveDateTimeFormat}
         />
 

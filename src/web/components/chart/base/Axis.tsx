@@ -130,7 +130,7 @@ const Axis = ({
     // Apply tick label styling
     sel
       .selectAll('.tick text')
-      .attr('fill', Theme.mediumGray)
+      .attr('fill', Theme.textMuted)
       .attr('font-family', Theme.Font.default)
       .attr('font-size', FONT_SIZE);
 
@@ -197,7 +197,7 @@ const Axis = ({
       {label && (
         <text
           className="axis-label"
-          fill={Theme.darkGray}
+          fill={Theme.textSubtle}
           fontSize={FONT_SIZE}
           textAnchor="middle"
           transform={labelTransform}

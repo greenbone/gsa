@@ -9,7 +9,7 @@ import Theme from 'web/utils/theme';
 
 const FootNote = styled(Layout)`
   font-size: 10px;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   text-align: left;
 `;
 

@@ -20,6 +20,24 @@ import {OPENVASD_SCANNER_TYPE, scannerTypeName} from 'gmp/models/scanner';
 import ScannerFilterDialog from 'web/pages/scanners/ScannerFilterDialog';
 
 describe('ScannerFilterDialog tests', () => {
+  test.each([true, false])(
+    'should show the scan cluster filter option only when enabled (%s)',
+    async enabled => {
+      const {render} = rendererWith({
+        gmp: {settings: {}},
+        capabilities: true,
+        features: new Features(enabled ? ['ENABLE_SCAN_CLUSTER'] : []),
+      });
+      render(<ScannerFilterDialog filter={new QueryFilter()} />);
+
+      const select = screen.getSelectElementByLabel('Scanner Type');
+      const items = await getSelectItemElementsForSelect(select);
+      expect(
+        items.some(item => item.textContent === 'Scan Cluster Scanner'),
+      ).toBe(enabled);
+    },
+  );
+
   test('should render the dialog with defaults', async () => {
     const gmp = {
       settings: {enableGreenboneSensor: true},

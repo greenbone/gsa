@@ -226,11 +226,9 @@ describe('AuditDeltaDetailsContent tests', () => {
     );
 
     // Tabs
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^results/i})).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^results/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
 
     // Summary
     const taskName = screen.getByRole('row', {name: /^Task Name/});
@@ -300,7 +298,7 @@ describe('AuditDeltaDetailsContent tests', () => {
       />,
     );
 
-    const resultsTab = screen.getByRole('tab', {name: /Results/});
+    const resultsTab = screen.getTab(/Results/);
     fireEvent.click(resultsTab);
 
     // Summary content should not be visible after switching tabs

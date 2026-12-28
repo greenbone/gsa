@@ -23,7 +23,7 @@ export const DEFAULT_SHAPE_SIZE = 15;
 
 const StyledDiv = styled.div<StyledDivProps>`
   height: ${props => props.height}px;
-  background-color: ${Theme.white};
+  background-color: ${Theme.surface};
   padding: 0 2px;
 `;
 

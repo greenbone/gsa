@@ -11,7 +11,7 @@ interface StyledMarkerProps {
 }
 
 const StyledMarker = styled.div<StyledMarkerProps>`
-  color: ${Theme.darkRed};
+  color: ${Theme.errorText};
   font-weight: bold;
   font-size: 19px;
   padding-bottom: 1px;

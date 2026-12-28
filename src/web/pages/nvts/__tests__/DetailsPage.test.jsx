@@ -309,13 +309,9 @@ describe('Nvt DetailsPage tests', () => {
       'Owner:(Global Object)',
     );
 
-    expect(
-      screen.getByRole('tab', {name: /^information/i}),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', {name: /^user tags/i})).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', {name: /^preferences/i}),
-    ).toBeInTheDocument();
+    expect(screen.getTab(/^information/i)).toBeInTheDocument();
+    expect(screen.getTab(/^user tags/i)).toBeInTheDocument();
+    expect(screen.getTab(/^preferences/i)).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', {name: /^summary/i}),
@@ -533,7 +529,7 @@ describe('Nvt DetailsPage tests', () => {
 
     render(<DetailsPage id="12345" />);
 
-    const preferencesTab = screen.getByRole('tab', {name: /^preferences/i});
+    const preferencesTab = screen.getTab(/^preferences/i);
     fireEvent.click(preferencesTab);
 
     expect(
@@ -560,7 +556,7 @@ describe('Nvt DetailsPage tests', () => {
 
     const {container} = render(<DetailsPage id="12345" />);
 
-    const userTagsTab = screen.getByRole('tab', {name: /^user tags/i});
+    const userTagsTab = screen.getTab(/^user tags/i);
     fireEvent.click(userTagsTab);
     expect(container).toHaveTextContent('No user tags available');
   });

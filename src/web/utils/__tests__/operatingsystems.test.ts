@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, test, expect} from 'vitest';
 import findOperatingSystem from 'web/utils/operatingsystems';
 

@@ -21,6 +21,7 @@ import {
 import DataDisplay, {
   type DataDisplayProps,
 } from 'web/components/dashboard/display/DataDisplay';
+import Theme from 'web/utils/theme';
 
 interface TestData {
   value: string;
@@ -252,14 +253,20 @@ describe('DataDisplay component tests', () => {
     expect(download).toHaveAttribute('href', 'blob:test');
   });
 
-  test('should create an SVG download from the rendered chart', () => {
+  test('should export concrete light chart colors while dark mode is active', async () => {
     const icons = testing.fn(({onDownloadSvgClick}) => (
       <button data-testid="download-svg" onClick={onDownloadSvgClick} />
     ));
     const props = createProps({
       children: ({svgRef}) => (
-        <svg ref={svgRef}>
-          <circle />
+        <svg ref={svgRef} data-testid="live-chart">
+          <circle fill={Theme.chartCritical} stroke={Theme.chartTrend} />
+          <path fill="url(#chart-gradient)" stroke="none" />
+          <defs>
+            <linearGradient id="chart-gradient">
+              <stop stopColor={Theme.accent} />
+            </linearGradient>
+          </defs>
         </svg>
       ),
       icons,
@@ -267,7 +274,18 @@ describe('DataDisplay component tests', () => {
 
     render(<DataDisplay<TestData[], TestProps, TestState> {...props} />);
 
-    screen.getByTestId('download-svg').click();
+    const root = document.documentElement;
+    const previousScheme = root.getAttribute('data-mantine-color-scheme');
+    root.setAttribute('data-mantine-color-scheme', 'dark');
+    try {
+      screen.getByTestId('download-svg').click();
+    } finally {
+      if (previousScheme === null) {
+        root.removeAttribute('data-mantine-color-scheme');
+      } else {
+        root.setAttribute('data-mantine-color-scheme', previousScheme);
+      }
+    }
 
     // oxlint-disable-next-line typescript/unbound-method
     const createObjectURL = window.URL.createObjectURL as ReturnType<
@@ -276,6 +294,24 @@ describe('DataDisplay component tests', () => {
     expect(createObjectURL).toHaveBeenCalled();
     const svgBlob = createObjectURL.mock.calls.at(-1)?.[0] as Blob;
     expect(svgBlob.type).toBe('image/svg+xml');
+    const contents = await svgBlob.text();
+    const exported = new DOMParser().parseFromString(contents, 'image/svg+xml');
+    expect(exported.querySelector('circle')?.getAttribute('fill')).toBe(
+      Theme.severityClassCritical,
+    );
+    expect(exported.querySelector('circle')?.getAttribute('stroke')).toBe(
+      Theme.darkGreenTransparent,
+    );
+    expect(exported.querySelector('path')?.getAttribute('fill')).toBe(
+      'url(#chart-gradient)',
+    );
+    expect(exported.querySelector('stop')?.getAttribute('stop-color')).toBe(
+      Theme.darkGreen,
+    );
+    expect(contents).not.toContain('var(--gsa-');
+    expect(
+      screen.getByTestId('live-chart').querySelector('circle'),
+    ).toHaveAttribute('stroke', Theme.chartTrend);
     const download = document.querySelector('a');
     expect(download).toHaveAttribute('download', 'chart.svg');
     expect(download).toHaveAttribute('href', 'blob:test');

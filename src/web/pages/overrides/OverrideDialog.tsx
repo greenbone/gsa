@@ -337,7 +337,7 @@ const OverrideDialog = ({
               />
               {isDefined(severity) && severity > 0 ? (
                 <Radio
-                  checked={true}
+                  checked={state.severity === severity}
                   convert={parseFloat}
                   name="severity"
                   title={' > ' + severityFormat(severity - 0.1)}

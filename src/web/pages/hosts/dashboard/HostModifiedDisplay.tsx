@@ -108,13 +108,13 @@ export const HostsModifiedDisplay = createDisplay({
             xAxisLabelRotation={-20}
             y2AxisLabel={_('Total Hosts')}
             y2Line={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               dashArray: '3, 2',
               label: _('Total Hosts'),
             }}
             yAxisLabel={_('# of Modified Hosts')}
             yLine={{
-              color: Theme.darkGreenTransparent,
+              color: Theme.chartTrend,
               label: _('Modified Hosts'),
             }}
             onRangeSelected={handleRangeSelect}

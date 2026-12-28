@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   getSelectItemElementsForSelect,
   screen,
@@ -11,17 +11,31 @@ import {
   within,
   rendererWith,
   fireEvent,
-  wait,
+  waitFor,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Note from 'gmp/models/note';
 import {createSession} from 'gmp/testing';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
+import type * as NotesDashboardModule from 'web/pages/notes/dashboard';
 import NotePage from 'web/pages/notes/NoteListPage';
 import {entitiesLoadingActions} from 'web/store/entities/notes';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/notes/dashboard', async importOriginal => {
+  const dashboardModule = await importOriginal<typeof NotesDashboardModule>();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: (props: React.ComponentProps<typeof Dashboard>) =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const createNote = (id: string, text: string) =>
   Note.fromElement({
@@ -125,7 +139,12 @@ const createGmp = ({
 });
 
 describe('NoteListPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full NoteListPage', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
 
     const {render, store} = rendererWith({
@@ -156,7 +175,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
+    await screen.findByTitle('Add new Dashboard Display');
 
     const powerFilter = within(screen.getPowerFilter());
     const select = powerFilter.getByTestId('powerfilter-select');
@@ -241,7 +260,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
+    await screen.findByTitle('Export page contents');
 
     // export page contents
     const exportIcon = screen.getByTitle('Export page contents');
@@ -285,7 +304,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
+    await screen.findByTestId('entities-table-footer');
 
     // change to apply to selection
     const tableFooter = within(screen.queryTableFooter() as HTMLElement);
@@ -341,7 +360,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
+    await screen.findByTestId('entities-table-footer');
 
     // change to all filtered
     const tableFooter = within(screen.queryTableFooter() as HTMLElement);
@@ -382,9 +401,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
-
-    expect(screen.getByTestId('loading')).toBeInTheDocument();
+    expect(await screen.findByTestId('loading')).toBeInTheDocument();
   });
 
   test('should render an error message when loading notes fails', async () => {
@@ -408,9 +425,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
-
-    expect(screen.getByTestId('error-message')).toHaveTextContent(
+    expect(await screen.findByTestId('error-message')).toHaveTextContent(
       'Loading notes failed',
     );
   });
@@ -450,7 +465,7 @@ describe('NoteListPage tests', () => {
 
     render(<NotePage />);
 
-    await wait();
+    await waitFor(() => expect(getNotes).toHaveBeenCalled());
 
     // Ignore initial load calls and validate only pagination-triggered fetches.
     getNotes.mockClear();
@@ -458,7 +473,7 @@ describe('NoteListPage tests', () => {
     const footer = within(screen.getByTestId('entities-table-footer'));
 
     fireEvent.click(footer.getByTitle('Next'));
-    await wait();
+    await waitFor(() => expect(getNotes).toHaveBeenCalled());
 
     const nextFilterString = getNotes.mock.calls[0][0].filter.toFilterString();
     expect(nextFilterString).toContain('first=21');
@@ -466,7 +481,7 @@ describe('NoteListPage tests', () => {
     getNotes.mockClear();
 
     fireEvent.click(footer.getByTitle('Previous'));
-    await wait();
+    await waitFor(() => expect(getNotes).toHaveBeenCalled());
 
     const previousFilterString =
       getNotes.mock.calls[0][0].filter.toFilterString();
@@ -475,7 +490,7 @@ describe('NoteListPage tests', () => {
     getNotes.mockClear();
 
     fireEvent.click(footer.getByTitle('First'));
-    await wait();
+    await waitFor(() => expect(getNotes).toHaveBeenCalled());
 
     const firstFilterString = getNotes.mock.calls[0][0].filter.toFilterString();
     expect(firstFilterString).toContain('first=1');
@@ -483,7 +498,7 @@ describe('NoteListPage tests', () => {
     getNotes.mockClear();
 
     fireEvent.click(footer.getByTitle('Last'));
-    await wait();
+    await waitFor(() => expect(getNotes).toHaveBeenCalled());
 
     const lastFilterString = getNotes.mock.calls[0][0].filter.toFilterString();
     expect(lastFilterString).toContain('first=41');

@@ -61,7 +61,7 @@ const Arc2d = <TData extends Arc2dData = Arc2dData>({
       endAngle,
     });
   return (
-    <ToolTip content={toolTip}>
+    <ToolTip color={String(color)} content={toolTip}>
       {({targetRef, hide, show}) => (
         <Group
           data-testid="arc-2d"

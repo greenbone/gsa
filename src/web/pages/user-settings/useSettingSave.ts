@@ -48,7 +48,8 @@ const useSettingSave = () => {
    * @param settingName - The name of the setting (for error reporting)
    * @param value - The value to save
    * @param setEditMode - Function to set the edit mode state (typically to false after saving)
-   * @returns Promise<void>
+   * @param isCurrent - If supplied, publish only confirmed writes for the active operation.
+   * @returns Whether the save succeeded
    */
   const saveSetting = useCallback(
     async (
@@ -60,26 +61,27 @@ const useSettingSave = () => {
         value: string | number,
         ...args: unknown[]
       ) => Promise<unknown>,
-    ): Promise<void> => {
+      isCurrent?: () => boolean,
+    ): Promise<boolean> => {
       try {
-        if (!settingId) {
-          // No settingId, nothing to save
-          return;
-        }
+        if (!settingId || isCurrent?.() === false) return false;
 
-        const transformedName = transformSettingName(settingName);
-        dispatch(
-          loadingActions.optimisticUpdate(
-            settingId,
-            transformedName,
-            String(value),
-          ),
+        const update = loadingActions.optimisticUpdate(
+          settingId,
+          transformSettingName(settingName),
+          String(value),
         );
+        if (!isCurrent) dispatch(update);
 
         if (customSaveFn) {
           await customSaveFn(value);
         } else {
           await gmp.user.saveSetting(settingId, String(value));
+        }
+
+        if (isCurrent) {
+          if (!isCurrent()) return false;
+          dispatch(update);
         }
 
         setEditMode(false);
@@ -89,7 +91,9 @@ const useSettingSave = () => {
           [settingName]: '',
         }));
         showSuccessNotification('', _('Your changes have been saved.'));
+        return true;
       } catch (error) {
+        if (isCurrent?.() === false) return false;
         const message =
           // @ts-expect-error
           error.message ??
@@ -99,13 +103,14 @@ const useSettingSave = () => {
           [settingName]: message,
         }));
 
-        if (settingId) {
+        if (settingId && !isCurrent) {
           loadSingleSetting(settingId, true);
         }
 
         setEditMode(true);
 
         console.error(error);
+        return false;
       }
     },
     [_, dispatch, gmp.user, loadSingleSetting],

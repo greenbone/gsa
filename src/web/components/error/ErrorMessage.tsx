@@ -27,7 +27,7 @@ const ErrorMessage: React.FC<ErrorMessageProps> = ({
 }: ErrorMessageProps) => (
   <ErrorContainer data-testid={dataTestId}>
     <Divider grow align={['center', 'center']} flex="column" margin="20px">
-      <AlertCircleIcon color={Theme.darkRed} size="medium" />
+      <AlertCircleIcon color={Theme.errorText} size="medium" />
       <Layout align={['center', 'center']} flex="column" {...props}>
         <b data-testid="error-message">{message}</b>
         <Divider grow align={['center', 'start']} flex="row" margin="20px">

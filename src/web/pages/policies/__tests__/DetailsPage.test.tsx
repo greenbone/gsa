@@ -284,13 +284,13 @@ describe('PolicyDetailsPage tests', () => {
       'admin',
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    tablist.getByRole('tab', {name: /^information/i});
-    tablist.getByRole('tab', {name: /^scanner preferences/i});
-    tablist.getByRole('tab', {name: /^nvt families/i});
-    tablist.getByRole('tab', {name: /^nvt preferences/i});
-    tablist.getByRole('tab', {name: /^user tags/i});
-    tablist.getByRole('tab', {name: /^permissions/i});
+    await screen.findByRole('tablist');
+    screen.getTab(/^information/i);
+    screen.getTab(/^scanner preferences/i);
+    screen.getTab(/^nvt families/i);
+    screen.getTab(/^nvt preferences/i);
+    screen.getTab(/^user tags/i);
+    screen.getTab(/^permissions/i);
 
     expect(
       screen.getByRole('row', {name: /^comment some comment/i}),
@@ -325,10 +325,7 @@ describe('PolicyDetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const userTagsTab = await tablist.findByRole('tab', {
-      name: /^user tags/i,
-    });
+    const userTagsTab = await screen.findTab(/^user tags/i);
     fireEvent.click(userTagsTab);
   });
 
@@ -347,10 +344,7 @@ describe('PolicyDetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const nvtFamiliesTab = await tablist.findByRole('tab', {
-      name: /^nvt families/i,
-    });
+    const nvtFamiliesTab = await screen.findTab(/^nvt families/i);
     fireEvent.click(nvtFamiliesTab);
 
     expect(screen.getByRole('row', {name: /^family nvts/i})).toHaveTextContent(
@@ -415,10 +409,7 @@ describe('PolicyDetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const scannerPreferencesTab = await tablist.findByRole('tab', {
-      name: /^scanner preferences/i,
-    });
+    const scannerPreferencesTab = await screen.findTab(/^scanner preferences/i);
     fireEvent.click(scannerPreferencesTab);
 
     expect(screen.getByRole('row', {name: /^name/i})).toHaveTextContent(
@@ -444,10 +435,7 @@ describe('PolicyDetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const nvtPreferencesTab = await tablist.findByRole('tab', {
-      name: /^nvt preferences/i,
-    });
+    const nvtPreferencesTab = await screen.findTab(/^nvt preferences/i);
     fireEvent.click(nvtPreferencesTab);
 
     const preferencesRow1 = screen.getByRole('row', {name: /preference0/i});
@@ -487,10 +475,7 @@ describe('PolicyDetailsPage tests', () => {
       </Routes>,
     );
 
-    const tablist = within(await screen.findByRole('tablist'));
-    const permissionsTab = await tablist.findByRole('tab', {
-      name: /^permissions/i,
-    });
+    const permissionsTab = await screen.findTab(/^permissions/i);
     fireEvent.click(permissionsTab);
 
     expect(container).toHaveTextContent('No permissions available');

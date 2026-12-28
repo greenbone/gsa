@@ -40,7 +40,7 @@ const OwnerInfo = ({owner}: OwnerInfoProps) => {
 
 export const EntityInfoTable = styled.table`
   border-spacing: 0px;
-  color: ${Theme.mediumGray};
+  color: ${Theme.textMuted};
   font-size: 10px;
   tr {
     display: inline-table;

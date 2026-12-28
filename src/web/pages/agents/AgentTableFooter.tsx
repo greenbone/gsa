@@ -5,6 +5,7 @@
 
 import {useState} from 'react';
 import {showInfoNotification} from '@greenbone/ui-lib';
+import {createPortal} from 'react-dom';
 import type CollectionCounts from 'gmp/collection/collection-counts';
 import type Agent from 'gmp/models/agent';
 import type Filter from 'gmp/models/filter';
@@ -162,20 +163,22 @@ const AgentTableFooter = ({
         />
       </EntitiesFooter>
 
-      {dialogConfig && (
-        <ConfirmationDialog
-          content={dialogConfig.content}
-          footer={DialogDangerFooter}
-          loading={isInProgress}
-          rightButtonTitle={dialogConfig.buttonTitle}
-          title={dialogConfig.title}
-          width="500px"
-          onClose={closeDialog}
-          onResumeClick={() => {
-            void confirmAction();
-          }}
-        />
-      )}
+      {dialogConfig &&
+        createPortal(
+          <ConfirmationDialog
+            content={dialogConfig.content}
+            footer={DialogDangerFooter}
+            loading={isInProgress}
+            rightButtonTitle={dialogConfig.buttonTitle}
+            title={dialogConfig.title}
+            width="500px"
+            onClose={closeDialog}
+            onResumeClick={() => {
+              void confirmAction();
+            }}
+          />,
+          document.body,
+        )}
     </>
   );
 };

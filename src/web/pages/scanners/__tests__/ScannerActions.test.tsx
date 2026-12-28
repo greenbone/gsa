@@ -8,11 +8,31 @@ import {screen, fireEvent, rendererWithTableRow} from 'web/testing';
 import Capabilities from 'gmp/capabilities/capabilities';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Credential from 'gmp/models/credential';
-import Scanner, {OPENVAS_SCANNER_TYPE} from 'gmp/models/scanner';
+import Scanner, {
+  CVE_SCANNER_TYPE,
+  OPENVAS_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
+} from 'gmp/models/scanner';
 import ScannerActions from 'web/pages/scanners/ScannerActions';
 import SelectionType from 'web/utils/selection-type';
 
 describe('ScannerActions tests', () => {
+  test.each([
+    [CVE_SCANNER_TYPE, true],
+    [SCAN_CLUSTER_OPENVASD_SCANNER_TYPE, false],
+  ] as const)(
+    'should show Verify for scanner type %s when supported',
+    (scannerType, supported) => {
+      const scanner = new Scanner({id: 'scanner-id', scannerType});
+      const {render} = rendererWithTableRow({capabilities: true});
+      render(<ScannerActions entity={scanner} />);
+
+      expect(screen.queryAllByTestId('verify-icon')).toHaveLength(
+        supported ? 1 : 0,
+      );
+    },
+  );
+
   test('should render all action icons', () => {
     const scanner = new Scanner({
       id: '1234',

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+// @vitest-environment node
+
 import {describe, expect, test} from '@gsa/testing';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import {buildReportExportRequest} from 'web/report-export/build-report-export-request';

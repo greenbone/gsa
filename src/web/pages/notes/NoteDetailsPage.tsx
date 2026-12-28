@@ -34,6 +34,7 @@ import EntityTags from 'web/entity/Tags';
 import withEntityContainer, {
   permissionsResourceFilter,
 } from 'web/entity/withEntityContainer';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
 import NoteComponent from 'web/pages/notes/NoteComponent';
@@ -61,6 +62,7 @@ interface NoteDetailsPageProps {
 }
 
 const Details = ({entity}: DetailsProps) => {
+  useDateTimeFormatPreferences();
   const [timezone] = useUserTimezone();
   const [_] = useTranslation();
   const {nvt} = entity;

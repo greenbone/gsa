@@ -14,20 +14,20 @@ export type TagStyleName = 'green' | 'red' | 'blue' | 'gray';
 
 const tagStyles: Record<TagStyleName, TagStyle> = {
   green: {
-    bg: Theme.lightGreen,
-    color: Theme.darkGreen,
+    bg: Theme.successSurface,
+    color: Theme.accent,
   },
   red: {
-    bg: Theme.lightRed,
-    color: Theme.darkRed,
+    bg: Theme.errorSurface,
+    color: Theme.errorText,
   },
   blue: {
-    bg: Theme.lightBlue,
-    color: Theme.blue,
+    bg: Theme.infoSurface,
+    color: Theme.infoText,
   },
   gray: {
-    bg: Theme.dialogGray,
-    color: Theme.darkGray,
+    bg: Theme.surfaceSubtle,
+    color: Theme.textSubtle,
   },
 };
 

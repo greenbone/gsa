@@ -35,7 +35,7 @@ const AgentGroupsListPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
 
   const [filter, isFilterLoading, {changeFilter, resetFilter, removeFilter}] =
-    usePageFilter('agent_groups', 'agent_groups');
+    usePageFilter('agent_groups', 'agentgroup');
 
   const {
     data: agentGroupsData,

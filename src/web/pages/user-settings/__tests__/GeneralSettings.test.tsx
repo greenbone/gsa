@@ -3,17 +3,92 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect} from '@gsa/testing';
+import {describe, test, expect, testing} from '@gsa/testing';
 import {screen, rendererWith, within, fireEvent} from 'web/testing';
+import {vi} from 'vitest';
 import Features from 'gmp/capabilities/features';
 import {createSession} from 'gmp/testing';
 import GeneralSettings from 'web/pages/user-settings/GeneralSettings';
+import {loadingActions} from 'web/store/usersettings/defaults/actions';
+import {
+  DATE_FORMAT_STORAGE_KEY,
+  TIME_FORMAT_STORAGE_KEY,
+  formattedUserSettingLongDate,
+  initializeDateTimeFormats,
+  setDateTimeFormatPreference,
+} from 'web/utils/user-setting-time-date-formatters';
+
+vi.mock(
+  'gmp/time-zones',
+  async () => (await import('web/testing/timezone-fixture')).timezoneModuleMock,
+);
 
 const createGmp = () => ({
   settings: {
     manualUrl: 'test/',
   },
   session: createSession({timezone: 'UTC'}),
+});
+
+test('saves both date and time formats when browser storage is full', async () => {
+  const username = 'format-test';
+  const saveSetting = testing.fn().mockResolvedValue(undefined);
+  const {render, store} = rendererWith({
+    capabilities: true,
+    gmp: {
+      ...createGmp(),
+      session: createSession({timezone: 'UTC', username}),
+      user: {saveSetting},
+    },
+    router: true,
+    store: true,
+  });
+  store.dispatch(
+    loadingActions.success({
+      userinterfacetimeformat: {id: 'time', value: '24'},
+      userinterfacedateformat: {id: 'date', value: 'wdmy'},
+    }),
+  );
+  initializeDateTimeFormats(username);
+  try {
+    setDateTimeFormatPreference(TIME_FORMAT_STORAGE_KEY, '24');
+    setDateTimeFormatPreference(DATE_FORMAT_STORAGE_KEY, 'wdmy');
+    render(<GeneralSettings />);
+    const row = within(
+      screen.getByTitle('Configure date and time display formats'),
+    );
+    fireEvent.click(row.getByTestId('edit-icon'));
+    fireEvent.click(row.getByTestId('reset-icon'));
+
+    const write = testing
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      });
+    try {
+      fireEvent.click(row.getByTestId('save-icon'));
+      await row.findByTestId('edit-icon');
+      expect(write).toHaveBeenCalledWith(
+        `${TIME_FORMAT_STORAGE_KEY}:${username}`,
+        'system_default',
+      );
+      expect(write).toHaveBeenCalledWith(
+        `${DATE_FORMAT_STORAGE_KEY}:${username}`,
+        'system_default',
+      );
+      expect(saveSetting).toHaveBeenNthCalledWith(1, 'time', 'system_default');
+      expect(saveSetting).toHaveBeenNthCalledWith(2, 'date', 'system_default');
+      expect(formattedUserSettingLongDate('2024-06-15T13:45:00Z', 'UTC')).toBe(
+        'Sat, Jun 15, 2024 1:45 PM',
+      );
+    } finally {
+      write.mockRestore();
+    }
+  } finally {
+    initializeDateTimeFormats(undefined);
+    localStorage.removeItem(`${TIME_FORMAT_STORAGE_KEY}:${username}`);
+    localStorage.removeItem(`${DATE_FORMAT_STORAGE_KEY}:${username}`);
+  }
 });
 
 describe('General tab', () => {

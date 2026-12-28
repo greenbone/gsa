@@ -224,7 +224,7 @@ class AlertCommand extends EntityCommand<Alert> {
       'report_format_ids:': report_format_ids,
       'report_config_ids:': report_config_ids,
     };
-    log.debug('Creating new alert', data);
+    log.debug('Creating new alert', {method});
     return this.action(data);
   }
 
@@ -262,7 +262,7 @@ class AlertCommand extends EntityCommand<Alert> {
       'report_config_ids:':
         report_config_ids.length > 0 ? report_config_ids : undefined,
     };
-    log.debug('Saving alert', data);
+    log.debug('Saving alert', {id, method});
     return this.action(data);
   }
 

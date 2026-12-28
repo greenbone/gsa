@@ -25,9 +25,9 @@ const StyledEmptyRow = styled.div<StyledEmptyRowProps>`
   min-height: 50px;
   display: ${props => (props.$active ? 'flex' : 'none')};
   border: 2px dashed
-    ${props => (props.$isDropTarget ? Theme.green : Theme.lightGray)};
+    ${props => (props.$isDropTarget ? Theme.green : Theme.border)};
   background: ${props =>
-    props.$isDropTarget ? Theme.lightGreen : 'transparent'};
+    props.$isDropTarget ? Theme.successSurface : 'transparent'};
   height: ${props => props.height}px;
   border-radius: 4px;
   transition: all 0.2s ease;
@@ -37,7 +37,7 @@ const StyledEmptyRow = styled.div<StyledEmptyRowProps>`
   &::before {
     content: ${props =>
       props.$isDropTarget ? '"Drop here"' : '"Drop items here"'};
-    color: ${props => (props.$isDropTarget ? Theme.green : Theme.mediumGray)};
+    color: ${props => (props.$isDropTarget ? Theme.green : Theme.textMuted)};
     font-size: 14px;
     opacity: ${props => (props.$active ? 0.7 : 0)};
     transition: opacity 0.2s ease;

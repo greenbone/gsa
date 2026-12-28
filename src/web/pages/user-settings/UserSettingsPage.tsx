@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {MySettingsIcon} from 'web/components/icon';
 import ManualIcon from 'web/components/icon/ManualIcon';
 import IconDivider from 'web/components/layout/IconDivider';
@@ -62,7 +62,7 @@ const UserSettings = () => {
     loadFilterDefaults,
   } = useUserSettingsActions();
 
-  const [disableEditIcon, setDisableEditIcon] = useState<boolean>(true);
+  const canAccessFilters = capabilities?.mayAccess('filter');
 
   const isLoading: boolean = useShallowEqualSelector(state =>
     getUserSettingsDefaults(state).isLoading(),
@@ -71,7 +71,7 @@ const UserSettings = () => {
   const loadEntities = () => {
     loadAlerts();
     loadCredentials();
-    loadFilters();
+    if (canAccessFilters) loadFilters();
     loadPortLists();
     loadScanConfigs();
     loadScanners();
@@ -80,9 +80,7 @@ const UserSettings = () => {
   };
 
   const loadSettings = () => {
-    loadFilterDefaults()
-      .then(() => setDisableEditIcon(false))
-      .catch(() => setDisableEditIcon(false));
+    if (canAccessFilters) void loadFilterDefaults();
     loadUserSettings();
   };
 
@@ -111,26 +109,26 @@ const UserSettings = () => {
                 <Tab>{_('General')}</Tab>
                 <Tab>{_('Severity')}</Tab>
                 <Tab>{_('Defaults')}</Tab>
-                {capabilities?.mayAccess('filter') && <Tab>{_('Filters')}</Tab>}
+                {canAccessFilters && <Tab>{_('Filters')}</Tab>}
               </TabList>
             </TabLayout>
 
             <Tabs>
               <TabPanels>
                 <TabPanel>
-                  <GeneralSettings disableEditIcon={disableEditIcon} />
+                  <GeneralSettings />
                 </TabPanel>
                 <TabPanel>
-                  <SeveritySettings disableEditIcon={disableEditIcon} />
+                  <SeveritySettings />
                 </TabPanel>
 
                 <TabPanel>
-                  <DefaultSettings disableEditIcon={disableEditIcon} />
+                  <DefaultSettings />
                 </TabPanel>
 
-                {capabilities?.mayAccess('filter') && (
+                {canAccessFilters && (
                   <TabPanel>
-                    <FilterSettings disableEditIcon={disableEditIcon} />
+                    <FilterSettings />
                   </TabPanel>
                 )}
               </TabPanels>

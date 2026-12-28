@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   getSelectItemElementsForSelect,
   screen,
@@ -11,8 +11,9 @@ import {
   within,
   rendererWith,
   fireEvent,
-  wait,
+  waitFor,
 } from 'web/testing';
+import {vi} from 'vitest';
 import Capabilities from 'gmp/capabilities/capabilities';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
@@ -23,6 +24,18 @@ import HostPage, {ToolBarIcons} from 'web/pages/hosts/ListPage';
 import {entitiesLoadingActions} from 'web/store/entities/hosts';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/hosts/dashboard', async importOriginal => {
+  const dashboardModule = await importOriginal();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: props =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const wrongCapabilities = new Capabilities(['get_host']);
 
@@ -145,7 +158,12 @@ const createGmp = ({
 });
 
 describe('Host ListPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full host ListPage', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
     const {render, store} = rendererWith({
       gmp,
@@ -175,7 +193,7 @@ describe('Host ListPage tests', () => {
 
     const {baseElement} = render(<HostPage />);
 
-    await wait();
+    await screen.findByTitle('Add new Dashboard Display');
 
     const powerFilter = within(screen.getPowerFilter());
     const select = powerFilter.getByTestId('powerfilter-select');
@@ -284,16 +302,15 @@ describe('Host ListPage tests', () => {
 
     render(<HostPage />);
 
-    await wait();
+    await screen.findByTitle('Export page contents');
 
     // export page contents
     fireEvent.click(screen.getAllByTitle('Export page contents')[0]);
-    await wait();
-    expect(gmp.hosts.exportByFilter).toHaveBeenCalled();
+    await waitFor(() => expect(gmp.hosts.exportByFilter).toHaveBeenCalled());
 
     // delete page contents
     fireEvent.click(screen.getAllByTitle('Delete page contents')[0]);
-    await wait();
+    await screen.findByRole('dialog');
     testBulkDeleteDialog(screen, gmp.hosts.deleteByFilter);
   });
 
@@ -327,7 +344,7 @@ describe('Host ListPage tests', () => {
 
     render(<HostPage />);
 
-    await wait();
+    await screen.findByTestId('entities-table-footer');
 
     // change to apply to selection
     const tableFooter = within(screen.queryTableFooter());
@@ -374,7 +391,7 @@ describe('Host ListPage tests', () => {
 
     render(<HostPage />);
 
-    await wait();
+    await screen.findByTestId('entities-table-footer');
 
     // change to all filtered
     const tableFooter = within(screen.queryTableFooter());

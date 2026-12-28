@@ -11,6 +11,7 @@ import Scanner, {
   CVE_SCANNER_TYPE,
   OPENVAS_SCANNER_TYPE,
   OPENVASD_SCANNER_TYPE,
+  SCAN_CLUSTER_OPENVASD_SCANNER_TYPE,
 } from 'gmp/models/scanner';
 import ScannerDetails from 'web/pages/scanners/ScannerDetails';
 
@@ -111,48 +112,58 @@ describe('ScannerDetails tests', () => {
     expect(screen.getByText('Test Issuer')).toBeInTheDocument();
   });
 
-  test('should render scanner details for cve scanner', () => {
-    const scanner = new Scanner({
-      id: '1234',
-      comment: 'Some Comment',
-      name: 'Test Scanner',
-      scannerType: CVE_SCANNER_TYPE,
-      tasks: [
-        {id: '1', name: 'Task 1', usageType: 'scan'},
-        {id: '2', name: 'Task 2', usageType: 'scan'},
-      ],
-      configs: [
-        new ScanConfig({id: '1', name: 'Config 1'}),
-        new ScanConfig({id: '2', name: 'Config 2'}),
-      ],
-    });
-    const {render} = rendererWith({capabilities: true});
-    render(<ScannerDetails entity={scanner} />);
+  test.each([
+    [CVE_SCANNER_TYPE, 'CVE Scanner'],
+    [SCAN_CLUSTER_OPENVASD_SCANNER_TYPE, 'Scan Cluster Scanner'],
+  ] as const)(
+    'should render built-in scanner details for type %s',
+    (scannerType, typeName) => {
+      const scanner = new Scanner({
+        id: '1234',
+        comment: 'Some Comment',
+        name: 'Test Scanner',
+        host: 'http://builtin-host',
+        port: 443,
+        scannerType,
+        tasks: [
+          {id: '1', name: 'Task 1', usageType: 'scan'},
+          {id: '2', name: 'Task 2', usageType: 'scan'},
+        ],
+        configs: [
+          new ScanConfig({id: '1', name: 'Config 1'}),
+          new ScanConfig({id: '2', name: 'Config 2'}),
+        ],
+      });
+      const {render} = rendererWith({capabilities: true});
+      render(<ScannerDetails entity={scanner} />);
 
-    expect(screen.getByText('Some Comment')).toBeInTheDocument();
-    expect(screen.getByText('CVE Scanner')).toBeInTheDocument();
+      expect(screen.getByText('Some Comment')).toBeInTheDocument();
+      expect(screen.getByText(typeName)).toBeInTheDocument();
 
-    expect(screen.getByText('Host')).toBeInTheDocument();
-    expect(screen.getByText('Port')).toBeInTheDocument();
+      expect(screen.getByText('Host')).toBeInTheDocument();
+      expect(screen.getByText('Port')).toBeInTheDocument();
 
-    expect(screen.queryAllByText('N/A (Builtin Scanner)').length).toBe(2);
+      expect(screen.queryAllByText('N/A (Builtin Scanner)').length).toBe(2);
+      expect(screen.queryByText('http://builtin-host')).not.toBeInTheDocument();
+      expect(screen.queryByText('443')).not.toBeInTheDocument();
 
-    expect(screen.queryByText('Credential')).not.toBeInTheDocument();
+      expect(screen.queryByText('Credential')).not.toBeInTheDocument();
 
-    expect(screen.getByText('Tasks using this Scanner')).toBeInTheDocument();
-    expect(screen.getByText('Task 1')).toBeInTheDocument();
-    expect(screen.getByText('Task 2')).toBeInTheDocument();
+      expect(screen.getByText('Tasks using this Scanner')).toBeInTheDocument();
+      expect(screen.getByText('Task 1')).toBeInTheDocument();
+      expect(screen.getByText('Task 2')).toBeInTheDocument();
 
-    expect(
-      screen.getByText('Scan Configs using this Scanner'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Config 1')).toBeInTheDocument();
-    expect(screen.getByText('Config 2')).toBeInTheDocument();
+      expect(
+        screen.getByText('Scan Configs using this Scanner'),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Config 1')).toBeInTheDocument();
+      expect(screen.getByText('Config 2')).toBeInTheDocument();
 
-    expect(
-      screen.queryByText('Client Certificate (from Credential)'),
-    ).not.toBeInTheDocument();
-  });
+      expect(
+        screen.queryByText('Client Certificate (from Credential)'),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   test('should not render optional fields when not defined', () => {
     const minimalScanner = new Scanner({

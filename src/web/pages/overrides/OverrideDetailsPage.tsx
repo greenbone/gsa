@@ -32,6 +32,7 @@ import EntityTags from 'web/entity/Tags';
 import withEntityContainer, {
   permissionsResourceFilter,
 } from 'web/entity/withEntityContainer';
+import useDateTimeFormatPreferences from 'web/hooks/useDateTimeFormatPreferences';
 import useTranslation from 'web/hooks/useTranslation';
 import useUserTimezone from 'web/hooks/useUserTimezone';
 import OverrideComponent from 'web/pages/overrides/OverrideComponent';
@@ -62,6 +63,7 @@ interface OverrideDetailsPageProps {
 }
 
 const Details = ({entity}: DetailsProps) => {
+  useDateTimeFormatPreferences();
   const [_] = useTranslation();
   const [timezone] = useUserTimezone();
   const {nvt} = entity;

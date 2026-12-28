@@ -45,6 +45,7 @@ import {
   selector as scannerSelector,
 } from 'web/store/entities/scanners';
 import {renderSelectItems} from 'web/utils/Render';
+import Theme from 'web/utils/theme';
 
 interface ToolBarProps {
   onDurationChangeClick: (duration: Duration) => void;
@@ -121,7 +122,7 @@ const Selector = styled(ClickableSelectorBase)<SelectorProps>`
   ${props => {
     if (props.value !== props.$duration) {
       return {
-        color: 'blue',
+        color: Theme.accent,
         textDecoration: 'underline',
         cursor: 'pointer',
       };

@@ -228,9 +228,7 @@ abstract class EntitiesCommand<
   ) {
     // FIXME change gmp to allow deletion by filter
     const response = await this.get({filter});
-    const deleted = response.data;
-    const deleteResponse = await this.delete(deleted, extraParams);
-    return deleteResponse.setData(deleted);
+    return this.delete(response.data, extraParams);
   }
 
   protected transformAggregates(

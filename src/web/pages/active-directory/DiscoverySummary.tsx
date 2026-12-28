@@ -24,6 +24,22 @@ interface DiscoverySummaryProps {
   showDisabled: boolean;
   isPartial?: boolean;
   rootTruncated?: boolean;
+  unmatched?: {
+    count: number;
+    selectableCount: number;
+    partial: boolean;
+  };
+}
+
+interface DiscoverySummaryMetric {
+  id: string;
+  label: string;
+  count?: number;
+  color: SummaryColor;
+  icon: typeof SearchIcon;
+  description?: string;
+  partial?: boolean;
+  details?: string[];
 }
 
 const Summary = styled.div`
@@ -42,6 +58,17 @@ const Summary = styled.div`
 `;
 
 const SummaryCard = styled.div<{$color: SummaryColor}>`
+  --summary-dark-surface: ${({$color}) =>
+    $color === 'green'
+      ? 'color-mix(in srgb, var(--mantine-color-green-8) 55%, var(--mantine-color-dark-7))'
+      : `color-mix(in srgb, var(--mantine-color-${$color}-8) 45%, var(--mantine-color-dark-7))`};
+  --summary-dark-border: ${({$color}) =>
+    $color === 'green'
+      ? 'color-mix(in srgb, var(--mantine-color-green-6) 45%, var(--mantine-color-dark-4))'
+      : `color-mix(in srgb, var(--mantine-color-${$color}-6) 40%, var(--mantine-color-dark-4))`};
+  --summary-accent: ${({$color}) =>
+    `var(--mantine-color-${$color}-light-color)`};
+
   > div {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -53,6 +80,11 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
       `color-mix(in srgb, var(--mantine-color-${$color}-light) 60%, var(--mantine-color-default))`};
     border: 1px solid var(--mantine-color-default-border);
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+
+  :root[data-mantine-color-scheme='dark'] & > div {
+    background-color: var(--summary-dark-surface);
+    border-color: var(--summary-dark-border);
   }
 
   dl {
@@ -88,6 +120,13 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
     font-weight: 600;
   }
 
+  dd small {
+    display: block;
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 400;
+    line-height: var(--mantine-line-height-xs);
+  }
+
   @container ad-discovery (max-width: 17rem) {
     > div {
       padding-inline: var(--mantine-spacing-xs);
@@ -96,6 +135,9 @@ const SummaryCard = styled.div<{$color: SummaryColor}>`
 `;
 
 const MetricIconTile = styled.span<{$color: SummaryColor}>`
+  --summary-accent: ${({$color}) =>
+    `var(--mantine-color-${$color}-light-color)`};
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,6 +146,14 @@ const MetricIconTile = styled.span<{$color: SummaryColor}>`
   border-radius: 50%;
   background-color: var(--mantine-color-default);
   color: ${({$color}) => `var(--mantine-color-${$color}-light-color)`};
+
+  :root[data-mantine-color-scheme='dark'] & {
+    background-color: color-mix(
+      in srgb,
+      var(--summary-accent) 18%,
+      var(--mantine-color-dark-6)
+    );
+  }
 `;
 
 const DiscoverySummary = ({
@@ -111,6 +161,7 @@ const DiscoverySummary = ({
   showDisabled,
   isPartial = false,
   rootTruncated = false,
+  unmatched,
 }: DiscoverySummaryProps) => {
   const [_] = useTranslation();
   const countsHelp = _(
@@ -121,13 +172,37 @@ const DiscoverySummary = ({
         'Directory root: some objects were not returned. You can select the loaded computers.',
       )
     : countsHelp;
-  const metrics = [
+  const availableDetails: string[] = [];
+  if (unmatched) {
+    if (unmatched.count !== counts.available) {
+      availableDetails.push(
+        _('Matches in the current view: {{count}}', {count: unmatched.count}),
+      );
+    }
+    if (unmatched.count > 0) {
+      const {selectableCount} = unmatched;
+      if (selectableCount === unmatched.count) {
+        availableDetails.push(_('All matches can be selected'));
+      } else if (selectableCount === 0) {
+        availableDetails.push(_('No matches can be selected'));
+      } else if (selectableCount === 1) {
+        availableDetails.push(_('1 match can be selected'));
+      } else {
+        availableDetails.push(
+          _('{{count}} matches can be selected', {count: selectableCount}),
+        );
+      }
+    }
+  }
+  const metrics: DiscoverySummaryMetric[] = [
     {
       id: 'found',
       label: _('Loaded computers'),
       count: counts.found,
       color: 'blue',
       icon: SearchIcon,
+      description: isPartial ? partialDetails : countsHelp,
+      partial: isPartial,
     },
     {
       id: 'unresolvable',
@@ -156,8 +231,15 @@ const DiscoverySummary = ({
       count: counts.available,
       color: 'green',
       icon: CheckIcon,
+      description: unmatched
+        ? _(
+            'Matches use scan targets you can see in the currently loaded directory results. Computers with unavailable target matching information are not counted.',
+          )
+        : undefined,
+      partial: unmatched?.partial,
+      details: availableDetails,
     },
-  ] as const;
+  ];
   return (
     <Summary
       aria-atomic="true"
@@ -165,34 +247,44 @@ const DiscoverySummary = ({
       aria-live="polite"
       role="group"
     >
-      {metrics.map(({id, label, count, color, icon: MetricIcon}) => (
-        <SummaryCard key={id} $color={color} data-metric={id}>
-          <HighlightBox>
-            <MetricIconTile $color={color} aria-hidden="true">
-              <MetricIcon forceStatic color="currentColor" size="small" />
-            </MetricIconTile>
-            <dl>
-              <dt>
-                <span
-                  title={id === 'found' && !isPartial ? countsHelp : undefined}
-                >
-                  {label}
-                </span>
-                {id === 'found' && isPartial && (
-                  <output aria-label={_('Partial')} title={partialDetails}>
-                    <Badge color={EThemeColors.Orange} size="sm">
-                      {_('Partial')}
-                    </Badge>
-                  </output>
-                )}
-              </dt>
-              <dd data-unavailable={!isDefined(count) ? '' : undefined}>
-                {count ?? _('Unavailable')}
-              </dd>
-            </dl>
-          </HighlightBox>
-        </SummaryCard>
-      ))}
+      {metrics.map(
+        ({
+          id,
+          label,
+          count,
+          color,
+          icon: MetricIcon,
+          description,
+          partial,
+          details,
+        }) => (
+          <SummaryCard key={id} $color={color} data-metric={id}>
+            <HighlightBox>
+              <MetricIconTile $color={color} aria-hidden="true">
+                <MetricIcon forceStatic color="currentColor" size="small" />
+              </MetricIconTile>
+              <dl>
+                <dt>
+                  <span title={partial ? undefined : description}>{label}</span>
+                  {partial && (
+                    <output aria-label={_('Partial')} title={description}>
+                      <Badge color={EThemeColors.Orange} size="sm">
+                        {_('Partial')}
+                      </Badge>
+                    </output>
+                  )}
+                </dt>
+                <dd data-unavailable={!isDefined(count) ? '' : undefined}>
+                  {count ?? _('Unavailable')}
+                  {details?.map(detail => (
+                    <small key={detail}>{detail}</small>
+                  ))}
+                </dd>
+              </dl>
+            </HighlightBox>
+          </SummaryCard>
+        ),
+      )}
     </Summary>
   );
 };

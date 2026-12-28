@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {describe, test, expect, testing} from '@gsa/testing';
+import {beforeEach, describe, test, expect, testing} from '@gsa/testing';
 import {
   screen,
   testBulkTrashcanDialog,
@@ -12,15 +12,29 @@ import {
   fireEvent,
   wait,
 } from 'web/testing';
+import {vi} from 'vitest';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Task, {TASK_STATUS} from 'gmp/models/task';
 import {createSession} from 'gmp/testing';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
+import type * as TaskDashboardModule from 'web/pages/tasks/dashboard';
 import TaskListPage from 'web/pages/tasks/TaskListPage';
 import {entitiesLoadingActions} from 'web/store/entities/tasks';
 import {defaultFilterLoadingActions} from 'web/store/usersettings/defaultfilters/actions';
 import {loadingActions} from 'web/store/usersettings/defaults/actions';
+
+const dashboardState = vi.hoisted(() => ({showFullDashboard: false}));
+
+vi.mock('web/pages/tasks/dashboard', async importOriginal => {
+  const dashboardModule = await importOriginal<typeof TaskDashboardModule>();
+  const Dashboard = dashboardModule.default;
+  return {
+    ...dashboardModule,
+    default: (props: React.ComponentProps<typeof Dashboard>) =>
+      dashboardState.showFullDashboard ? <Dashboard {...props} /> : null,
+  };
+});
 
 const lastReport = {
   report: {
@@ -125,7 +139,12 @@ const createGmp = ({
 });
 
 describe('TaskListPage tests', () => {
+  beforeEach(() => {
+    dashboardState.showFullDashboard = false;
+  });
+
   test('should render full page', async () => {
+    dashboardState.showFullDashboard = true;
     const gmp = createGmp();
 
     const {render, store} = rendererWith({

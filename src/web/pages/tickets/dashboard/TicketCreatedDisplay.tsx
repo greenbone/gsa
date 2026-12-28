@@ -63,13 +63,13 @@ export const TicketsCreatedDisplay = createDisplay({
         xAxisLabel={_('Time')}
         y2AxisLabel={_('Total Tickets')}
         y2Line={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           dashArray: '3, 2',
           label: _('Total Tickets'),
         }}
         yAxisLabel={_('# of created Tickets')}
         yLine={{
-          color: Theme.darkGreenTransparent,
+          color: Theme.chartTrend,
           label: _('Created Tickets'),
         }}
       />
