@@ -36,8 +36,10 @@ const ContainerImageTargetDetails = ({
         </TableRow>
         {excludeImages.length > 0 && (
           <TableRow>
-            <TableData>{_('Exclude Images')}</TableData>
-            <TableData>{excludeImages.join(', ')}</TableData>
+            <TableDataAlignTop>{_('Exclude Images')}</TableDataAlignTop>
+            <TableData>
+              <BulletedList items={excludeImages} />
+            </TableData>
           </TableRow>
         )}
         {credential && (

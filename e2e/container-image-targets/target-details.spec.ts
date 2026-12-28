@@ -14,12 +14,15 @@ const references = Array.from(
   {length: 6},
   (_, i) => `registry.example.com/image-${i}@sha256:${'a'.repeat(64)}`,
 );
-const excludedImage = 'registry.example.com/excluded:2';
+const excludedImages = [
+  'registry.example.com/excluded:2',
+  'registry.example.com/another-exclusion:3',
+];
 const targetXml = `
   <oci_image_target id="${targetId}">
     <name>${targetName}</name>
     <image_references>${references.join(',')}</image_references>
-    <exclude_images>${excludedImage}</exclude_images>
+    <exclude_images>${excludedImages.join(',')}</exclude_images>
     <reverse_lookup_only>1</reverse_lookup_only>
     <reverse_lookup_unify>0</reverse_lookup_unify>
     <user_tags><count>1</count><tag id="tag-1"><name>Environment</name><value>Staging</value></tag></user_tags>
@@ -118,19 +121,23 @@ test('opens a target preview and navigates to its details from the magnifier', a
     .getByRole('cell', {name: 'Image References', exact: true})
     .locator('..')
     .getByRole('listitem');
+  const detailsExclusions = page
+    .getByRole('cell', {name: 'Exclude Images', exact: true})
+    .locator('..')
+    .getByRole('listitem');
   const toggle = page.getByRole('button', {
     name: `Show preview for ${targetName}`,
   });
   await toggle.click();
   await expect(detailsReferences).toHaveText(references);
-  await expect(page.getByText(excludedImage)).toBeVisible();
+  await expect(detailsExclusions).toHaveText(excludedImages);
   await expect(page).toHaveURL(new RegExp(`${listPath}$`));
 
   const collapse = page.getByRole('button', {
     name: `Hide preview for ${targetName}`,
   });
   await collapse.click();
-  await expect(page.getByText(excludedImage)).toHaveCount(0);
+  await expect(detailsExclusions).toHaveCount(0);
   await toggle.click();
 
   const detailRequest = page.waitForRequest(request => {
@@ -145,7 +152,7 @@ test('opens a target preview and navigates to its details from the magnifier', a
     page.getByText(`Container Image Target: ${targetName}`),
   ).toBeVisible();
   await expect(detailsReferences).toHaveText(references);
-  await expect(page.getByText(excludedImage)).toBeVisible();
+  await expect(detailsExclusions).toHaveText(excludedImages);
 
   await expect(page.getByRole('tab', {name: 'Information'})).toHaveAttribute(
     'aria-selected',
