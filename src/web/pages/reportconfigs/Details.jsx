@@ -7,6 +7,7 @@ import React from 'react';
 import styled from 'styled-components';
 import {map} from 'gmp/utils/array';
 import {isDefined} from 'gmp/utils/identity';
+import BulletedList from 'web/components/layout/BulletedList';
 import Layout from 'web/components/layout/Layout';
 import DetailsLink from 'web/components/link/DetailsLink';
 import InfoTable from 'web/components/table/InfoTable';
@@ -46,13 +47,7 @@ export const ReportConfigParamValue = ({
       );
     });
   } else if (param.type === 'multi_selection') {
-    return (
-      <OptionsList>
-        {value.map(option => {
-          return <li key={param.name + '=' + option}>{option}</li>;
-        })}
-      </OptionsList>
-    );
+    return <BulletedList items={value} />;
   } else if (param.type === 'text') {
     return <pre>{value}</pre>;
   } else if (param.type === 'boolean') {
