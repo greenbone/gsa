@@ -109,10 +109,20 @@ test('opens a target preview and navigates to its details from the magnifier', a
   page,
 }) => {
   await page.goto(listPath);
+  const targetRow = page
+    .getByRole('row')
+    .filter({has: page.getByRole('link', {name: targetName, exact: true})});
+  await expect(targetRow.getByRole('listitem')).toHaveText(references);
+
+  const detailsReferences = page
+    .getByRole('cell', {name: 'Image References', exact: true})
+    .locator('..')
+    .getByRole('listitem');
   const toggle = page.getByRole('button', {
     name: `Show preview for ${targetName}`,
   });
   await toggle.click();
+  await expect(detailsReferences).toHaveText(references);
   await expect(page.getByText(excludedImage)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${listPath}$`));
 
@@ -134,9 +144,7 @@ test('opens a target preview and navigates to its details from the magnifier', a
   await expect(
     page.getByText(`Container Image Target: ${targetName}`),
   ).toBeVisible();
-  await expect(
-    page.getByText(references.join(', '), {exact: true}),
-  ).toBeVisible();
+  await expect(detailsReferences).toHaveText(references);
   await expect(page.getByText(excludedImage)).toBeVisible();
 
   await expect(page.getByRole('tab', {name: 'Information'})).toHaveAttribute(

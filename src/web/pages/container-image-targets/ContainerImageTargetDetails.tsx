@@ -4,10 +4,11 @@
  */
 
 import type OciImageTarget from 'gmp/models/oci-image-target';
+import BulletedList from 'web/components/layout/BulletedList';
 import DetailsLink from 'web/components/link/DetailsLink';
 import InfoTable from 'web/components/table/InfoTable';
 import TableBody from 'web/components/table/TableBody';
-import TableData from 'web/components/table/TableData';
+import TableData, {TableDataAlignTop} from 'web/components/table/TableData';
 import TableRow from 'web/components/table/TableRow';
 import useTranslation from 'web/hooks/useTranslation';
 import {renderYesNo} from 'web/utils/Render';
@@ -28,8 +29,10 @@ const ContainerImageTargetDetails = ({
     <InfoTable size="full">
       <TableBody>
         <TableRow>
-          <TableData>{_('Image References')}</TableData>
-          <TableData>{imageReferences.join(', ')}</TableData>
+          <TableDataAlignTop>{_('Image References')}</TableDataAlignTop>
+          <TableData>
+            <BulletedList items={imageReferences} />
+          </TableData>
         </TableRow>
         {excludeImages.length > 0 && (
           <TableRow>

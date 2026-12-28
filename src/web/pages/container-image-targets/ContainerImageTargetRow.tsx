@@ -6,8 +6,8 @@
 import type Model from 'gmp/models/model';
 import type OciImageTarget from 'gmp/models/oci-image-target';
 import {isDefined} from 'gmp/utils/identity';
-import {shorten} from 'gmp/utils/string';
 import ExportIcon from 'web/components/icon/ExportIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
 import DetailsLink from 'web/components/link/DetailsLink';
@@ -133,7 +133,7 @@ const ContainerImageTargetRow = ({
         type="ociimagetarget"
       />
       <TableData>
-        {shorten((entity.imageReferences ?? []).join(', '), 500)}
+        <BulletedList items={entity.imageReferences} />
       </TableData>
       <TableData>
         <Cred cred={entity.credential} links={links} title={_('Credential')} />

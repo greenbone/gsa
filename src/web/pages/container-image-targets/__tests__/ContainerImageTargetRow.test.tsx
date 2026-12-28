@@ -34,10 +34,32 @@ describe('ContainerImageTargetRow tests', () => {
     render(<ContainerImageTargetRow entity={entity} />);
     expect(screen.getByText('Test Container Image Target')).toBeInTheDocument();
     expect(
-      screen.getByText('repo/image:tag, repo2/image2:tag2'),
-    ).toBeInTheDocument();
+      screen.getAllByRole('listitem').map(item => item.textContent),
+    ).toEqual(entity.imageReferences);
     expect(screen.getByText('Credential:')).toBeInTheDocument();
     expect(screen.getByText('Test Credential')).toBeInTheDocument();
+  });
+
+  test('should display every reference in a long list', () => {
+    const reference = `registry.example.com/image@sha256:${'a'.repeat(64)}`;
+    const imageReferences = [
+      ...Array.from({length: 6}, (_, i) =>
+        reference.replace('/image@', `/image-${i}@`),
+      ),
+      reference,
+      reference,
+    ];
+    const target = new OciImageTarget({id: 'target-1', imageReferences});
+    const {render} = rendererWithTableBody({
+      capabilities: true,
+      gmp: createGmp(),
+    });
+
+    render(<ContainerImageTargetRow entity={target} />);
+
+    expect(
+      screen.getAllByRole('listitem').map(item => item.textContent),
+    ).toEqual(imageReferences);
   });
 
   test('should render action buttons', () => {
@@ -113,7 +135,7 @@ describe('ContainerImageTargetRow tests', () => {
     });
     render(<ContainerImageTargetRow entity={entityNoImages} />);
     expect(screen.getByText('Test Container Image Target')).toBeInTheDocument();
-    // Should render empty cell instead of erroring
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getByText('Credential:')).toBeInTheDocument();
   });
 
@@ -133,7 +155,7 @@ describe('ContainerImageTargetRow tests', () => {
     });
     render(<ContainerImageTargetRow entity={entityEmptyImages} />);
     expect(screen.getByText('Test Container Image Target')).toBeInTheDocument();
-    // Should render empty string from joining empty array
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.getByText('Credential:')).toBeInTheDocument();
   });
 });
