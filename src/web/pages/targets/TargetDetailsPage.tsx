@@ -120,18 +120,18 @@ const TargetDetailsPage = ({
           entity={entity}
           entityType="target"
           isLoading={isLoading}
-          sectionIcon={<TargetIcon size="large" />}
-          title={_('Target')}
-          toolBarIcons={
+          renderToolBarIcons={target => (
             <TargetDetailsToolBarIcons
-              entity={entity}
+              entity={target}
               onTargetCloneClick={clone}
               onTargetCreateClick={create}
               onTargetDeleteClick={deleteFunc}
               onTargetDownloadClick={download}
               onTargetEditClick={edit}
             />
-          }
+          )}
+          sectionIcon={<TargetIcon size="large" />}
+          title={_('Target')}
         >
           {() => {
             return (
