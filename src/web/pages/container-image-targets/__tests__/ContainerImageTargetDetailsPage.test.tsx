@@ -84,21 +84,22 @@ const renderPage = (
 };
 
 test('should load and display the target identified by the URL', async () => {
+  const name = `Build & Release ${'a'.repeat(90)}`;
+  const comment = 'Images from the staging registry';
   const reference = `registry.example.com/repo@${'sha256:' + 'a'.repeat(64)}`;
   const imageReferences = Array.from({length: 6}, (_, i) =>
     reference.replace('/repo@', `/repo-${i}@`),
   );
   const target = new OciImageTarget({
     id: 'target-1',
-    name: 'Build & Release',
+    name,
+    comment,
     imageReferences,
     excludeImages: [
       'registry.example.com/excluded:2',
       'registry.example.com/another-exclusion:3',
     ],
     credential: new Model({id: 'credential-1', name: 'Registry credentials'}),
-    reverseLookupOnly: true,
-    reverseLookupUnify: false,
     userTags: [
       new UserTag({id: 'tag-1', name: 'Environment', value: 'Staging'}),
     ],
@@ -106,11 +107,10 @@ test('should load and display the target identified by the URL', async () => {
   const get = testing.fn().mockResolvedValue({data: target});
   const {permissions: getPermissions} = renderPage(get);
 
-  expect(
-    await screen.findByText('Container Image Target: Build & Release'),
-  ).toBeVisible();
+  expect(await screen.findByRole('cell', {name})).toBeVisible();
+  expect(screen.getByRole('cell', {name: comment})).toBeVisible();
   expect(get).toHaveBeenCalledWith({id: 'target-1'});
-  expect(document.title).toContain('Container Image Target: Build & Release');
+  expect(document.title).toContain(`Container Image Target: ${name}`);
   expect(screen.getTab('Information')).toHaveAttribute('aria-selected', 'true');
   for (const [label, items] of [
     ['Image References', imageReferences],
@@ -127,15 +127,8 @@ test('should load and display the target identified by the URL', async () => {
     screen.getByRole('link', {name: 'Registry credentials'}),
   ).toHaveAttribute('href', '/credential/credential-1');
   expect(
-    within(
-      screen.getByRole('row', {name: 'Reverse Lookup Only Yes'}),
-    ).getByText('Yes'),
-  ).toBeVisible();
-  expect(
-    within(
-      screen.getByRole('row', {name: 'Reverse Lookup Unify No'}),
-    ).getByText('No'),
-  ).toBeVisible();
+    screen.queryByRole('cell', {name: /Reverse Lookup/}),
+  ).not.toBeInTheDocument();
   expect(screen.getByTestId('list-link-icon')).toHaveAttribute(
     'href',
     ROUTES.ociImageTargets.url,
@@ -161,6 +154,14 @@ const makeToolbarTarget = (id = 'target-1') =>
   });
 
 const toolbarTarget = makeToolbarTarget();
+
+test('should display an empty comment field when the target has no comment', async () => {
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  renderPage(get);
+
+  const commentRow = await screen.findByRole('row', {name: 'Comment'});
+  expect(within(commentRow).getByRole('cell', {name: ''}).textContent).toBe('');
+});
 
 const emptyPermissionsResponse = {
   data: [],

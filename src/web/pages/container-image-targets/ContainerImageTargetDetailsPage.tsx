@@ -66,7 +66,6 @@ const ContainerImageTargetDetailsPage = () => {
         onDeleted={goToList('ociimagetarget', navigate)}
         onDownloadError={showError}
         onDownloaded={download}
-        onSaved={handleTargetChanged}
       >
         {({
           clone,
