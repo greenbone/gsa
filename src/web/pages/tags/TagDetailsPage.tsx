@@ -7,6 +7,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useNavigate, useParams} from 'react-router';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import type Tag from 'gmp/models/tag';
+import {isDefined} from 'gmp/utils/identity';
 import useDownload from 'web/components/form/useDownload';
 import {DisableIcon, EnableIcon, TagIcon} from 'web/components/icon';
 import ExportIcon from 'web/components/icon/ExportIcon';
@@ -26,12 +27,12 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import CloneIcon from 'web/entity/icon/CloneIcon';
 import CreateIcon from 'web/entity/icon/CreateIcon';
 import EditIcon from 'web/entity/icon/EditIcon';
 import TrashIcon from 'web/entity/icon/TrashIcon';
 import {goToDetails, goToList} from 'web/entity/navigation';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import {useGetTag} from 'web/hooks/use-query/tag';
 import useCapabilities from 'web/hooks/useCapabilities';
 import useTranslation from 'web/hooks/useTranslation';
@@ -121,15 +122,19 @@ const TagDetailsPage = () => {
   });
 
   const permFilter = QueryFilter.fromString(`resource_uuid=${id ?? ''}`).all();
-  const {data: permissionsData} = useGetPermissions({
-    filter: permFilter,
-    enabled: Boolean(id),
-  });
-
-  const permissions = permissionsData?.entities ?? [];
+  const {tabEntities, renderPermissionsPanel, refetchPermissions} =
+    usePermissionsTab({
+      filter: permFilter,
+      enabled: Boolean(id),
+    });
 
   const onChanged = () => {
     void queryClient.invalidateQueries({queryKey: ['get_tag']});
+  };
+
+  const onPermissionsChanged = () => {
+    onChanged();
+    refetchPermissions();
   };
 
   const onError = (error: Error) => {
@@ -200,9 +205,13 @@ const TagDetailsPage = () => {
                         <EntitiesTab count={entity.resourceCount}>
                           {_('Assigned Items')}
                         </EntitiesTab>
-                        <EntitiesTab entities={permissions}>
-                          {_('Permissions')}
-                        </EntitiesTab>
+                        {!isDefined(tabEntities) ? (
+                          <Tab>{_('Permissions')}</Tab>
+                        ) : (
+                          <EntitiesTab entities={tabEntities}>
+                            {_('Permissions')}
+                          </EntitiesTab>
+                        )}
                       </TabList>
                     </TabLayout>
 
@@ -215,13 +224,15 @@ const TagDetailsPage = () => {
                           <TagResourceList entity={entity} />
                         </TabPanel>
                         <TabPanel>
-                          <EntityPermissions
-                            entity={entity}
-                            permissions={permissions}
-                            onChanged={onChanged}
-                            onDownloaded={onDownloaded}
-                            onError={onError}
-                          />
+                          {renderPermissionsPanel(permissions => (
+                            <EntityPermissions
+                              entity={entity}
+                              permissions={permissions}
+                              onChanged={onPermissionsChanged}
+                              onDownloaded={onDownloaded}
+                              onError={onError}
+                            />
+                          ))}
                         </TabPanel>
                       </TabPanels>
                     </Tabs>

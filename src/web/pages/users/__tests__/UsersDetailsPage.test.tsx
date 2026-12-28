@@ -123,7 +123,9 @@ describe('UserDetailsPage', () => {
 
     screen.getTab('Information');
     screen.getTab('User Tags (0)');
-    screen.getTab('Permissions (1)');
+    expect(
+      await screen.findByRole('tab', {name: 'Permissions (1)'}),
+    ).toBeVisible();
     screen.getByText('test comment');
   });
 
