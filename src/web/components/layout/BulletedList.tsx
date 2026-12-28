@@ -3,11 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import {type ReactNode} from 'react';
 import styled from 'styled-components';
 
-interface BulletedListProps {
-  items: readonly string[];
-}
+type BulletedListProps = {
+  'aria-label'?: string;
+  className?: string;
+} & (
+  | {items: readonly string[]; children?: never}
+  | {items?: never; children: ReactNode}
+);
 
 const List = styled.ul`
   list-style-type: disc;
@@ -15,16 +20,20 @@ const List = styled.ul`
   padding-inline-start: 1em;
 `;
 
-const BulletedList = ({items}: BulletedListProps) => {
-  if (items.length === 0) {
+const BulletedList = ({
+  'aria-label': ariaLabel,
+  children,
+  className,
+  items,
+}: BulletedListProps) => {
+  if (items?.length === 0) {
     return null;
   }
 
   return (
-    <List>
-      {items.map((item, index) => (
-        <li key={`${index}:${item}`}>{item}</li>
-      ))}
+    <List aria-label={ariaLabel} className={className}>
+      {items?.map((item, index) => <li key={`${index}:${item}`}>{item}</li>) ??
+        children}
     </List>
   );
 };

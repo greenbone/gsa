@@ -4,7 +4,7 @@
  */
 
 import {describe, test, expect} from '@gsa/testing';
-import {screen, rendererWith} from 'web/testing';
+import {screen, rendererWith, within} from 'web/testing';
 import Capabilities from 'gmp/capabilities/capabilities';
 import ReportConfig from 'gmp/models/report-config';
 import {mockReportConfig} from 'web/pages/reportconfigs/__fixtures__/MockReportConfig';
@@ -62,12 +62,18 @@ describe('Report Config Details tests', () => {
     expect(detailsLinks[2]).toHaveTextContent('non-configurable-2');
     expect(detailsLinks[2]).toHaveAttribute('href', '/report-format/7654321');
 
-    // Alerts
-    expect(detailsLinks[3]).toHaveTextContent('ABC');
-    expect(detailsLinks[3]).toHaveAttribute('href', '/alert/321');
-
-    expect(detailsLinks[4]).toHaveTextContent('XYZ');
-    expect(detailsLinks[4]).toHaveAttribute('href', '/alert/789');
+    const alerts = within(
+      screen.getByRole('list', {name: 'Alerts using this Report Config'}),
+    );
+    expect(alerts.getAllByRole('listitem')).toHaveLength(2);
+    expect(alerts.getByRole('link', {name: 'ABC'})).toHaveAttribute(
+      'href',
+      '/alert/321',
+    );
+    expect(alerts.getByRole('link', {name: 'XYZ'})).toHaveAttribute(
+      'href',
+      '/alert/789',
+    );
   });
 
   test('should render orphaned config details', () => {

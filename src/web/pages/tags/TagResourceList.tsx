@@ -16,6 +16,7 @@ import {
 } from 'gmp/utils/entity-type';
 import {isDefined} from 'gmp/utils/identity';
 import ListIcon from 'web/components/icon/ListIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import Layout from 'web/components/layout/Layout';
 import DetailsLink from 'web/components/link/DetailsLink';
@@ -108,7 +109,7 @@ const TagResourceList = ({entity}: ResourceListProps) => {
         />
       )}
       <Spacer />
-      <ul>
+      <BulletedList>
         {resources.map(resource => (
           <li key={resource.id}>
             <DetailsLink
@@ -119,7 +120,7 @@ const TagResourceList = ({entity}: ResourceListProps) => {
             </DetailsLink>
           </li>
         ))}
-      </ul>
+      </BulletedList>
     </Layout>
   );
 };
