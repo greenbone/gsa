@@ -54,7 +54,8 @@ interface EntityPageProps<TEntity extends Model> {
   sectionIcon: React.ReactElement;
   title: string;
   titleAddon?: React.ReactNode;
-  toolBarIcons:
+  renderToolBarIcons?: (entity: TEntity) => React.ReactNode;
+  toolBarIcons?:
     | React.ComponentType<ToolBarIconsComponentProps<TEntity>>
     | React.ReactElement;
 }
@@ -82,6 +83,7 @@ const EntityPage = <TEntity extends Model>({
   isLoading = true,
   title,
   titleAddon,
+  renderToolBarIcons,
   toolBarIcons: ToolBarIconsComponent,
   ...props
 }: EntityPageProps<TEntity>) => {
@@ -92,6 +94,10 @@ const EntityPage = <TEntity extends Model>({
   const renderToolbarIcons = () => {
     if (!isDefined(entity)) {
       return null;
+    }
+
+    if (renderToolBarIcons) {
+      return renderToolBarIcons(entity);
     }
 
     if (ReactIs.isElement(ToolBarIconsComponent)) {

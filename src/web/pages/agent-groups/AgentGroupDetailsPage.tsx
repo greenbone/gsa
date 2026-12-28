@@ -69,17 +69,17 @@ const AgentGroupDetailsPage = () => {
             }
             entityType="agentgroup"
             isLoading={isLoading}
-            sectionIcon={<HatAndGlassesIcon size="large" />}
-            title={_('Agent Group')}
-            toolBarIcons={
+            renderToolBarIcons={agentGroup => (
               <AgentGroupDetailsPageToolBarIcons
-                entity={entity as AgentGroup}
+                entity={agentGroup}
                 onAgentGroupCloneClick={clone}
                 onAgentGroupCreateClick={create}
                 onAgentGroupDeleteClick={deleteFunc}
                 onAgentGroupEditClick={edit}
               />
-            }
+            )}
+            sectionIcon={<HatAndGlassesIcon size="large" />}
+            title={_('Agent Group')}
           >
             {entity => (
               <>

@@ -127,13 +127,16 @@ test('should load and display the target identified by the URL', async () => {
   });
 });
 
-const toolbarTarget = new OciImageTarget({
-  id: 'target-1',
-  name: 'Registry target',
-  imageReferences: ['registry.example.com/image:1'],
-  writable: 1,
-  userCapabilities: new EverythingCapabilities(),
-});
+const makeToolbarTarget = (id = 'target-1') =>
+  new OciImageTarget({
+    id,
+    name: 'Registry target',
+    imageReferences: ['registry.example.com/image:1'],
+    writable: 1,
+    userCapabilities: new EverythingCapabilities(),
+  });
+
+const toolbarTarget = makeToolbarTarget();
 
 test.each([
   {icon: 'new-icon', title: 'New Container Image Target', action: 'create'},
@@ -165,7 +168,7 @@ test('should clone, export, and move a target to the trash from the toolbar', as
   const get = testing
     .fn()
     .mockImplementation(({id}) =>
-      Promise.resolve({data: new OciImageTarget({...toolbarTarget, id})}),
+      Promise.resolve({data: makeToolbarTarget(id)}),
     );
   const {ociimagetarget} = renderPage(get);
   expect(await screen.findByTestId('manual-link')).toHaveAttribute(

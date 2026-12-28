@@ -81,26 +81,22 @@ const ContainerImageTargetDetailsPage = () => {
             entityError={entityError}
             entityType="ociimagetarget"
             isLoading={isLoading}
+            renderToolBarIcons={target => (
+              <ContainerImageTargetDetailsToolBarIcons
+                entity={target}
+                onClone={target => {
+                  void clone(target).catch(showError);
+                }}
+                onCreate={create}
+                onDelete={target => {
+                  void deleteTarget(target).catch(showError);
+                }}
+                onDownload={exportTarget}
+                onEdit={edit}
+              />
+            )}
             sectionIcon={<TargetIcon size="large" />}
             title={_('Container Image Target')}
-            toolBarIcons={
-              entity ? (
-                <ContainerImageTargetDetailsToolBarIcons
-                  entity={entity}
-                  onClone={target => {
-                    void clone(target).catch(showError);
-                  }}
-                  onCreate={create}
-                  onDelete={target => {
-                    void deleteTarget(target).catch(showError);
-                  }}
-                  onDownload={exportTarget}
-                  onEdit={edit}
-                />
-              ) : (
-                <></>
-              )
-            }
           >
             {target => (
               <TabsContainer flex="column" grow="1">
