@@ -81,7 +81,10 @@ test('should load and display the target identified by the URL', async () => {
     id: 'target-1',
     name: 'Build & Release',
     imageReferences,
-    excludeImages: ['registry.example.com/excluded:2'],
+    excludeImages: [
+      'registry.example.com/excluded:2',
+      'registry.example.com/another-exclusion:3',
+    ],
     credential: new Model({id: 'credential-1', name: 'Registry credentials'}),
     reverseLookupOnly: true,
     reverseLookupUnify: false,
@@ -98,10 +101,17 @@ test('should load and display the target identified by the URL', async () => {
   expect(get).toHaveBeenCalledWith({id: 'target-1'});
   expect(document.title).toContain('Container Image Target: Build & Release');
   expect(screen.getTab('Information')).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(
-    imageReferences,
-  );
-  expect(screen.getByText('registry.example.com/excluded:2')).toBeVisible();
+  for (const [label, items] of [
+    ['Image References', imageReferences],
+    ['Exclude Images', target.excludeImages],
+  ] as const) {
+    const row = screen.getByRole('row', {name: new RegExp(`^${label}`)});
+    expect(
+      within(row)
+        .getAllByRole('listitem')
+        .map(item => item.textContent),
+    ).toEqual(items);
+  }
   expect(
     screen.getByRole('link', {name: 'Registry credentials'}),
   ).toHaveAttribute('href', '/credential/credential-1');
@@ -178,6 +188,9 @@ test('should clone, export, and move a target to the trash from the toolbar', as
     'href',
     expect.stringContaining('#managing-container-image-targets'),
   );
+  expect(
+    screen.queryByRole('cell', {name: 'Exclude Images'}),
+  ).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByTestId('clone-icon'));
   await waitFor(() =>
