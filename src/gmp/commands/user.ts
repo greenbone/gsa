@@ -341,7 +341,7 @@ class UserCommand extends EntityCommand<User, PortListElement> {
       password,
       'role_ids:': roleIds,
     };
-    log.debug('Creating new user', data);
+    log.debug('Creating new user');
     return this.action(data);
   }
 
@@ -379,7 +379,7 @@ class UserCommand extends EntityCommand<User, PortListElement> {
       password,
       'role_ids:': roleIds,
     };
-    log.debug('Saving user', data);
+    log.debug('Saving user', {id});
     return this.action(data);
   }
 
