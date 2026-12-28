@@ -6,11 +6,13 @@
 import {describe, expect, test, testing} from '@gsa/testing';
 import {fireEvent, rendererWith, screen, waitFor} from 'web/testing';
 import {Route, Routes} from 'react-router';
+import Capabilities from 'gmp/capabilities/capabilities';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import AgentGroupCommand from 'gmp/commands/agent-group';
 import {createEntitiesResponse, createHttp} from 'gmp/commands/testing';
 import AgentGroup, {type AgentGroupElement} from 'gmp/models/agent-group';
 import QueryFilter from 'gmp/models/filter/query-filter';
+import Tag from 'gmp/models/tag';
 import {createSession} from 'gmp/testing';
 import AgentGroupDetailsPage from 'web/pages/agent-groups/AgentGroupDetailsPage';
 import {ROUTES} from 'web/route-paths';
@@ -52,10 +54,13 @@ const createGmp = () => ({
   },
 });
 
-const renderPage = (gmp = createGmp()) => {
+const renderPage = (
+  gmp = createGmp(),
+  capabilities: true | Capabilities = true,
+) => {
   const {render} = rendererWith({
     gmp,
-    capabilities: true,
+    capabilities,
     route: ROUTES.agentGroup.url('group-1'),
   });
   render(
@@ -93,11 +98,67 @@ describe('AgentGroupDetailsPage', () => {
     expect(screen.getByText('300')).toBeVisible();
     expect(screen.getTab('Information')).toBeVisible();
     expect(screen.getTab('User Tags (0)')).toBeVisible();
-    expect(screen.getTab('Permissions (0)')).toBeVisible();
+    expect(
+      await screen.findByRole('tab', {name: 'Permissions (0)'}),
+    ).toBeVisible();
     expect(screen.getByTestId('list-link-icon')).toHaveAttribute(
       'href',
       ROUTES.agentGroups.url,
     );
+  });
+
+  test('should retry a failed permissions request without fetching the group again', async () => {
+    const gmp = createGmp();
+    gmp.permissions.get.mockRejectedValueOnce(new Error('Request failed'));
+    renderPage(gmp);
+
+    fireEvent.click(await screen.findByRole('tab', {name: 'Permissions'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load permissions.',
+    );
+    expect(
+      screen.queryByText('No permissions available'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Retry'}));
+    expect(await screen.findByText('No permissions available')).toBeVisible();
+    expect(screen.getTab('Permissions (0)')).toBeVisible();
+    expect(gmp.permissions.get).toHaveBeenCalledTimes(2);
+    expect(gmp.agentgroup.get).toHaveBeenCalledOnce();
+  });
+
+  test('should not fetch permissions after a tag change without permission access', async () => {
+    const gmp = {
+      ...createGmp(),
+      tag: {
+        get: testing.fn().mockResolvedValue({
+          data: new Tag({
+            id: 'tag-1',
+            name: 'Environment',
+            resourceType: 'agentgroup',
+          }),
+        }),
+        save: testing.fn().mockResolvedValue(undefined),
+      },
+    };
+    gmp.agentgroup.get.mockResolvedValueOnce({
+      data: AgentGroup.fromElement({
+        ...groupElement,
+        user_tags: {
+          tag: [{_id: 'tag-1', name: 'Environment', value: 'Test'}],
+        },
+      }),
+    });
+    renderPage(gmp, new Capabilities(['get_agent_groups', 'modify_tag']));
+
+    fireEvent.click(await screen.findTab('User Tags (1)'));
+    fireEvent.click(screen.getByTitle('Remove Tag from Agent Group'));
+    await waitFor(() => expect(gmp.agentgroup.get).toHaveBeenCalledTimes(2));
+    expect(gmp.tag.save).toHaveBeenCalledOnce();
+    expect(gmp.permissions.get).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText('Could not load permissions.'),
+    ).not.toBeInTheDocument();
   });
 
   test('should display a loading indicator until the group is available', () => {

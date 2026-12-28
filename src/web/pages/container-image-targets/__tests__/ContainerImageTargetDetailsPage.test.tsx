@@ -4,7 +4,15 @@
  */
 
 import {expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, waitFor, within} from 'web/testing';
+import {
+  fireEvent,
+  getSelectItemElementsForSelect,
+  rendererWith,
+  screen,
+  waitFor,
+  within,
+} from 'web/testing';
+import {focusManager} from '@tanstack/react-query';
 import {Route, Routes} from 'react-router';
 import Capabilities from 'gmp/capabilities/capabilities';
 import EverythingCapabilities from 'gmp/capabilities/everything';
@@ -54,6 +62,9 @@ const renderPage = (
         getSetting: testing.fn().mockResolvedValue({data: {value: '%T-%U'}}),
       },
       permissions: {get: permissions},
+      groups: {getAll: testing.fn().mockResolvedValue({data: []})},
+      roles: {getAll: testing.fn().mockResolvedValue({data: []})},
+      users: {getAll: testing.fn().mockResolvedValue({data: []})},
     },
     route: ROUTES.containerImageTarget.url('target-1'),
   });
@@ -207,6 +218,50 @@ test('should show a permissions error and retry without reloading the target', a
   expect(await screen.findByText('No permissions available')).toBeVisible();
   expect(screen.getTab('Permissions (0)')).toBeVisible();
   expect(get).toHaveBeenCalledTimes(1);
+});
+
+test('keeps unsaved permission changes when a background refresh fails', async () => {
+  const recovered = Promise.withResolvers<typeof emptyPermissionsResponse>();
+  const get = testing.fn().mockResolvedValue({data: toolbarTarget});
+  const permissions = testing
+    .fn()
+    .mockResolvedValueOnce(emptyPermissionsResponse)
+    .mockRejectedValueOnce(new Error('Permission refresh failed'))
+    .mockReturnValueOnce(recovered.promise);
+  renderPage(get, true, permissions);
+
+  fireEvent.click(await screen.findByRole('tab', {name: 'Permissions (0)'}));
+  fireEvent.click(screen.getByTitle('New Permission'));
+  const dialog = await screen.findByRole('dialog');
+  const select =
+    within(dialog).getByTestId<HTMLSelectElement>('permission-select');
+  const [, writeOption] = await getSelectItemElementsForSelect(select);
+  fireEvent.click(writeOption);
+
+  try {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load permissions.',
+    );
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(select).toHaveValue('write');
+    expect(screen.getTab('Permissions (0)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Retry'}));
+    await waitFor(() => {
+      expect(screen.getByRole('button', {name: 'Retry'})).toBeDisabled();
+    });
+    recovered.resolve(emptyPermissionsResponse);
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole('dialog')).toBe(dialog);
+    expect(select).toHaveValue('write');
+  } finally {
+    focusManager.setFocused(undefined);
+  }
 });
 
 test.each([

@@ -10,6 +10,7 @@ import CollectionCounts from 'gmp/collection/collection-counts';
 import Response from 'gmp/http/response';
 import Audit, {AUDIT_STATUS} from 'gmp/models/audit';
 import QueryFilter from 'gmp/models/filter/query-filter';
+import Permission from 'gmp/models/permission';
 import Policy from 'gmp/models/policy';
 import Schedule from 'gmp/models/schedule';
 import {createSession} from 'gmp/testing';
@@ -335,6 +336,46 @@ describe('Audit DetailsPage tests', () => {
     const permissionsTab = await screen.findTab(/^permissions/i);
     fireEvent.click(permissionsTab);
     expect(container).toHaveTextContent('No permissions available');
+  });
+
+  test('should refresh the permission rows and count after deleting a permission', async () => {
+    const deletePermission = testing.fn().mockResolvedValue(undefined);
+    const gmp = {
+      ...createGmp({auditEntity: audit2}),
+      permission: {delete: deletePermission},
+    };
+    gmp.permissions.get.mockResolvedValueOnce({
+      data: [
+        Permission.fromElement({
+          _id: 'permission-1',
+          name: 'get_tasks',
+          writable: 1,
+          permissions: {permission: {name: 'Everything'}},
+        }),
+      ],
+      meta: {filter: QueryFilter.fromString(), counts: new CollectionCounts()},
+    });
+    const {render} = rendererWith({
+      gmp,
+      capabilities: true,
+      route: '/audit/12345',
+    });
+    render(
+      <Routes>
+        <Route element={<DetailsPage />} path="/audit/:id" />
+      </Routes>,
+    );
+
+    fireEvent.click(await screen.findTab('Permissions (1)'));
+    fireEvent.click(
+      within(screen.getByRole('row', {name: /get_tasks/})).getByTestId(
+        'trashcan-icon',
+      ),
+    );
+    expect(await screen.findTab('Permissions (0)')).toBeVisible();
+    expect(screen.getByText('No permissions available')).toBeVisible();
+    expect(deletePermission).toHaveBeenCalledWith({id: 'permission-1'});
+    expect(gmp.audit.get).toHaveBeenCalledTimes(2);
   });
 
   test('should call commands', async () => {

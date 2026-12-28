@@ -3,15 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {type ReactNode} from 'react';
 import {useNavigate, useParams} from 'react-router';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import type OciImageTarget from 'gmp/models/oci-image-target';
-import ErrorPanel from 'web/components/error/ErrorPanel';
+import {isDefined} from 'gmp/utils/identity';
 import useDownload from 'web/components/form/useDownload';
 import {TargetIcon} from 'web/components/icon';
 import PageTitle from 'web/components/layout/PageTitle';
-import Loading from 'web/components/loading/Loading';
 import useDialogNotification from 'web/components/notification/useDialogNotification';
 import Tab from 'web/components/tab/Tab';
 import TabLayout from 'web/components/tab/TabLayout';
@@ -23,11 +21,10 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
 import {useGetOciImageTarget} from 'web/hooks/use-query/oci-image-targets';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
-import useCapabilities from 'web/hooks/useCapabilities';
 import useTranslation from 'web/hooks/useTranslation';
 import ContainerImageTargetDetails from 'web/pages/container-image-targets/ContainerImageTargetDetails';
 import ContainerImageTargetDetailsToolBarIcons from 'web/pages/container-image-targets/ContainerImageTargetDetailsToolBarIcons';
@@ -37,23 +34,14 @@ const ContainerImageTargetDetailsPage = () => {
   const [_] = useTranslation();
   const {id} = useParams<{id: string}>();
   const navigate = useNavigate();
-  const capabilities = useCapabilities();
   const {dialogNotification, showError} = useDialogNotification();
   const {downloadComponent, download} = useDownload();
   const {data: entity, isLoading, error, refetch} = useGetOciImageTarget({id});
-  const canReadPermissions = capabilities.mayAccess('permission');
-  const {
-    data: permissionsData,
-    error: permissionsError,
-    isFetched: hasFetchedPermissions,
-    isFetching: isFetchingPermissions,
-    isPending: isPermissionsPending,
-    refetch: refetchPermissions,
-  } = useGetPermissions({
-    filter: QueryFilter.fromString(`resource_uuid=${id}`).all(),
-    enabled: Boolean(entity && canReadPermissions),
-  });
-  const permissions = permissionsData?.entities ?? [];
+  const {tabEntities, renderPermissionsPanel, refetchPermissions} =
+    usePermissionsTab({
+      filter: QueryFilter.fromString(`resource_uuid=${id}`).all(),
+      enabled: Boolean(entity),
+    });
   const status =
     error && 'status' in error && typeof error.status === 'number'
       ? error.status
@@ -65,28 +53,8 @@ const ContainerImageTargetDetailsPage = () => {
   };
 
   const handlePermissionsChanged = () => {
-    void refetchPermissions();
+    refetchPermissions();
   };
-
-  const retryingPermissions =
-    isFetchingPermissions && hasFetchedPermissions && !permissionsData;
-  let permissionsFeedback: ReactNode;
-  if (canReadPermissions) {
-    if (permissionsError || retryingPermissions) {
-      permissionsFeedback = (
-        <ErrorPanel
-          action={{
-            label: _('Retry'),
-            onClick: handlePermissionsChanged,
-            isLoading: isFetchingPermissions,
-          }}
-          message={_('Could not load permissions.')}
-        />
-      );
-    } else if (isPermissionsPending) {
-      permissionsFeedback = <Loading label={_('Loading permissions...')} />;
-    }
-  }
 
   return (
     <>
@@ -143,10 +111,10 @@ const ContainerImageTargetDetailsPage = () => {
                       <EntitiesTab entities={target.userTags}>
                         {_('User Tags')}
                       </EntitiesTab>
-                      {permissionsFeedback ? (
+                      {!isDefined(tabEntities) ? (
                         <Tab>{_('Permissions')}</Tab>
                       ) : (
-                        <EntitiesTab entities={permissions}>
+                        <EntitiesTab entities={tabEntities}>
                           {_('Permissions')}
                         </EntitiesTab>
                       )}
@@ -165,7 +133,7 @@ const ContainerImageTargetDetailsPage = () => {
                         />
                       </TabPanel>
                       <TabPanel>
-                        {permissionsFeedback ?? (
+                        {renderPermissionsPanel(permissions => (
                           <EntityPermissions
                             entity={target}
                             permissions={permissions}
@@ -173,7 +141,7 @@ const ContainerImageTargetDetailsPage = () => {
                             onDownloaded={download}
                             onError={showError}
                           />
-                        )}
+                        ))}
                       </TabPanel>
                     </TabPanels>
                   </Tabs>

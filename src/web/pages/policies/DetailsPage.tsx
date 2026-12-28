@@ -22,9 +22,9 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import {useGetPolicy} from 'web/hooks/use-query/policy';
 import useTranslation from 'web/hooks/useTranslation';
 import PolicyDetails from 'web/pages/policies/Details';
@@ -58,15 +58,19 @@ const PolicyDetailsPage = () => {
   const {data: entity, isLoading, error} = useGetPolicy({id: id ?? ''});
 
   const permFilter = permissionsResourceFilter(id ?? '');
-  const {data: permissionsData} = useGetPermissions({
-    filter: permFilter,
-    enabled: Boolean(id),
-  });
-
-  const permissions = permissionsData?.entities ?? [];
+  const {tabEntities, renderPermissionsPanel, refetchPermissions} =
+    usePermissionsTab({
+      filter: permFilter,
+      enabled: Boolean(id),
+    });
 
   const onChanged = () => {
     void queryClient.invalidateQueries({queryKey: ['get_policy']});
+  };
+
+  const onPermissionsChanged = () => {
+    onChanged();
+    refetchPermissions();
   };
 
   const onError = (error: Error) => {
@@ -143,16 +147,16 @@ const PolicyDetailsPage = () => {
                 },
                 {
                   label: _('Permissions'),
-                  entities: permissions,
-                  panel: (
+                  entities: tabEntities,
+                  panel: renderPermissionsPanel(permissions => (
                     <EntityPermissions<Policy>
                       entity={entity}
                       permissions={permissions}
-                      onChanged={onChanged}
+                      onChanged={onPermissionsChanged}
                       onDownloaded={onDownloaded}
                       onError={onError}
                     />
-                  ),
+                  )),
                 },
               ];
 
