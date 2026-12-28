@@ -4,20 +4,27 @@
  */
 
 import {type ReactNode} from 'react';
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
+
+type ListSpacing = 'compact' | 'default' | {indent: string};
 
 type BulletedListProps = {
   'aria-label'?: string;
   className?: string;
+  spacing?: ListSpacing;
 } & (
   | {items: readonly string[]; children?: never}
   | {items?: never; children: ReactNode}
 );
 
-const List = styled.ul`
+const List = styled.ul<{$spacing: ListSpacing}>`
   list-style-type: disc;
-  margin: 0;
-  padding-inline-start: 1em;
+  ${({$spacing}) =>
+    $spacing !== 'default' &&
+    css`
+      margin: 0;
+      padding-inline-start: ${$spacing === 'compact' ? '1em' : $spacing.indent};
+    `}
 `;
 
 const BulletedList = ({
@@ -25,13 +32,14 @@ const BulletedList = ({
   children,
   className,
   items,
+  spacing = 'compact',
 }: BulletedListProps) => {
   if (items?.length === 0) {
-    return null;
+    return undefined;
   }
 
   return (
-    <List aria-label={ariaLabel} className={className}>
+    <List $spacing={spacing} aria-label={ariaLabel} className={className}>
       {items?.map((item, index) => <li key={`${index}:${item}`}>{item}</li>) ??
         children}
     </List>

@@ -72,7 +72,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       {additionalLinks.length > 0 && (
         <DetailsBlock title={_('Other Links')}>
-          <BulletedList>
+          <BulletedList spacing="default">
             {additionalLinks.map(link => {
               return (
                 <li key={link}>
@@ -85,7 +85,7 @@ const Details = ({entity}) => {
       )}
       <DetailsBlock title={_('Referenced CVEs')}>
         {cves.length > 0 ? (
-          <BulletedList>
+          <BulletedList spacing="default">
             {cves.map(cve => {
               return (
                 <li key={cve}>
