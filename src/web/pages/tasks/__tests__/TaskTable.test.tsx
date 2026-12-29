@@ -5,6 +5,7 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import {rendererWith, fireEvent, screen} from 'web/testing';
+import Features from 'gmp/capabilities/features';
 import CollectionCounts from 'gmp/collection/collection-counts';
 import QueryFilter from 'gmp/models/filter/query-filter';
 import Task, {TASK_STATUS} from 'gmp/models/task';
@@ -89,6 +90,38 @@ const createGmp = () => ({
 });
 
 describe('TaskTable tests', () => {
+  test('should link to the container image target from the task preview', () => {
+    const containerTask = Task.fromElement({
+      _id: 'container-task-1',
+      name: 'Container image scan',
+      status: TASK_STATUS.done,
+      oci_image_target: {_id: 'oci123', name: 'my-container-image'},
+    });
+    const {render} = rendererWith({
+      gmp: createGmp(),
+      capabilities: true,
+      features: new Features(['ENABLE_CONTAINER_SCANNING']),
+      router: true,
+      store: true,
+    });
+    render(
+      <Table
+        entities={[containerTask]}
+        entitiesCounts={counts}
+        filter={filter}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Show preview for Container image scan',
+      }),
+    );
+    expect(
+      screen.getByRole('link', {name: 'my-container-image'}),
+    ).toHaveAttribute('href', '/oci-image-target/oci123');
+  });
+
   test('should render', () => {
     const handleReportImport = testing.fn();
     const handleTaskClone = testing.fn();

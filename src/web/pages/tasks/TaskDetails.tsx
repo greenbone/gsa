@@ -16,7 +16,6 @@ import DateTime from 'web/components/date/DateTime';
 import HorizontalSep from 'web/components/layout/HorizontalSep';
 import Layout from 'web/components/layout/Layout';
 import DetailsLink from 'web/components/link/DetailsLink';
-import Link from 'web/components/link/Link';
 import DetailsTable from 'web/components/table/DetailsTable';
 import TableBody from 'web/components/table/TableBody';
 import TableData from 'web/components/table/TableData';
@@ -26,7 +25,6 @@ import useFeatures from 'web/hooks/useFeatures';
 import useGmp from 'web/hooks/useGmp';
 import useShallowEqualSelector from 'web/hooks/useShallowEqualSelector';
 import useTranslation from 'web/hooks/useTranslation';
-import {ROUTES} from 'web/route-paths';
 import {
   loadEntity as loadScanConfig,
   selector as scanConfigSelector,
@@ -156,9 +154,13 @@ const TaskDetails = ({entity, links = true}: TaskDetailsProps) => {
 
       {isContainerScanning && isDefined(ociImageTarget?.name) && (
         <DetailsBlock title={_('Container Image Target')}>
-          <Link textOnly={!links} to={ROUTES.ociImageTargets.url}>
+          <DetailsLink
+            id={ociImageTarget.id}
+            textOnly={!links}
+            type="ociimagetarget"
+          >
             {ociImageTarget.name}
-          </Link>
+          </DetailsLink>
         </DetailsBlock>
       )}
 
