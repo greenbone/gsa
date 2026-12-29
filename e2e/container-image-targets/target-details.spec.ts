@@ -10,6 +10,11 @@ const targetId = 'target-1';
 const targetName = 'Registry fixture target';
 const targetPath = `/oci-image-target/${targetId}`;
 const listPath = '/oci-image-targets';
+const taskId = 'container-task-1';
+const taskXml = `<task id="${taskId}">
+  <name>Container image scan</name><status>Done</status><usage_type>scan</usage_type>
+  <oci_image_target id="${targetId}"><name>${targetName}</name></oci_image_target>
+</task>`;
 const references = Array.from({length: 6}, (_, i) =>
   i === 0
     ? `registry.example.com/long-tag:${'w'.repeat(128)}`
@@ -81,6 +86,11 @@ test.beforeEach(async ({page}) => {
         command,
         `${targetXml}<oci_image_targets start="1" max="-1"/><oci_image_target_count>1<filtered>1</filtered><page>1</page></oci_image_target_count>`,
       );
+    } else if (
+      command === 'get_task' &&
+      searchParams.get('task_id') === taskId
+    ) {
+      body = `<${command}><get_tasks_response status="200" status_text="OK">${taskXml}</get_tasks_response></${command}>`;
     } else if (command === 'get_oci_image_target') {
       if (searchParams.get('oci_image_target_id') !== targetId) {
         return route.fulfill({
@@ -89,6 +99,14 @@ test.beforeEach(async ({page}) => {
         });
       }
       body = `<${command}><get_oci_image_targets_response status="200" status_text="OK">${targetXml}</get_oci_image_targets_response></${command}>`;
+    } else if (
+      command === 'get_permissions' &&
+      searchParams.get('filter')?.includes(`resource_uuid=${taskId}`)
+    ) {
+      body = response(
+        command,
+        '<permissions start="1" max="-1"/><permission_count>0<filtered>0</filtered><page>0</page></permission_count>',
+      );
     } else if (command === 'get_permissions') {
       expect(searchParams.get('filter')).toContain(`resource_uuid=${targetId}`);
       body = response(
@@ -118,6 +136,17 @@ test.beforeEach(async ({page}) => {
     });
   });
   await login(page, {username: 'fixture-user', password: 'fixture-password'});
+});
+
+test('opens the linked container image target from task details', async ({
+  page,
+}) => {
+  await page.goto(`/task/${taskId}`);
+  await page.getByRole('link', {name: targetName, exact: true}).click();
+  await expect(page).toHaveURL(new RegExp(`${targetPath}$`));
+  await expect(
+    page.getByRole('row', {name: /^Image References/}).getByRole('listitem'),
+  ).toHaveText(references);
 });
 
 test('opens a target preview and navigates to its details from the magnifier', async ({
