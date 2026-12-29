@@ -1671,42 +1671,6 @@
       "fingerprint": "src/web/pages/cves/Details.jsx|typescript(restrict-template-expressions)|Invalid type used in template literal expression.|34|<TableData>{`${title}`}</TableData>"
     },
     {
-      "filename": "src/web/pages/extras/cvssV4/Metrics.jsx",
-      "code": "gsa(prop-types)",
-      "message": "Prop \"handleOptionChange\" is used but is not declared in propTypes.",
-      "location": {
-        "line": 8,
-        "column": 17,
-        "offset": 165
-      },
-      "sourceLine": "const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {",
-      "fingerprint": "src/web/pages/extras/cvssV4/Metrics.jsx|gsa(prop-types)|Prop \"handleOptionChange\" is used but is not declared in propTypes.|17|const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {"
-    },
-    {
-      "filename": "src/web/pages/extras/cvssV4/Metrics.jsx",
-      "code": "gsa(prop-types)",
-      "message": "Prop \"metrics\" is used but is not declared in propTypes.",
-      "location": {
-        "line": 8,
-        "column": 17,
-        "offset": 165
-      },
-      "sourceLine": "const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {",
-      "fingerprint": "src/web/pages/extras/cvssV4/Metrics.jsx|gsa(prop-types)|Prop \"metrics\" is used but is not declared in propTypes.|17|const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {"
-    },
-    {
-      "filename": "src/web/pages/extras/cvssV4/Metrics.jsx",
-      "code": "gsa(prop-types)",
-      "message": "Prop \"selectedOptions\" is used but is not declared in propTypes.",
-      "location": {
-        "line": 8,
-        "column": 17,
-        "offset": 165
-      },
-      "sourceLine": "const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {",
-      "fingerprint": "src/web/pages/extras/cvssV4/Metrics.jsx|gsa(prop-types)|Prop \"selectedOptions\" is used but is not declared in propTypes.|17|const Metrics = ({metrics, selectedOptions, handleOptionChange}) => {"
-    },
-    {
       "filename": "src/web/pages/groups/GroupComponent.jsx",
       "code": "typescript(no-floating-promises)",
       "message": "Promises must be awaited, add void operator to ignore.",
