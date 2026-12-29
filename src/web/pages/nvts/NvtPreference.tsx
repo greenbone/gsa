@@ -36,6 +36,8 @@ interface NvtPreferenceProps {
   onChange: (change: NvtPreferenceChange) => void;
 }
 
+type NvtPreferenceInputType = 'checkbox' | 'password' | 'file' | 'radio';
+
 const StyledTableData = styled(TableData)`
   overflow-wrap: break-word;
   white-space: normal;
@@ -69,10 +71,17 @@ const NvtPreference = ({
   };
 
   const {type} = preference;
+  const inputType: NvtPreferenceInputType | undefined =
+    type === 'checkbox' ||
+    type === 'password' ||
+    type === 'file' ||
+    type === 'radio'
+      ? type
+      : undefined;
 
   let input: React.ReactNode;
 
-  if (type === 'checkbox') {
+  if (inputType === 'checkbox') {
     input = (
       <YesNoRadio
         convert={noopConvert}
@@ -82,7 +91,7 @@ const NvtPreference = ({
         onChange={onPreferenceChange}
       />
     );
-  } else if (type === 'password') {
+  } else if (inputType === 'password') {
     input = (
       <Column>
         <Checkbox
@@ -97,7 +106,7 @@ const NvtPreference = ({
         />
       </Column>
     );
-  } else if (type === 'file') {
+  } else if (inputType === 'file') {
     input = (
       <Column>
         <Checkbox
@@ -118,7 +127,7 @@ const NvtPreference = ({
         />
       </Column>
     );
-  } else if (type === 'radio') {
+  } else if (inputType === 'radio') {
     input = (
       <Column>
         <Radio
