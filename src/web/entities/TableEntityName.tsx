@@ -27,11 +27,13 @@ const NameLayout = styled.span`
   vertical-align: middle;
 `;
 
+export const ROW_PREVIEW_SLOT_WIDTH = '36px';
+
 const PreviewSlot = styled.span`
   display: inline-flex;
   align-items: center;
-  flex: 0 0 36px;
-  width: 36px;
+  flex: 0 0 ${ROW_PREVIEW_SLOT_WIDTH};
+  width: ${ROW_PREVIEW_SLOT_WIDTH};
 `;
 
 const TableEntityName = ({
