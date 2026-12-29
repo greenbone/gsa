@@ -16,8 +16,6 @@ const entity = new OciImageTarget({
   name: 'Test Container Image Target',
   imageReferences: ['repo/image:tag', 'repo2/image2:tag2'],
   credential: new Model({id: 'cred-1', name: 'Test Credential'}),
-  reverseLookupOnly: false,
-  reverseLookupUnify: false,
   userCapabilities: new EverythingCapabilities(),
 });
 
@@ -108,8 +106,6 @@ describe('ContainerImageTargetRow tests', () => {
       name: 'Test Container Image Target',
       imageReferences: ['repo/image:tag', 'repo2/image2:tag2'],
       credential: undefined,
-      reverseLookupOnly: false,
-      reverseLookupUnify: false,
       userCapabilities: new EverythingCapabilities(),
     });
     const {render} = rendererWithTableBody({
@@ -125,8 +121,6 @@ describe('ContainerImageTargetRow tests', () => {
       id: 'target-1',
       name: 'Test Container Image Target',
       credential: new Model({id: 'cred-1', name: 'Test Credential'}),
-      reverseLookupOnly: false,
-      reverseLookupUnify: false,
       userCapabilities: new EverythingCapabilities(),
     });
     const {render} = rendererWithTableBody({
@@ -145,8 +139,6 @@ describe('ContainerImageTargetRow tests', () => {
       name: 'Test Container Image Target',
       imageReferences: [],
       credential: new Model({id: 'cred-1', name: 'Test Credential'}),
-      reverseLookupOnly: false,
-      reverseLookupUnify: false,
       userCapabilities: new EverythingCapabilities(),
     });
     const {render} = rendererWithTableBody({

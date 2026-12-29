@@ -179,7 +179,6 @@ test('opens a target preview and navigates to its details from the magnifier', a
   await expect(detailsExclusions).toHaveText(excludedImages);
   await expectWrappedText(detailsReferences.first());
   await expectWrappedText(detailsExclusions.first());
-  await expect(page.getByRole('cell', {name: /Reverse Lookup/})).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`${listPath}$`));
 
   const collapse = page.getByRole('button', {
@@ -204,7 +203,6 @@ test('opens a target preview and navigates to its details from the magnifier', a
   await expect(detailsExclusions).toHaveText(excludedImages);
   await expectWrappedText(detailsReferences.first());
   await expectWrappedText(detailsExclusions.first());
-  await expect(page.getByRole('cell', {name: /Reverse Lookup/})).toHaveCount(0);
 
   await expect(page.getByRole('tab', {name: 'Information'})).toHaveAttribute(
     'aria-selected',

@@ -6,7 +6,6 @@
 import {describe, test, expect} from '@gsa/testing';
 import OciImageTarget from 'gmp/models/oci-image-target';
 import {testModel} from 'gmp/models/testing';
-import {YES_VALUE, NO_VALUE} from 'gmp/parser';
 
 describe('OciImageTarget model tests', () => {
   testModel(OciImageTarget, 'ociimagetarget');
@@ -19,8 +18,6 @@ describe('OciImageTarget model tests', () => {
     expect(target.imageReferences).toEqual([]);
     expect(target.excludeImages).toEqual([]);
     expect(target.credential).toBeUndefined();
-    expect(target.reverseLookupOnly).toBe(false);
-    expect(target.reverseLookupUnify).toBe(false);
   });
 
   test('should parse defaults', () => {
@@ -31,8 +28,6 @@ describe('OciImageTarget model tests', () => {
     expect(target.imageReferences).toEqual([]);
     expect(target.excludeImages).toEqual([]);
     expect(target.credential).toBeUndefined();
-    expect(target.reverseLookupOnly).toBe(false);
-    expect(target.reverseLookupUnify).toBe(false);
   });
 
   test('should parse imageReferences', () => {
@@ -67,46 +62,16 @@ describe('OciImageTarget model tests', () => {
     expect(target.credential).toBeUndefined();
   });
 
-  test('should parse reverseLookupOnly', () => {
-    const targetTrue = OciImageTarget.fromElement({
-      _id: 'test-id',
-      reverse_lookup_only: YES_VALUE,
-    });
-    expect(targetTrue.reverseLookupOnly).toEqual(true);
-    const targetFalse = OciImageTarget.fromElement({
-      _id: 'test-id',
-      reverse_lookup_only: NO_VALUE,
-    });
-    expect(targetFalse.reverseLookupOnly).toEqual(false);
-  });
-
-  test('should parse reverseLookupUnify', () => {
-    const targetTrue = OciImageTarget.fromElement({
-      _id: 'test-id',
-      reverse_lookup_unify: YES_VALUE,
-    });
-    expect(targetTrue.reverseLookupUnify).toEqual(true);
-    const targetFalse = OciImageTarget.fromElement({
-      _id: 'test-id',
-      reverse_lookup_unify: NO_VALUE,
-    });
-    expect(targetFalse.reverseLookupUnify).toEqual(false);
-  });
-
   test('should parse all fields together', () => {
     const target = OciImageTarget.fromElement({
       _id: 'test-id',
       image_references: 'imgA,imgB',
       exclude_images: 'exclA,exclB',
       credential: {_id: 'cred-2', name: 'Cred2'},
-      reverse_lookup_only: YES_VALUE,
-      reverse_lookup_unify: NO_VALUE,
     });
     expect(target.imageReferences).toEqual(['imgA', 'imgB']);
     expect(target.excludeImages).toEqual(['exclA', 'exclB']);
     expect(target.credential?.id).toEqual('cred-2');
     expect(target.credential?.name).toEqual('Cred2');
-    expect(target.reverseLookupOnly).toEqual(true);
-    expect(target.reverseLookupUnify).toEqual(false);
   });
 });
