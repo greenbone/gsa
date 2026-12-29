@@ -5,16 +5,15 @@
 
 import {describe, test, expect, testing} from '@gsa/testing';
 import LanguageDetector from 'gmp/locale/detector';
-import {isFunction} from 'gmp/utils/identity';
 
 describe('LanguageDetector tests', () => {
   test('should be a i18next language detector', () => {
     expect(LanguageDetector.type).toEqual('languageDetector');
 
     const detector = new LanguageDetector();
-    expect(isFunction(detector.cacheUserLanguage)).toEqual(true);
-    expect(isFunction(detector.detect)).toEqual(true);
-    expect(isFunction(detector.init)).toEqual(true);
+    expect(typeof detector.cacheUserLanguage).toEqual('function');
+    expect(typeof detector.detect).toEqual('function');
+    expect(typeof detector.init).toEqual('function');
   });
 
   test('should detect language from store', () => {

@@ -88,7 +88,6 @@ describe('translateLazy tests', () => {
   test('should lazy translate', () => {
     setLocale('en');
 
-    expect(_l('Foo').toString).toBeDefined();
     expect(_l('Foo').toString()).toEqual('Foo');
     expect('' + _l('Foo')).toEqual('Foo');
     expect(`${_l('Foo')}`).toEqual('Foo');

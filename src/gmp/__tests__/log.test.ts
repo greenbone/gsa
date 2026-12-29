@@ -67,8 +67,8 @@ describe('log tests', () => {
     expect(isFunction(newLogger.trace)).toEqual(true);
     // @ts-expect-error
     expect(newLogger.silent).toBeUndefined();
-    expect(isFunction(newLogger.setLevel)).toEqual(true);
-    expect(isFunction(newLogger.setDefaultLevel)).toEqual(true);
+    expect(typeof newLogger.setLevel).toEqual('function');
+    expect(typeof newLogger.setDefaultLevel).toEqual('function');
     expect(newLogger.defaultLogValue).toEqual(LogLevels.error);
   });
 
@@ -127,7 +127,7 @@ describe('log tests', () => {
 
     const newLogger = logger.getLogger('foo.bar');
     expect(newLogger.defaultLogValue).toEqual(LogLevels.error);
-    expect(isFunction(newLogger.setLevel)).toEqual(true);
+    expect(typeof newLogger.setLevel).toEqual('function');
 
     newLogger.setLevel('debug');
     expect(newLogger.logValue).toEqual(LogLevels.debug);
@@ -139,7 +139,7 @@ describe('log tests', () => {
 
     const newLogger = logger.getLogger('foo.bar');
     expect(newLogger.defaultLogValue).toEqual(LogLevels.error);
-    expect(isFunction(newLogger.setLevel)).toEqual(true);
+    expect(typeof newLogger.setLevel).toEqual('function');
 
     // @ts-expect-error
     newLogger.setLevel('foo');

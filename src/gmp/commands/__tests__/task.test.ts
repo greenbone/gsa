@@ -943,22 +943,23 @@ describe('TaskCommand tests', () => {
       },
     });
     const actionResponse = createActionResultResponse();
+    const request = testing
+      .fn()
+      .mockResolvedValueOnce(response)
+      .mockResolvedValueOnce(actionResponse);
     const fakeHttp = {
-      request: testing
-        .fn()
-        .mockResolvedValueOnce(response)
-        .mockResolvedValueOnce(actionResponse),
+      request,
     } as unknown as Http;
 
     const cmd = new TaskCommand(fakeHttp);
     const result = await cmd.start({id: 'task1'});
 
-    expect(fakeHttp.request).toHaveBeenNthCalledWith(1, 'get', {
+    expect(request).toHaveBeenNthCalledWith(1, 'get', {
       args: {
         cmd: 'get_feeds',
       },
     });
-    expect(fakeHttp.request).toHaveBeenNthCalledWith(2, 'post', {
+    expect(request).toHaveBeenNthCalledWith(2, 'post', {
       data: {
         cmd: 'start_task',
         task_id: 'task1',

@@ -51,7 +51,7 @@ describe('Details Filter Dialog for Audit report', () => {
     expect(screen.getByText('Compliance')).toBeInTheDocument();
 
     const filterGroup = screen.getByTestId('compliance-levels-filter-group');
-    const {queryAllByRole} = within(filterGroup);
+    const filterQueries = within(filterGroup);
 
     const yesCheckbox = screen.getByTestId('compliance-state-yes');
     const noCheckbox = screen.getByTestId('compliance-state-no');
@@ -65,7 +65,7 @@ describe('Details Filter Dialog for Audit report', () => {
     expect(incompleteCheckbox).toHaveTextContent('Incomplete');
     expect(undefinedCheckbox).toHaveTextContent('Undefined');
 
-    const checkboxes = queryAllByRole('checkbox');
+    const checkboxes = filterQueries.queryAllByRole('checkbox');
     expect(checkboxes).toHaveLength(4);
     expect(screen.getByText('Solution Type')).toBeInTheDocument();
     expect(screen.getByText('Vulnerability')).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe('Details Filter Dialog for Audit report', () => {
 
     const filterGroup = screen.getByTestId('severity-levels-filter-group');
 
-    const {queryAllByRole} = within(filterGroup);
+    const filterQueries = within(filterGroup);
 
     const highCheckbox = screen.getByTestId('severity-class-High');
     const mediumCheckbox = screen.getByTestId('severity-class-Medium');
@@ -142,7 +142,7 @@ describe('Details Filter Dialog for Audit report', () => {
     expect(logCheckbox).toHaveTextContent('Log');
     expect(falsePositiveCheckbox).toHaveTextContent('False Pos.');
 
-    const checkboxes = queryAllByRole('checkbox');
+    const checkboxes = filterQueries.queryAllByRole('checkbox');
     expect(checkboxes).toHaveLength(5);
 
     expect(screen.getByText('Severity')).toBeInTheDocument();

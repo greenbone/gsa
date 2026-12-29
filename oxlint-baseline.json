@@ -15,54 +15,6 @@
       "fingerprint": "e2e/tickets/ticket-fixtures.ts|eslint(no-empty-pattern)|Empty object binding pattern|28|createdTicketIds: async ({}, fixtureUse) => {"
     },
     {
-      "filename": "src/gmp/__tests__/log.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 71,
-        "column": 33,
-        "offset": 1895
-      },
-      "sourceLine": "expect(isFunction(newLogger.setDefaultLevel)).toEqual(true);",
-      "fingerprint": "src/gmp/__tests__/log.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|33|expect(isFunction(newLogger.setDefaultLevel)).toEqual(true);"
-    },
-    {
-      "filename": "src/gmp/__tests__/log.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 142,
-        "column": 33,
-        "offset": 4464
-      },
-      "sourceLine": "expect(isFunction(newLogger.setLevel)).toEqual(true);",
-      "fingerprint": "src/gmp/__tests__/log.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|33|expect(isFunction(newLogger.setLevel)).toEqual(true);"
-    },
-    {
-      "filename": "src/gmp/commands/__tests__/task.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 956,
-        "column": 21,
-        "offset": 28322
-      },
-      "sourceLine": "expect(fakeHttp.request).toHaveBeenNthCalledWith(1, 'get', {",
-      "fingerprint": "src/gmp/commands/__tests__/task.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|21|expect(fakeHttp.request).toHaveBeenNthCalledWith(1, 'get', {"
-    },
-    {
-      "filename": "src/gmp/commands/__tests__/task.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 961,
-        "column": 21,
-        "offset": 28444
-      },
-      "sourceLine": "expect(fakeHttp.request).toHaveBeenNthCalledWith(2, 'post', {",
-      "fingerprint": "src/gmp/commands/__tests__/task.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|21|expect(fakeHttp.request).toHaveBeenNthCalledWith(2, 'post', {"
-    },
-    {
       "filename": "src/gmp/commands/info-entities.ts",
       "code": "typescript(unbound-method)",
       "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
@@ -87,54 +39,6 @@
       "fingerprint": "src/gmp/commands/resource-names.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|33|entitiesParseFunc: this.parseResourceNamesEntities,"
     },
     {
-      "filename": "src/gmp/http/__tests__/http.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 237,
-        "column": 16,
-        "offset": 7044
-      },
-      "sourceLine": "expect(xhr.open).toHaveBeenCalledWith(",
-      "fingerprint": "src/gmp/http/__tests__/http.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|16|expect(xhr.open).toHaveBeenCalledWith("
-    },
-    {
-      "filename": "src/gmp/http/__tests__/http.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 198,
-        "column": 16,
-        "offset": 5831
-      },
-      "sourceLine": "expect(xhr.send).toHaveBeenCalledWith(formData);",
-      "fingerprint": "src/gmp/http/__tests__/http.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|16|expect(xhr.send).toHaveBeenCalledWith(formData);"
-    },
-    {
-      "filename": "src/gmp/http/__tests__/http.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 243,
-        "column": 16,
-        "offset": 7213
-      },
-      "sourceLine": "expect(xhr.send).toHaveBeenCalledWith(undefined);",
-      "fingerprint": "src/gmp/http/__tests__/http.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|16|expect(xhr.send).toHaveBeenCalledWith(undefined);"
-    },
-    {
-      "filename": "src/gmp/http/__tests__/http.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 109,
-        "column": 16,
-        "offset": 3315
-      },
-      "sourceLine": "expect(xhr.setRequestHeader).toHaveBeenCalledWith(",
-      "fingerprint": "src/gmp/http/__tests__/http.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|16|expect(xhr.setRequestHeader).toHaveBeenCalledWith("
-    },
-    {
       "filename": "src/gmp/http/http.ts",
       "code": "typescript(no-this-alias)",
       "message": "Unexpected aliasing of 'this' to local variable.",
@@ -147,64 +51,16 @@
       "fingerprint": "src/gmp/http/http.ts|typescript(no-this-alias)|Unexpected aliasing of 'this' to local variable.|11|const self = this;"
     },
     {
-      "filename": "src/gmp/locale/__tests__/detector.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 15,
-        "column": 32,
-        "offset": 500
-      },
-      "sourceLine": "expect(isFunction(detector.cacheUserLanguage)).toEqual(true);",
-      "fingerprint": "src/gmp/locale/__tests__/detector.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|32|expect(isFunction(detector.cacheUserLanguage)).toEqual(true);"
-    },
-    {
-      "filename": "src/gmp/locale/__tests__/detector.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 16,
-        "column": 32,
-        "offset": 566
-      },
-      "sourceLine": "expect(isFunction(detector.detect)).toEqual(true);",
-      "fingerprint": "src/gmp/locale/__tests__/detector.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|32|expect(isFunction(detector.detect)).toEqual(true);"
-    },
-    {
-      "filename": "src/gmp/locale/__tests__/detector.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 17,
-        "column": 32,
-        "offset": 621
-      },
-      "sourceLine": "expect(isFunction(detector.init)).toEqual(true);",
-      "fingerprint": "src/gmp/locale/__tests__/detector.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|32|expect(isFunction(detector.init)).toEqual(true);"
-    },
-    {
       "filename": "src/gmp/locale/__tests__/lang.test.ts",
       "code": "typescript(restrict-template-expressions)",
       "message": "Invalid type used in template literal expression.",
       "location": {
-        "line": 94,
+        "line": 93,
         "column": 15,
-        "offset": 2384
+        "offset": 2338
       },
       "sourceLine": "expect(`${_l('Foo')}`).toEqual('Foo');",
       "fingerprint": "src/gmp/locale/__tests__/lang.test.ts|typescript(restrict-template-expressions)|Invalid type used in template literal expression.|15|expect(`${_l('Foo')}`).toEqual('Foo');"
-    },
-    {
-      "filename": "src/gmp/locale/__tests__/lang.test.ts",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 91,
-        "column": 22,
-        "offset": 2253
-      },
-      "sourceLine": "expect(_l('Foo').toString).toBeDefined();",
-      "fingerprint": "src/gmp/locale/__tests__/lang.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|22|expect(_l('Foo').toString).toBeDefined();"
     },
     {
       "filename": "src/gmp/locale/lang.ts",
@@ -2029,42 +1885,6 @@
       },
       "sourceLine": "preferences[name] = value;",
       "fingerprint": "src/web/pages/reportformats/Dialog.jsx|react(immutability)|This value cannot be modified|7|preferences[name] = value;"
-    },
-    {
-      "filename": "src/web/pages/reports/__tests__/AuditReportFilterDialog.test.tsx",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 49,
-        "column": 12,
-        "offset": 1451
-      },
-      "sourceLine": "const {getByTestId, getAllByRole} = within(filterGroup);",
-      "fingerprint": "src/web/pages/reports/__tests__/AuditReportFilterDialog.test.tsx|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|12|const {getByTestId, getAllByRole} = within(filterGroup);"
-    },
-    {
-      "filename": "src/web/pages/reports/__tests__/AuditReportFilterDialog.test.tsx",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 49,
-        "column": 25,
-        "offset": 1464
-      },
-      "sourceLine": "const {getByTestId, getAllByRole} = within(filterGroup);",
-      "fingerprint": "src/web/pages/reports/__tests__/AuditReportFilterDialog.test.tsx|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|25|const {getByTestId, getAllByRole} = within(filterGroup);"
-    },
-    {
-      "filename": "src/web/pages/reports/__tests__/ReportDetailsFilterDialog.test.tsx",
-      "code": "typescript(unbound-method)",
-      "message": "Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
-      "location": {
-        "line": 129,
-        "column": 12,
-        "offset": 4320
-      },
-      "sourceLine": "const {queryAllByRole} = within(filterGroup);",
-      "fingerprint": "src/web/pages/reports/__tests__/ReportDetailsFilterDialog.test.tsx|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|12|const {queryAllByRole} = within(filterGroup);"
     },
     {
       "filename": "src/web/pages/reports/__tests__/Summary.test.tsx",

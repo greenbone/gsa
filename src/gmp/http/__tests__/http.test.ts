@@ -23,16 +23,19 @@ const createHttp = (options?: Partial<HttpOptions>, sessionOptions?) => {
 };
 
 const createXHR = (status: number, response = '') => {
+  const methods = {
+    open: testing.fn(),
+    send: testing.fn(),
+    setRequestHeader: testing.fn(),
+  };
   return {
     status,
     response,
-    open: testing.fn(),
-    send: testing.fn(),
+    ...methods,
     onload: testing.fn(),
     onerror: testing.fn(),
     ontimeout: testing.fn(),
-    setRequestHeader: testing.fn(),
-  } as unknown as XMLHttpRequest;
+  } as unknown as Omit<XMLHttpRequest, keyof typeof methods> & typeof methods;
 };
 
 describe('Http tests', () => {

@@ -46,18 +46,22 @@ describe('AuditReportFilterDialog tests', () => {
     expect(screen.getByText('Compliance')).toBeVisible();
 
     const filterGroup = screen.getByTestId('compliance-levels-filter-group');
-    const {getByTestId, getAllByRole} = within(filterGroup);
+    const filterQueries = within(filterGroup);
 
-    expect(getByTestId('compliance-state-yes')).toHaveTextContent('Yes');
-    expect(getByTestId('compliance-state-no')).toHaveTextContent('No');
-    expect(getByTestId('compliance-state-incomplete')).toHaveTextContent(
-      'Incomplete',
+    expect(filterQueries.getByTestId('compliance-state-yes')).toHaveTextContent(
+      'Yes',
     );
-    expect(getByTestId('compliance-state-undefined')).toHaveTextContent(
-      'Undefined',
+    expect(filterQueries.getByTestId('compliance-state-no')).toHaveTextContent(
+      'No',
     );
+    expect(
+      filterQueries.getByTestId('compliance-state-incomplete'),
+    ).toHaveTextContent('Incomplete');
+    expect(
+      filterQueries.getByTestId('compliance-state-undefined'),
+    ).toHaveTextContent('Undefined');
 
-    expect(getAllByRole('checkbox')).toHaveLength(4);
+    expect(filterQueries.getAllByRole('checkbox')).toHaveLength(4);
 
     expect(screen.getByText('QoD')).toBeVisible();
     expect(screen.getByText('From Task (name)')).toBeVisible();
