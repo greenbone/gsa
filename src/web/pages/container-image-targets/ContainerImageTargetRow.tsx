@@ -133,7 +133,7 @@ const ContainerImageTargetRow = ({
         type="ociimagetarget"
       />
       <TableData>
-        <BulletedList items={entity.imageReferences} wrap />
+        <BulletedList wrap items={entity.imageReferences} />
       </TableData>
       <TableData>
         <Cred cred={entity.credential} links={links} title={_('Credential')} />

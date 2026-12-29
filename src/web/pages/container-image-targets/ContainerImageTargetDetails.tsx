@@ -45,14 +45,14 @@ const ContainerImageTargetDetails = ({
           <TableRow>
             <TableDataAlignTop>{_('Image References')}</TableDataAlignTop>
             <TableData>
-              <BulletedList items={imageReferences} wrap />
+              <BulletedList wrap items={imageReferences} />
             </TableData>
           </TableRow>
           {excludeImages.length > 0 && (
             <TableRow>
               <TableDataAlignTop>{_('Exclude Images')}</TableDataAlignTop>
               <TableData>
-                <BulletedList items={excludeImages} wrap />
+                <BulletedList wrap items={excludeImages} />
               </TableData>
             </TableRow>
           )}
