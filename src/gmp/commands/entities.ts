@@ -48,7 +48,7 @@ interface AggregateData {
   column_info: {
     aggregate_column: {
       column: string;
-      data_type: 'unix_time' | 'integer' | 'text' | string;
+      data_type: string;
       name: string;
       stat: string;
       type: string;

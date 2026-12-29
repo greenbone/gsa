@@ -1,4 +1,3 @@
-
 {
   "version": 1,
   "generatedBy": "npm run lint:baseline:update",
@@ -62,42 +61,6 @@
       },
       "sourceLine": "expect(fakeHttp.request).toHaveBeenNthCalledWith(2, 'post', {",
       "fingerprint": "src/gmp/commands/__tests__/task.test.ts|typescript(unbound-method)|Avoid referencing unbound methods which may cause unintentional scoping of `this`.|21|expect(fakeHttp.request).toHaveBeenNthCalledWith(2, 'post', {"
-    },
-    {
-      "filename": "src/gmp/commands/entities.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "integer is overridden by string in this union type.",
-      "location": {
-        "line": 51,
-        "column": 32,
-        "offset": 1484
-      },
-      "sourceLine": "data_type: 'unix_time' | 'integer' | 'text' | string;",
-      "fingerprint": "src/gmp/commands/entities.ts|typescript(no-redundant-type-constituents)|integer is overridden by string in this union type.|32|data_type: 'unix_time' | 'integer' | 'text' | string;"
-    },
-    {
-      "filename": "src/gmp/commands/entities.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "text is overridden by string in this union type.",
-      "location": {
-        "line": 51,
-        "column": 44,
-        "offset": 1496
-      },
-      "sourceLine": "data_type: 'unix_time' | 'integer' | 'text' | string;",
-      "fingerprint": "src/gmp/commands/entities.ts|typescript(no-redundant-type-constituents)|text is overridden by string in this union type.|44|data_type: 'unix_time' | 'integer' | 'text' | string;"
-    },
-    {
-      "filename": "src/gmp/commands/entities.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "unix_time is overridden by string in this union type.",
-      "location": {
-        "line": 51,
-        "column": 18,
-        "offset": 1470
-      },
-      "sourceLine": "data_type: 'unix_time' | 'integer' | 'text' | string;",
-      "fingerprint": "src/gmp/commands/entities.ts|typescript(no-redundant-type-constituents)|unix_time is overridden by string in this union type.|18|data_type: 'unix_time' | 'integer' | 'text' | string;"
     },
     {
       "filename": "src/gmp/commands/info-entities.ts",
@@ -302,54 +265,6 @@
       },
       "sourceLine": "const {data = {}} = elem;",
       "fingerprint": "src/gmp/models/login.ts|typescript(no-useless-default-assignment)|Default value is useless because the property has type `LoginData` (not nullish). This default assignment will never be used.|19|const {data = {}} = elem;"
-    },
-    {
-      "filename": "src/gmp/models/nvt.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "checkbox is overridden by string in this union type.",
-      "location": {
-        "line": 112,
-        "column": 26,
-        "offset": 2265
-      },
-      "sourceLine": "type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;",
-      "fingerprint": "src/gmp/models/nvt.ts|typescript(no-redundant-type-constituents)|checkbox is overridden by string in this union type.|26|type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;"
-    },
-    {
-      "filename": "src/gmp/models/nvt.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "file is overridden by string in this union type.",
-      "location": {
-        "line": 112,
-        "column": 52,
-        "offset": 2291
-      },
-      "sourceLine": "type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;",
-      "fingerprint": "src/gmp/models/nvt.ts|typescript(no-redundant-type-constituents)|file is overridden by string in this union type.|52|type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;"
-    },
-    {
-      "filename": "src/gmp/models/nvt.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "password is overridden by string in this union type.",
-      "location": {
-        "line": 112,
-        "column": 39,
-        "offset": 2278
-      },
-      "sourceLine": "type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;",
-      "fingerprint": "src/gmp/models/nvt.ts|typescript(no-redundant-type-constituents)|password is overridden by string in this union type.|39|type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;"
-    },
-    {
-      "filename": "src/gmp/models/nvt.ts",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "radio is overridden by string in this union type.",
-      "location": {
-        "line": 112,
-        "column": 61,
-        "offset": 2300
-      },
-      "sourceLine": "type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;",
-      "fingerprint": "src/gmp/models/nvt.ts|typescript(no-redundant-type-constituents)|radio is overridden by string in this union type.|61|type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;"
     },
     {
       "filename": "src/gmp/models/report-format.ts",
@@ -1804,18 +1719,6 @@
       "fingerprint": "src/web/pages/groups/GroupComponent.jsx|typescript(no-floating-promises)|Promises must be awaited, add void operator to ignore.|5|gmp.users.getAll().then(response => {"
     },
     {
-      "filename": "src/web/pages/hosts/__tests__/HostComponent.test.tsx",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "\"\\\"SELECTION_FILTER\\\"\" | \"\\\"SELECTION_PAGE_CONTENTS\\\"\" | \"\\\"SELECTION_USER\\\"\" is overridden by string in this union type.",
-      "location": {
-        "line": 22,
-        "column": 18,
-        "offset": 902
-      },
-      "sourceLine": "selectionType: keyof typeof SelectionType | string;",
-      "fingerprint": "src/web/pages/hosts/__tests__/HostComponent.test.tsx|typescript(no-redundant-type-constituents)|\"\\\"SELECTION_FILTER\\\"\" | \"\\\"SELECTION_PAGE_CONTENTS\\\"\" | \"\\\"SELECTION_USER\\\"\" is overridden by string in this union type.|18|selectionType: keyof typeof SelectionType | string;"
-    },
-    {
       "filename": "src/web/pages/hosts/Identifiers.jsx",
       "code": "react(set-state-in-effect)",
       "message": "Calling setState synchronously within an effect can trigger cascading renders",
@@ -2728,18 +2631,6 @@
       "fingerprint": "src/web/pages/roles/RoleDetails.tsx|typescript(no-useless-default-assignment)|Default value is useless because the property has type `string[]` (not nullish). This default assignment will never be used.|40|const RoleDetails = ({entity: {users = [], comment}}: RoleDetailsProps) => {"
     },
     {
-      "filename": "src/web/pages/scanconfigs/ScanConfigComponent.tsx",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "'unknown' overrides all other types in this union type.",
-      "location": {
-        "line": 417,
-        "column": 29,
-        "offset": 11797
-      },
-      "sourceLine": "} catch (error: Error | unknown) {",
-      "fingerprint": "src/web/pages/scanconfigs/ScanConfigComponent.tsx|typescript(no-redundant-type-constituents)|'unknown' overrides all other types in this union type.|29|} catch (error: Error | unknown) {"
-    },
-    {
       "filename": "src/web/pages/scanconfigs/ScanConfigEditDialog.tsx",
       "code": "react(set-state-in-effect)",
       "message": "Calling setState synchronously within an effect can trigger cascading renders",
@@ -3146,18 +3037,6 @@
       },
       "sourceLine": "`Unable to find checkboxes within: ${container}.`,",
       "fingerprint": "src/web/testing/custom-queries.ts|typescript(restrict-template-expressions)|Invalid type used in template literal expression.|44|`Unable to find checkboxes within: ${container}.`,"
-    },
-    {
-      "filename": "src/web/utils/Render.tsx",
-      "code": "typescript(no-redundant-type-constituents)",
-      "message": "0 | 1 is overridden by number in this union type.",
-      "location": {
-        "line": 132,
-        "column": 11,
-        "offset": 3196
-      },
-      "sourceLine": "value?: YesNo | string | number | boolean | null,",
-      "fingerprint": "src/web/utils/Render.tsx|typescript(no-redundant-type-constituents)|0 | 1 is overridden by number in this union type.|11|value?: YesNo | string | number | boolean | null,"
     },
     {
       "filename": "src/web/utils/severity.ts",

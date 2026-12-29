@@ -311,7 +311,7 @@ const ScanConfigComponent = ({
 
     try {
       return await loadFamily(familyNameValue, configData);
-    } catch (error: Error | unknown) {
+    } catch (error: unknown) {
       closeEditConfigFamilyDialog();
       setEditScanConfigDialogError(
         error instanceof Error ? error.message : String(error),
@@ -338,7 +338,7 @@ const ScanConfigComponent = ({
 
     try {
       await loadNvt(nvtOid);
-    } catch (error: Error | unknown) {
+    } catch (error: unknown) {
       setEditScanConfigDialogError(
         error instanceof Error ? error.message : String(error),
       );
@@ -414,7 +414,7 @@ const ScanConfigComponent = ({
       await loadEditScanConfigSettings(configData.id as string);
 
       await openEditConfigFamilyDialog('Settings', configData);
-    } catch (error: Error | unknown) {
+    } catch (error: unknown) {
       setEditScanConfigDialogError(
         error instanceof Error ? error.message : String(error),
       );

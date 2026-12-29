@@ -109,14 +109,12 @@ export interface NvtElement extends ModelElement {
 
 export type NvtPreferenceValue = string | number | undefined;
 
-type NvtPreferenceType = 'checkbox' | 'password' | 'file' | 'radio' | string;
-
 export interface NvtPreference {
   default?: NvtPreferenceValue;
   hr_name?: string;
   id?: number;
   name?: string;
-  type?: NvtPreferenceType;
+  type?: string;
   value?: NvtPreferenceValue;
   alt?: NvtPreferenceValue[];
 }

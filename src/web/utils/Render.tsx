@@ -128,9 +128,7 @@ export const na = (value: string) => {
   return isEmpty(value) ? _('N/A') : value;
 };
 
-export const renderYesNo = (
-  value?: YesNo | string | number | boolean | null,
-) => {
+export const renderYesNo = (value?: string | number | boolean | null) => {
   switch (value) {
     case true:
     case 1:
