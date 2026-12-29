@@ -14,11 +14,12 @@ import {SEVERITY_RATING_CVSS_3} from 'gmp/utils/severity';
 import {currentSettingsDefaultResponse} from 'web/pages/__fixtures__/current-settings';
 import HostsDialog from 'web/pages/hosts/Dialog';
 import HostWithTargetComponent from 'web/pages/hosts/HostComponent';
+import {type SelectionTypeType} from 'web/utils/selection-type';
 
 interface SelectionDialogData {
   entities: unknown[];
   entitiesSelected: Set<{id: string}>;
-  selectionType: string;
+  selectionType: SelectionTypeType | 'OTHER';
   filter: {
     toFilterString: () => string;
     all?: () => {toFilterString: () => string};
