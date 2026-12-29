@@ -126,9 +126,6 @@ test('should load and display the target identified by the URL', async () => {
   expect(
     screen.getByRole('link', {name: 'Registry credentials'}),
   ).toHaveAttribute('href', '/credential/credential-1');
-  expect(
-    screen.queryByRole('cell', {name: /Reverse Lookup/}),
-  ).not.toBeInTheDocument();
   expect(screen.getByTestId('list-link-icon')).toHaveAttribute(
     'href',
     ROUTES.ociImageTargets.url,

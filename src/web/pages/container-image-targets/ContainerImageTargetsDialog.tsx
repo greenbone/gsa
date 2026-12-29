@@ -14,7 +14,6 @@ import FormGroup from 'web/components/form/FormGroup';
 import Radio from 'web/components/form/Radio';
 import Select from 'web/components/form/Select';
 import TextField from 'web/components/form/TextField';
-import YesNoRadio from 'web/components/form/YesNoRadio';
 import {NewIcon} from 'web/components/icon';
 import Row from 'web/components/layout/Row';
 import {useGetAllCredentials} from 'web/hooks/use-query/credentials';
@@ -43,8 +42,6 @@ interface ContainerImageTargetsDialogDefaultValues {
   hostsFilter?: Filter;
   inUse: boolean;
   name: string;
-  reverseLookupOnly: boolean;
-  reverseLookupUnify: boolean;
   targetExcludeSource: TargetExcludeSource;
   targetSource: TargetSource;
 }
@@ -62,8 +59,6 @@ interface ContainerImageTargetsDialogProps {
   hostsFilter?: Filter;
   inUse?: boolean;
   name?: string;
-  reverseLookupOnly?: boolean;
-  reverseLookupUnify?: boolean;
   credentialId?: string;
   targetSource?: TargetSource;
   targetExcludeSource?: TargetExcludeSource;
@@ -84,8 +79,6 @@ const ContainerImageTargetsDialog = ({
   hostsFilter,
   inUse = false,
   name,
-  reverseLookupOnly = false,
-  reverseLookupUnify = false,
   credentialId,
   targetSource = 'manual',
   targetExcludeSource = 'manual',
@@ -126,8 +119,6 @@ const ContainerImageTargetsDialog = ({
     hostsCount,
     hostsFilter,
     inUse,
-    reverseLookupOnly,
-    reverseLookupUnify,
     targetSource,
     targetExcludeSource,
   };
@@ -288,30 +279,6 @@ const ContainerImageTargetsDialog = ({
                 )}
               </FormGroup>
             )}
-
-            <FormGroup title={_('Reverse Lookup Only')}>
-              <YesNoRadio
-                convert={val => val === 'true'}
-                disabled={inUse}
-                name="reverseLookupOnly"
-                noValue={false}
-                value={state.reverseLookupOnly}
-                yesValue={true}
-                onChange={onValueChange}
-              />
-            </FormGroup>
-
-            <FormGroup title={_('Reverse Lookup Unify')}>
-              <YesNoRadio
-                convert={val => val === 'true'}
-                disabled={inUse}
-                name="reverseLookupUnify"
-                noValue={false}
-                value={state.reverseLookupUnify}
-                yesValue={true}
-                onChange={onValueChange}
-              />
-            </FormGroup>
           </>
         );
       }}

@@ -178,8 +178,6 @@ const ContainerImageTargetsComponent = ({
         file: data.file,
         excludeFile: data.excludeFile,
         credentialId,
-        reverseLookupOnly: data.reverseLookupOnly,
-        reverseLookupUnify: data.reverseLookupUnify,
         inUse: data.inUse,
         targetSource: data.targetSource,
         targetExcludeSource: data.targetExcludeSource,
@@ -197,8 +195,6 @@ const ContainerImageTargetsComponent = ({
         targetSource: data.targetSource || 'manual',
         targetExcludeSource: data.targetExcludeSource || 'manual',
         credentialId,
-        reverseLookupOnly: data.reverseLookupOnly,
-        reverseLookupUnify: data.reverseLookupUnify,
       };
 
       await createMutation.mutateAsync(createParams);
@@ -252,8 +248,6 @@ const ContainerImageTargetsComponent = ({
           imageReferences={(selectedTarget?.imageReferences ?? []).join(', ')}
           inUse={selectedTarget?.inUse}
           name={selectedTarget?.name}
-          reverseLookupOnly={selectedTarget?.reverseLookupOnly}
-          reverseLookupUnify={selectedTarget?.reverseLookupUnify}
           targetExcludeSource={'manual'}
           targetSource={'manual'}
           title={editDialogTitle}

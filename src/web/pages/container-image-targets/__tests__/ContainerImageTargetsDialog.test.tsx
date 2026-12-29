@@ -31,8 +31,6 @@ describe('ContainerImageTargetsDialog tests', () => {
     expect(screen.getByText('Image References')).toBeInTheDocument();
     expect(screen.getByText('Exclude Images')).toBeInTheDocument();
     expect(screen.getByText('Credential')).toBeInTheDocument();
-    expect(screen.getByText('Reverse Lookup Only')).toBeInTheDocument();
-    expect(screen.getByText('Reverse Lookup Unify')).toBeInTheDocument();
   });
 
   test('should render with custom title', () => {
@@ -75,8 +73,6 @@ describe('ContainerImageTargetsDialog tests', () => {
       imageReferences: '',
       inUse: false,
       name: 'My Target',
-      reverseLookupOnly: false,
-      reverseLookupUnify: false,
       targetExcludeSource: 'manual',
       targetSource: 'manual',
     });
