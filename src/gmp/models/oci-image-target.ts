@@ -4,7 +4,7 @@
  */
 
 import Model, {type ModelElement, type ModelProperties} from 'gmp/models/model';
-import {parseCsv, parseBoolean, type YesNo} from 'gmp/parser';
+import {parseCsv} from 'gmp/parser';
 import {isDefined} from 'gmp/utils/identity';
 import {isEmpty} from 'gmp/utils/string';
 
@@ -12,16 +12,12 @@ interface OciImageTargetElement extends ModelElement {
   image_references?: string;
   exclude_images?: string;
   credential?: ModelElement;
-  reverse_lookup_only?: YesNo;
-  reverse_lookup_unify?: YesNo;
 }
 
 interface OciImageTargetProperties extends ModelProperties {
   imageReferences?: string[];
   excludeImages?: string[];
   credential?: Model;
-  reverseLookupOnly?: boolean;
-  reverseLookupUnify?: boolean;
 }
 
 class OciImageTarget extends Model {
@@ -30,15 +26,11 @@ class OciImageTarget extends Model {
   readonly imageReferences: string[];
   readonly excludeImages: string[];
   readonly credential?: Model;
-  readonly reverseLookupOnly: boolean;
-  readonly reverseLookupUnify: boolean;
 
   constructor({
     imageReferences = [],
     excludeImages = [],
     credential,
-    reverseLookupOnly = false,
-    reverseLookupUnify = false,
     ...properties
   }: OciImageTargetProperties) {
     super(properties);
@@ -46,8 +38,6 @@ class OciImageTarget extends Model {
     this.imageReferences = imageReferences;
     this.excludeImages = excludeImages;
     this.credential = credential;
-    this.reverseLookupOnly = reverseLookupOnly;
-    this.reverseLookupUnify = reverseLookupUnify;
   }
 
   static fromElement(element: OciImageTargetElement): OciImageTarget {
@@ -67,8 +57,6 @@ class OciImageTarget extends Model {
 
     ret.imageReferences = parseCsv(element.image_references);
     ret.excludeImages = parseCsv(element.exclude_images);
-    ret.reverseLookupOnly = parseBoolean(element.reverse_lookup_only);
-    ret.reverseLookupUnify = parseBoolean(element.reverse_lookup_unify);
 
     return ret;
   }

@@ -18,8 +18,6 @@ export interface OciImageTargetCreateParams {
   credentialId?: string;
   excludeImages?: string;
   hosts?: string;
-  reverseLookupOnly?: boolean;
-  reverseLookupUnify?: boolean;
   targetSource?: string;
   targetExcludeSource?: string;
   file?: File;
@@ -36,8 +34,6 @@ export interface OciImageTargetSaveParams {
   excludeImages?: string;
   excludeFile?: File;
   file?: File;
-  reverseLookupOnly?: boolean;
-  reverseLookupUnify?: boolean;
   inUse?: boolean;
   targetSource?: string;
   targetExcludeSource?: string;
@@ -60,8 +56,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
     targetExcludeSource,
     hosts,
     excludeImages,
-    reverseLookupOnly,
-    reverseLookupUnify,
     file,
     excludeFile,
     hostsFilter,
@@ -74,8 +68,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
       credentialId,
       excludeImages,
       hosts,
-      reverseLookupOnly,
-      reverseLookupUnify,
       targetSource,
       targetExcludeSource,
     });
@@ -88,8 +80,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
       target_exclude_source: targetExcludeSource,
       hosts,
       image_references: imageReferences,
-      reverse_lookup_only: parseYesNo(reverseLookupOnly),
-      reverse_lookup_unify: parseYesNo(reverseLookupUnify),
       credential_id: credentialId,
       file,
       exclude_file: excludeFile,
@@ -107,8 +97,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
     excludeImages,
     excludeFile,
     file,
-    reverseLookupOnly,
-    reverseLookupUnify,
     inUse,
     targetSource,
     targetExcludeSource,
@@ -122,8 +110,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
       excludeImages,
       excludeFile,
       file,
-      reverseLookupOnly,
-      reverseLookupUnify,
       inUse,
       targetSource,
       targetExcludeSource,
@@ -138,8 +124,6 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
       credential_id: credentialId,
       exclude_file: excludeFile,
       file,
-      reverse_lookup_only: parseYesNo(reverseLookupOnly),
-      reverse_lookup_unify: parseYesNo(reverseLookupUnify),
       in_use: parseYesNo(inUse),
       target_source: targetSource,
       target_exclude_source: targetExcludeSource,
@@ -149,7 +133,7 @@ class OciImageTargetCommand extends EntityCommand<OciImageTarget> {
 
   getElementFromRoot(root: Element): Element {
     // @ts-expect-error
-    return root.get_oci_image_target.get_oci_image_target_response
+    return root.get_oci_image_target.get_oci_image_targets_response
       .oci_image_target;
   }
 }

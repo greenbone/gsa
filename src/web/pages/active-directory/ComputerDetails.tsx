@@ -8,6 +8,7 @@ import styled from 'styled-components';
 import {type DirectoryComputer} from 'gmp/models/active-directory';
 import {isDefined} from 'gmp/utils/identity';
 import Badge, {EThemeColors} from 'web/components/badge/StatusBadge';
+import BulletedList from 'web/components/layout/BulletedList';
 import Column from 'web/components/layout/Column';
 import InfoTable from 'web/components/table/InfoTable';
 import TableBody from 'web/components/table/TableBody';
@@ -113,13 +114,7 @@ const ComputerDetails = ({
     if (servicePrincipalNames.length > 0) {
       value = (
         <Column gap="xxs">
-          <ul
-            style={{margin: 0, paddingInlineStart: 'var(--mantine-spacing-md)'}}
-          >
-            {servicePrincipalNames.map(servicePrincipalName => (
-              <li key={servicePrincipalName}>{servicePrincipalName}</li>
-            ))}
-          </ul>
+          <BulletedList items={servicePrincipalNames} />
           <small>
             {_('SPNs can indicate service roles, but may be incomplete.')}
           </small>

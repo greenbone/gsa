@@ -32,10 +32,10 @@ import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions, {
   type EntityPermissionsProps,
 } from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
 import {useGetAudit} from 'web/hooks/use-query/audit';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import AuditComponent from 'web/pages/audits/AuditComponent';
@@ -146,15 +146,19 @@ const AuditDetailsPage = () => {
   });
 
   const permFilter = permissionsResourceFilter(id ?? '');
-  const {data: permissionsData} = useGetPermissions({
-    filter: permFilter,
-    enabled: Boolean(id),
-  });
-
-  const permissions = permissionsData?.entities ?? [];
+  const {tabEntities, renderPermissionsPanel, refetchPermissions} =
+    usePermissionsTab({
+      filter: permFilter,
+      enabled: Boolean(id),
+    });
 
   const onChanged = () => {
     void queryClient.invalidateQueries({queryKey: ['get_audit']});
+  };
+
+  const onPermissionsChanged = () => {
+    onChanged();
+    refetchPermissions();
   };
 
   const onError = (error: Error) => {
@@ -227,16 +231,16 @@ const AuditDetailsPage = () => {
                 },
                 {
                   label: _('Permissions'),
-                  entities: permissions,
-                  panel: (
+                  entities: tabEntities,
+                  panel: renderPermissionsPanel(permissions => (
                     <AuditPermissions
                       entity={entity}
                       permissions={permissions}
-                      onChanged={onChanged}
+                      onChanged={onPermissionsChanged}
                       onDownloaded={onDownloaded}
                       onError={onError}
                     />
-                  ),
+                  )),
                 },
               ];
 

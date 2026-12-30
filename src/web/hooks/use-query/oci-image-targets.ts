@@ -12,6 +12,7 @@ import type OciImageTarget from 'gmp/models/oci-image-target';
 import useGmp from 'web/hooks/useGmp';
 import useTranslation from 'web/hooks/useTranslation';
 import useGetEntities from 'web/queries/useGetEntities';
+import useGetEntity from 'web/queries/useGetEntity';
 import useGmpMutation from 'web/queries/useGmpMutation';
 
 type OciImageTargetBulkInput = OciImageTarget[] | FilterType;
@@ -20,6 +21,17 @@ interface UseModifyOciImageTargetParams {
   onError?: (error: Error) => void;
   onSuccess?: () => void;
 }
+
+export const useGetOciImageTarget = ({id}: {id?: string}) => {
+  const gmp = useGmp();
+
+  return useGetEntity<OciImageTarget>({
+    queryId: 'get_oci_image_target',
+    id,
+    gmpMethod: gmp.ociimagetarget.get.bind(gmp.ociimagetarget),
+    retry: false,
+  });
+};
 
 export const useGetOciImageTargets = ({filter}: {filter?: FilterType}) => {
   const gmp = useGmp();
@@ -47,7 +59,7 @@ export const useBulkDeleteOciImageTargets = ({
         ? gmp.ociimagetargets.deleteByFilter(input)
         : gmp.ociimagetargets.delete(input);
     },
-    invalidateQueryIds: ['get_oci_image_targets'],
+    invalidateQueryIds: ['get_oci_image_targets', 'get_oci_image_target'],
     successMessage: _('Container Image Targets successfully deleted'),
     onSuccess,
     onError,

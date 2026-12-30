@@ -29,13 +29,13 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import CloneIcon from 'web/entity/icon/CloneIcon';
 import CreateIcon from 'web/entity/icon/CreateIcon';
 import DeleteIcon from 'web/entity/icon/DeleteIcon';
 import EditIcon from 'web/entity/icon/EditIcon';
 import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import {useGetUser} from 'web/hooks/use-query/user';
 import useTranslation from 'web/hooks/useTranslation';
 import UserComponent from 'web/pages/users/UserComponent';
@@ -105,12 +105,10 @@ const UserDetailsPage = () => {
   const {data: entity, error, isLoading} = useGetUser({id: id ?? ''});
 
   const permFilter = permissionsSubjectFilter(id ?? '');
-  const {data: permissionsData} = useGetPermissions({
+  const {tabEntities, renderPermissionsPanel} = usePermissionsTab({
     filter: permFilter,
     enabled: Boolean(id),
   });
-
-  const permissions = permissionsData?.entities ?? [];
 
   const onChanged = () => {
     void queryClient.invalidateQueries({queryKey: ['get_user']});
@@ -185,8 +183,8 @@ const UserDetailsPage = () => {
                 {
                   label: _('Permissions'),
                   testId: 'user-details-tab-permissions',
-                  entities: permissions,
-                  panel: (
+                  entities: tabEntities,
+                  panel: renderPermissionsPanel(permissions => (
                     <EntityPermissions
                       entity={entity}
                       permissions={permissions}
@@ -194,7 +192,7 @@ const UserDetailsPage = () => {
                       onDownloaded={onDownloaded}
                       onError={onError}
                     />
-                  ),
+                  )),
                 },
               ];
 

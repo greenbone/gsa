@@ -273,6 +273,14 @@ const loggedInRoutes = [
           ).default,
         }),
       },
+      {
+        path: ROUTES.containerImageTarget.path,
+        lazy: async () => ({
+          Component: (
+            await import('web/pages/container-image-targets/ContainerImageTargetDetailsPage')
+          ).default,
+        }),
+      },
 
       {
         path: ROUTES.legacy.webApplicationTargets.path,

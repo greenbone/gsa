@@ -12,6 +12,7 @@ import ExportIcon from 'web/components/icon/ExportIcon';
 import ListIcon from 'web/components/icon/ListIcon';
 import ManualIcon from 'web/components/icon/ManualIcon';
 import OsIcon from 'web/components/icon/OsIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
@@ -119,11 +120,6 @@ ToolBarIcons.propTypes = {
   onHostEditClick: PropTypes.func.isRequired,
 };
 
-const RouteList = styled.ul`
-  margin: 0;
-  padding-left: 20px;
-`;
-
 const Hop = styled.div`
   display: inline-flex;
   &:not(:last-child) > * {
@@ -198,7 +194,7 @@ const Details = ({entity, ...props}) => {
             <TableRow>
               <TableData>{_('Route')}</TableData>
               <TableData>
-                <RouteList>
+                <BulletedList spacing={{indent: '20px'}}>
                   {routes.map((route, idx) => {
                     return (
                       <li key={idx}>
@@ -218,7 +214,7 @@ const Details = ({entity, ...props}) => {
                       </li>
                     );
                   })}
-                </RouteList>
+                </BulletedList>
               </TableData>
             </TableRow>
           )}

@@ -6,6 +6,7 @@
 import {useNavigate, useParams} from 'react-router';
 import type AgentGroup from 'gmp/models/agent-group';
 import QueryFilter from 'gmp/models/filter/query-filter';
+import {isDefined} from 'gmp/utils/identity';
 import useDownload from 'web/components/form/useDownload';
 import {HatAndGlassesIcon} from 'web/components/icon';
 import PageTitle from 'web/components/layout/PageTitle';
@@ -20,10 +21,10 @@ import TabsContainer from 'web/components/tab/TabsContainer';
 import EntitiesTab from 'web/entity/EntitiesTab';
 import EntityPage from 'web/entity/EntityPage';
 import EntityPermissions from 'web/entity/EntityPermissions';
+import usePermissionsTab from 'web/entity/hooks/usePermissionsTab';
 import {goToDetails, goToList} from 'web/entity/navigation';
 import EntityTags from 'web/entity/Tags';
 import {useGetAgentGroup} from 'web/hooks/use-query/agent-group';
-import {useGetPermissions} from 'web/hooks/use-query/permissions';
 import useTranslation from 'web/hooks/useTranslation';
 import AgentGroupDetails from 'web/pages/agent-groups/AgentGroupDetails';
 import AgentGroupDetailsPageToolBarIcons from 'web/pages/agent-groups/AgentGroupDetailsPageToolBarIcons';
@@ -36,16 +37,15 @@ const AgentGroupDetailsPage = () => {
   const {dialogNotification, showError} = useDialogNotification();
   const {downloadComponent, download} = useDownload();
   const {data: entity, error, isLoading, refetch} = useGetAgentGroup({id});
-  const {data: permissionsData, refetch: refetchPermissions} =
-    useGetPermissions({
+  const {tabEntities, renderPermissionsPanel, refetchPermissions} =
+    usePermissionsTab({
       filter: QueryFilter.fromString(`resource_uuid=${id}`).all(),
       enabled: Boolean(id),
     });
-  const permissions = permissionsData?.entities ?? [];
 
   const handleChanged = () => {
     void refetch();
-    void refetchPermissions();
+    refetchPermissions();
   };
 
   return (
@@ -69,17 +69,17 @@ const AgentGroupDetailsPage = () => {
             }
             entityType="agentgroup"
             isLoading={isLoading}
-            sectionIcon={<HatAndGlassesIcon size="large" />}
-            title={_('Agent Group')}
-            toolBarIcons={
+            renderToolBarIcons={agentGroup => (
               <AgentGroupDetailsPageToolBarIcons
-                entity={entity as AgentGroup}
+                entity={agentGroup}
                 onAgentGroupCloneClick={clone}
                 onAgentGroupCreateClick={create}
                 onAgentGroupDeleteClick={deleteFunc}
                 onAgentGroupEditClick={edit}
               />
-            }
+            )}
+            sectionIcon={<HatAndGlassesIcon size="large" />}
+            title={_('Agent Group')}
           >
             {entity => (
               <>
@@ -95,9 +95,13 @@ const AgentGroupDetailsPage = () => {
                       <EntitiesTab entities={entity.userTags}>
                         {_('User Tags')}
                       </EntitiesTab>
-                      <EntitiesTab entities={permissions}>
-                        {_('Permissions')}
-                      </EntitiesTab>
+                      {!isDefined(tabEntities) ? (
+                        <Tab>{_('Permissions')}</Tab>
+                      ) : (
+                        <EntitiesTab entities={tabEntities}>
+                          {_('Permissions')}
+                        </EntitiesTab>
+                      )}
                     </TabList>
                   </TabLayout>
                   <Tabs>
@@ -113,13 +117,15 @@ const AgentGroupDetailsPage = () => {
                         />
                       </TabPanel>
                       <TabPanel>
-                        <EntityPermissions
-                          entity={entity}
-                          permissions={permissions}
-                          onChanged={handleChanged}
-                          onDownloaded={download}
-                          onError={showError}
-                        />
+                        {renderPermissionsPanel(permissions => (
+                          <EntityPermissions
+                            entity={entity}
+                            permissions={permissions}
+                            onChanged={handleChanged}
+                            onDownloaded={download}
+                            onError={showError}
+                          />
+                        ))}
                       </TabPanel>
                     </TabPanels>
                   </Tabs>

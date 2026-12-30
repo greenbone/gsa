@@ -4,7 +4,7 @@
  */
 
 import {describe, expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen} from 'web/testing';
+import {fireEvent, rendererWith, screen, waitFor} from 'web/testing';
 import EverythingCapabilities from 'gmp/capabilities/everything';
 import Credential from 'gmp/models/credential';
 import OciImageTarget from 'gmp/models/oci-image-target';
@@ -16,6 +16,43 @@ const createGmp = () => ({
 });
 
 describe('ContainerImageTargetTable tests', () => {
+  test('should toggle the preview from the chevron and link to the target details', async () => {
+    const target = new OciImageTarget({
+      id: 'target-1',
+      name: 'Registry target',
+      imageReferences: ['registry.example.com/repo:1'],
+      excludeImages: ['registry.example.com/excluded:2'],
+    });
+    const {render} = rendererWith({capabilities: true, gmp: createGmp()});
+    render(<ContainerImageTargetTable entities={[target]} />);
+
+    expect(screen.getByRole('link', {name: 'Registry target'})).toHaveAttribute(
+      'href',
+      '/oci-image-target/target-1',
+    );
+    const chevron = screen.getByRole('button', {
+      name: 'Show preview for Registry target',
+    });
+    expect(chevron).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(chevron);
+
+    expect(
+      await screen.findByText('registry.example.com/excluded:2'),
+    ).toBeVisible();
+    expect(screen.getByTitle('Open all details').closest('a')).toHaveAttribute(
+      'href',
+      '/oci-image-target/target-1',
+    );
+
+    fireEvent.click(chevron);
+    expect(chevron).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => {
+      expect(
+        screen.queryByText('registry.example.com/excluded:2'),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   test('should render without crashing', () => {
     const targets = [
       new OciImageTarget({
@@ -33,8 +70,10 @@ describe('ContainerImageTargetTable tests', () => {
       }),
     ];
     const {render} = rendererWith({capabilities: true, gmp: createGmp()});
-    render(<ContainerImageTargetTable entities={targets} />);
-    expect(screen.getByTestId('entities-table')).toBeInTheDocument();
+    const {container} = render(
+      <ContainerImageTargetTable entities={targets} />,
+    );
+    expect(container.querySelector('tfoot td')).toHaveAttribute('colspan', '4');
   });
 
   test('should render the empty title when no targets are available', () => {

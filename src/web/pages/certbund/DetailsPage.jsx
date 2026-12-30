@@ -9,6 +9,7 @@ import {CertBundAdvIcon} from 'web/components/icon';
 import ExportIcon from 'web/components/icon/ExportIcon';
 import ListIcon from 'web/components/icon/ListIcon';
 import ManualIcon from 'web/components/icon/ManualIcon';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import IconDivider from 'web/components/layout/IconDivider';
 import Layout from 'web/components/layout/Layout';
@@ -108,11 +109,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       <DetailsBlock title={_('Categories')}>
         {categories.length > 0 ? (
-          <ul>
-            {categories.map(category => {
-              return <li key={category}>{category}</li>;
-            })}
-          </ul>
+          <BulletedList items={categories} spacing="default" />
         ) : (
           _('None')
         )}
@@ -126,7 +123,7 @@ const Details = ({entity}) => {
       </DetailsBlock>
       <DetailsBlock title={_('References CVEs')}>
         {cves.length > 0 ? (
-          <ul>
+          <BulletedList spacing="default">
             {cves.map(cve => {
               return (
                 <li key={cve}>
@@ -136,14 +133,14 @@ const Details = ({entity}) => {
                 </li>
               );
             })}
-          </ul>
+          </BulletedList>
         ) : (
           _('None')
         )}
       </DetailsBlock>
       {additionalInformation.length > 0 && (
         <DetailsBlock title={_('Other Links')}>
-          <ul>
+          <BulletedList spacing="default">
             {additionalInformation.map(info => {
               return (
                 <li key={info.url + '-' + info.issuer}>
@@ -156,7 +153,7 @@ const Details = ({entity}) => {
                 </li>
               );
             })}
-          </ul>
+          </BulletedList>
         </DetailsBlock>
       )}
     </Layout>

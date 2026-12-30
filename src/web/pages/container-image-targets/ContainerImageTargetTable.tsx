@@ -9,6 +9,8 @@ import createEntitiesFooter, {
   type CreateEntitiesFooterProps,
 } from 'web/entities/createEntitiesFooter';
 import createEntitiesTable from 'web/entities/createEntitiesTable';
+import withRowDetails from 'web/entities/withRowDetails';
+import ContainerImageTargetDetails from 'web/pages/container-image-targets/ContainerImageTargetDetails';
 import ContainerImageTargetRow, {
   type ContainerImageTargetTableRowProps,
 } from 'web/pages/container-image-targets/ContainerImageTargetRow';
@@ -17,7 +19,7 @@ import ContainerImageTargetTableHeader, {
 } from 'web/pages/container-image-targets/ContainerImageTargetTableHeader';
 
 const Footer = createEntitiesFooter({
-  span: 6,
+  span: 4,
   trash: true,
   download: 'oci-image-targets.xml',
 });
@@ -32,5 +34,8 @@ export default createEntitiesTable<
   row: ContainerImageTargetRow,
   header: ContainerImageTargetTableHeader,
   footer: Footer,
-  rowDetails: undefined,
+  rowDetails: withRowDetails<OciImageTarget>(
+    'ociimagetarget',
+    4,
+  )(ContainerImageTargetDetails),
 });

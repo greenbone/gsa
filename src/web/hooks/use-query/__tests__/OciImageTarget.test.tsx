@@ -4,7 +4,9 @@
  */
 
 import {describe, expect, test, testing} from '@gsa/testing';
-import {fireEvent, rendererWith, screen, waitFor} from 'web/testing';
+import {act, fireEvent, rendererWith, screen, waitFor} from 'web/testing';
+import {useQueryClient} from '@tanstack/react-query';
+import QueryFilter from 'gmp/models/filter/query-filter';
 import {createSession} from 'gmp/testing';
 import {
   useCloneOciImageTarget,
@@ -12,6 +14,7 @@ import {
   useDeleteOciImageTarget,
   useSaveOciImageTarget,
 } from 'web/hooks/use-query/oci-image-target';
+import {useBulkDeleteOciImageTargets} from 'web/hooks/use-query/oci-image-targets';
 
 const target = {id: 'target-1', name: 'Target 1'};
 
@@ -24,7 +27,46 @@ const createGmp = () => ({
     delete: testing.fn().mockResolvedValue(undefined),
     clone: testing.fn().mockResolvedValue({data: {id: 'target-2'}}),
   },
+  ociimagetargets: {deleteByFilter: testing.fn().mockResolvedValue(undefined)},
 });
+
+test.each(['save', 'delete', 'bulk delete'] as const)(
+  'should invalidate OCI target list and detail queries after %s',
+  async action => {
+    const {renderHook} = rendererWith({gmp: createGmp()});
+    const {result} = renderHook(() => {
+      const queryClient = useQueryClient();
+      const save = useSaveOciImageTarget({});
+      const remove = useDeleteOciImageTarget({});
+      const removeBulk = useBulkDeleteOciImageTargets({});
+      return {queryClient, save, remove, removeBulk};
+    });
+    const {queryClient, save, remove, removeBulk} = result.current;
+    const detailKey = ['get_oci_image_target', 'test-token', target.id];
+    const listKey = ['get_oci_image_targets', 'test-token'];
+    queryClient.setQueryDefaults(detailKey, {gcTime: Infinity});
+    queryClient.setQueryDefaults(listKey, {gcTime: Infinity});
+    queryClient.setQueryData(detailKey, target);
+    queryClient.setQueryData(listKey, [target]);
+
+    await act(async () => {
+      switch (action) {
+        case 'save':
+          await save.mutateAsync({id: target.id, name: 'Saved'});
+          break;
+        case 'delete':
+          await remove.mutateAsync({id: target.id});
+          break;
+        case 'bulk delete':
+          await removeBulk.mutateAsync(QueryFilter.fromString('name~target'));
+          break;
+      }
+    });
+
+    expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
+  },
+);
 
 describe('useCreateOciImageTarget', () => {
   test('should create an OCI image target', async () => {

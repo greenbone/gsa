@@ -19,6 +19,7 @@ import SaveDialog from 'web/components/dialog/SaveDialog';
 import FormGroup from 'web/components/form/FormGroup';
 import Radio from 'web/components/form/Radio';
 import Select from 'web/components/form/Select';
+import BulletedList from 'web/components/layout/BulletedList';
 import Divider from 'web/components/layout/Divider';
 import Row from 'web/components/layout/Row';
 import useCapabilities from 'web/hooks/useCapabilities';
@@ -236,7 +237,7 @@ const PermissionMultipleDialog = ({
             </FormGroup>
             <FormGroup title={_('related resource(s)')}>
               {hasRelated && (
-                <ul>
+                <BulletedList spacing="default">
                   {(state.related || []).map(relatedEntity => (
                     <li key={relatedEntity.id}>
                       <Divider>
@@ -245,7 +246,7 @@ const PermissionMultipleDialog = ({
                       </Divider>
                     </li>
                   ))}
-                </ul>
+                </BulletedList>
               )}
             </FormGroup>
           </>
