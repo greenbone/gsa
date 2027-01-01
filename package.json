@@ -112,7 +112,7 @@
     "oxc-parser": "0.158.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.0.2",
     "vite": "^8.4.2",
     "vite-plugin-checker": "1.1.0",
