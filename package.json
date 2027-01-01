@@ -110,7 +110,7 @@
     "i18next-cli": "^1.99.2",
     "jsdom": "31.0.1",
     "oxc-parser": "0.158.0",
-    "oxfmt": "0.80.0",
+    "oxfmt": "0.84.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
